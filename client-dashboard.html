@@ -237,6 +237,8 @@ button,input{font:inherit}
 .route.driven .route-logo strong{color:#246b56}
 .route.afn{background:linear-gradient(145deg,#f5f9fc,#edf3f8);border-color:rgba(46,93,125,.20)}
 .route.afn .route-logo strong{color:#305c79}
+.route.nexus{background:linear-gradient(145deg,#f9f7f2,#ede8dd);border-color:rgba(145,113,72,.28)}
+.route.nexus .route-logo strong{color:#76583a}
 .route.afn h2{letter-spacing:-.025em;white-space:normal;max-width:100%;overflow-wrap:break-word}
 .route.tfc{background:linear-gradient(145deg,#fffaf2,#f3e5cf);border-color:rgba(185,137,63,.42)}
 
@@ -437,6 +439,10 @@ button,input{font:inherit}
   line-height:1.5;
   color:#302821;
 }
+.nexus-referral-step{margin:14px 0;padding:14px;border:1px solid rgba(164,119,62,.38);border-radius:12px;background:#fff4df;color:#332619;font-size:11px;line-height:1.6}
+.nexus-referral-step[hidden]{display:none!important}
+.nexus-referral-step strong{display:block;color:#80551f;font-size:12px;margin-bottom:5px}
+.nexus-referral-step span{display:block}
 .criteria-note{
   margin-top:14px!important;
   font-size:9.5px!important;
@@ -2593,6 +2599,18 @@ button,input{font:inherit}
         <p>Explore business financing through Advance Funds Network using your dedicated partner application.</p>
         <div class="arrow">↗</div>
       </article>
+
+      <article class="route nexus" data-url="https://nexusfinance.ca/financing#qualify">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=nexusfinance.ca&amp;sz=128" alt=""><strong>Nexus Finance</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Nexus Finance</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Explore business financing with Nexus Finance. When applying, enter Toronto Finance Company as your referral partner.</p>
+        <div class="arrow">↗</div>
+      </article>
     </section>
     <div class="carousel-controls">
       <button class="carousel-arrow" id="carouselPrev" type="button" aria-label="Previous lender">←</button>
@@ -2600,7 +2618,7 @@ button,input{font:inherit}
       <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Next lender">→</button>
     </div>
     <div class="swipe-hint">Swipe left or right to explore funding partners</div>
-    <div class="deck-status" id="deckStatus">1 of 5</div>
+    <div class="deck-status" id="deckStatus">1 of 7</div>
     </div>
 
     <aside class="approval-side" id="approvalSideSample">
@@ -2736,6 +2754,10 @@ button,input{font:inherit}
     <h3 id="criteriaTitle"></h3>
     <p id="criteriaIntro"></p>
     <div class="criteria-highlights" id="criteriaHighlights"></div>
+    <div class="nexus-referral-step" id="nexusReferralStep" hidden>
+      <strong>Important application step</strong>
+      <span>In the Nexus Finance application, find <b>Referral Partner's Name *</b> and enter <b>Toronto Finance Company</b>. The client must mention this name when completing the application.</span>
+    </div>
     <div class="criteria-section-title" id="criteriaEligibilityTitle">Minimum Eligibility</div>
     <ul class="criteria-list" id="criteriaList"></ul>
     <div id="criteriaNetworkWrap">
@@ -2797,6 +2819,7 @@ const criteriaCard=document.getElementById('criteriaCard');
 const criteriaClose=document.getElementById('criteriaClose');
 const criteriaTitle=document.getElementById('criteriaTitle');
 const criteriaIntro=document.getElementById('criteriaIntro');
+const nexusReferralStep=document.getElementById('nexusReferralStep');
 const criteriaHighlights=document.getElementById('criteriaHighlights');
 const criteriaEligibilityTitle=document.getElementById('criteriaEligibilityTitle');
 const criteriaList=document.getElementById('criteriaList');
@@ -3514,6 +3537,22 @@ const lenderCriteria={
     ],
     note:'Driven positions this product for cash-flow gaps, growth initiatives, repeat borrowers and businesses seeking an MCA alternative. Approved customers choose their amount and term; funding can occur within 24–48 hours once onboarding and required documents are completed. Minimum requirements are for pre-screening only. Final eligibility, available amount and terms are subject to Driven review and underwriting.'
   },
+  nexus:{
+    title:'Nexus Finance',
+    intro:'Explore business financing options through the Nexus Finance online qualification page.',
+    highlights:[
+      {value:'Online',label:'Qualification form'},
+      {value:'Required',label:'Referral partner name'}
+    ],
+    eligibility:[
+      'Open the Nexus Finance qualification page using Apply Now',
+      'Complete the applicant and business information requested by Nexus Finance',
+      'In the field labelled "Referral Partner\'s Name *", enter "Toronto Finance Company"',
+      'Review the information and submit the application directly to Nexus Finance'
+    ],
+    products:[],
+    note:'Nexus Finance determines eligibility, requested documents, financing products, approval and terms. Toronto Finance Company is the referral partner to identify in the application. No approval or funding is guaranteed.'
+  },
   afn:{
     title:'Advance Funds Network',
     intro:'A business-financing network serving established Canadian businesses, with working-capital funding, term loans, business lines of credit and other solutions.',
@@ -3546,6 +3585,7 @@ function lenderKey(card){
   if(card.classList.contains('merchant')) return 'merchant';
   if(card.classList.contains('driven')) return 'driven';
   if(card.classList.contains('afn')) return 'afn';
+  if(card.classList.contains('nexus')) return 'nexus';
   return 'xuper';
 }
 function openCriteria(card){
@@ -3555,6 +3595,7 @@ function openCriteria(card){
   criteriaCard.classList.toggle('journey-profile',key==='journey');
   criteriaTitle.textContent=data.title;
   criteriaIntro.textContent=data.intro;
+  nexusReferralStep.hidden=key!=='nexus';
 
   criteriaHighlights.replaceChildren();
   (data.highlights||[]).forEach(item=>{
