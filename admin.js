@@ -324,23 +324,24 @@
         timestamp:Number.isFinite(timestamp) ? timestamp : 0,
         order:appIndex
       }];
-    }).sort((a,b) => b.timestamp-a.timestamp || b.order-a.order).slice(0,10);
-    notifications = recent;
+    }).sort((a,b) => Number(b.unread)-Number(a.unread) || b.timestamp-a.timestamp || b.order-a.order);
     const unread = recent.filter(item => item.unread).length;
+    const displayed = recent.slice(0,10);
+    notifications = displayed;
     const badge = $('#adminNotifyCount');
     badge.hidden = unread === 0;
     badge.textContent = String(unread);
     $('#adminNotifyHeadingCount').textContent = unread + ' new';
     const items = $('#adminNotifyItems');
     items.replaceChildren();
-    if (!recent.length) {
+    if (!displayed.length) {
       const empty = document.createElement('div');
       empty.className = 'admin-notify-empty';
       empty.textContent = 'No client messages yet.';
       items.appendChild(empty);
       return;
     }
-    recent.forEach(item => {
+    displayed.forEach(item => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'admin-notify-entry' + (item.unread ? ' unread' : '');
