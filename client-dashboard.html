@@ -47,6 +47,10 @@ button,input{font:inherit}
 .hero h1{font-family:"Cormorant Garamond",serif;font-size:clamp(34px,4.8vw,52px);line-height:.95;font-weight:400;margin:0 0 11px;letter-spacing:-.02em}
 .hero p{font-size:11.5px;line-height:1.62;color:var(--muted);margin:0;max-width:720px}
 .welcome-swipe{
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -3192,8 +3196,6 @@ function renderDeck(){
     card.style.pointerEvents=distance===0?'auto':'none';
     card.classList.remove('swipe-left','swipe-right','dragging');
     card.style.transform='';
-    card.style.removeProperty('transition');
-    card.style.removeProperty('opacity');
   });
   [...carouselDots.children].forEach((dot,i)=>dot.classList.toggle('active',i===currentCard));
   deckStatus.textContent=(currentCard+1)+' of '+lenderCards.length;
@@ -3206,25 +3208,6 @@ function setCard(index){
   currentCard=(index+lenderCards.length)%lenderCards.length;
   renderDeck();
 }
-// Give the next card in the deck a linked, subtle lift as the top card moves.
-function followUnderCard(offset){
-  const underneath=lenderCards[(currentCard+1)%lenderCards.length];
-  if(!underneath || underneath===lenderCards[currentCard]) return;
-  const width=Math.max(1,lenderCards[currentCard].getBoundingClientRect().width);
-  const progress=Math.min(1,Math.abs(offset)/Math.max(120,width*.42));
-  underneath.style.setProperty('transition','none','important');
-  underneath.style.setProperty(
-    'transform',
-    'translate3d('+(-offset*.055)+'px,'+(10-progress*10)+'px,0) scale('+(0.975+progress*.025)+')',
-    'important'
-  );
-}
-function settleUnderCard(){
-  const underneath=lenderCards[(currentCard+1)%lenderCards.length];
-  if(!underneath) return;
-  underneath.style.setProperty('transition','transform .24s cubic-bezier(.22,.72,.24,1)','important');
-  underneath.style.setProperty('transform','translateY(10px) scale(.975)','important');
-}
 function moveCard(step,direction,startX=0,startRotation=0){
   if(deckAnimating) return;
   closeCriteria();
@@ -3233,7 +3216,6 @@ function moveCard(step,direction,startX=0,startRotation=0){
 
   const card=lenderCards[currentCard];
   const targetIndex=(currentCard+step+lenderCards.length)%lenderCards.length;
-  const incoming=lenderCards[targetIndex];
 
   // Keep exactly one target card aligned underneath the outgoing card.
   lenderCards.forEach((candidate,index)=>{
@@ -3276,9 +3258,6 @@ function moveCard(step,direction,startX=0,startRotation=0){
   };
 
   card.addEventListener('transitionend',onTransitionEnd);
-  incoming.style.setProperty('transition','transform .29s cubic-bezier(.22,.72,.24,1)','important');
-  // Animate the card underneath into the front position during the same swipe.
-  void incoming.offsetWidth;
   card.style.setProperty(
     'transition',
     'transform .29s cubic-bezier(.22,.72,.24,1), opacity .22s ease',
@@ -3293,7 +3272,6 @@ function moveCard(step,direction,startX=0,startRotation=0){
       'translate3d('+exitX+'px,0,0) rotate('+exitRotation+'deg)',
       'important'
     );
-    incoming.style.setProperty('transform','translateY(0) scale(1)','important');
   });
 
   setTimeout(complete,360);
@@ -3306,6 +3284,34 @@ function prevCard(){
 }
 carouselNext.onclick=()=>nextCard('left');
 carouselPrev.onclick=()=>prevCard();
+
+// The animated swipe instructions above the deck are also a gesture surface.
+// Leave the card's own drag handling untouched; do not interfere with page scrolling.
+const welcomeSwipe=document.querySelector('.welcome-swipe');
+let welcomeSwipeGesture=null;
+if(welcomeSwipe){
+  welcomeSwipe.addEventListener('pointerdown',e=>{
+    if(deckAnimating || (e.pointerType==='mouse' && e.button!==0)) return;
+    welcomeSwipeGesture={id:e.pointerId,x:e.clientX,y:e.clientY,started:performance.now()};
+    if(e.pointerType==='mouse'){
+      try{welcomeSwipe.setPointerCapture(e.pointerId)}catch(_){}
+    }
+  });
+  welcomeSwipe.addEventListener('pointerup',e=>{
+    const gesture=welcomeSwipeGesture;
+    if(!gesture || gesture.id!==e.pointerId) return;
+    welcomeSwipeGesture=null;
+    try{if(welcomeSwipe.hasPointerCapture(e.pointerId))welcomeSwipe.releasePointerCapture(e.pointerId)}catch(_){}
+    const dx=e.clientX-gesture.x;
+    const dy=e.clientY-gesture.y;
+    // Require a deliberate horizontal swipe; vertical gestures keep normal scrolling.
+    if(Math.abs(dx)<32 || Math.abs(dx)<Math.abs(dy)*1.25) return;
+    if(deckAnimating) return;
+    moveCard(1,dx>0?'right':'left');
+  });
+  welcomeSwipe.addEventListener('pointercancel',()=>{welcomeSwipeGesture=null});
+  welcomeSwipe.addEventListener('lostpointercapture',()=>{welcomeSwipeGesture=null});
+}
 
 lenderCarousel.addEventListener('pointerdown',e=>{
   if(deckAnimating) return;
@@ -3377,7 +3383,6 @@ lenderCarousel.addEventListener('pointermove',e=>{
     'translate3d('+dragX+'px,0,0) rotate('+rotation+'deg)',
     'important'
   );
-  followUnderCard(dragX);
 });
 
 function finishDrag(e){
@@ -3396,7 +3401,6 @@ function finishDrag(e){
 
   if(dragAxis!=='horizontal'){
     card.style.removeProperty('transform');
-    settleUnderCard();
     dragAxis=null;
     renderDeck();
     return;
@@ -3425,7 +3429,6 @@ function finishDrag(e){
       'translate3d(0,0,0) rotate(0deg)',
       'important'
     );
-    settleUnderCard();
     const settle=()=>{
       card.removeEventListener('transitionend',settle);
       card.style.removeProperty('transition');
