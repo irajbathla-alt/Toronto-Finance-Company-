@@ -162,6 +162,8 @@
       if (!result?.ok) throw new Error(result?.error || 'Could not load applications.');
       applications = result.data || [];
       render();
+      updateClientNotifications();
+      startNotificationPolling();
 
       if (selectedId && drawerWasOpen) {
         const freshSelected = applications.find(app => String(app.applicationId) === String(selectedId));
@@ -180,6 +182,8 @@
         $('#admin').classList.add('hidden');
         $('#login').classList.remove('hidden');
         $('#logoutBtn').classList.add('hidden');
+        $('#adminNotifications').hidden = true;
+        if (notificationPoll) { clearInterval(notificationPoll); notificationPoll = null; }
         $('#loginMsg').className = 'notice error';
         $('#loginMsg').textContent = 'Your admin session expired. Please log in again.';
       } else {
@@ -273,6 +277,103 @@
     });
   }
 
+
+  // Cross-application inbox; only read cursors are stored in this browser.
+  const NOTIFY_STORAGE_KEY = 'tfc-admin-client-chat-seen-v1';
+  let readMessageCounts = {};
+  try { readMessageCounts = JSON.parse(localStorage.getItem(NOTIFY_STORAGE_KEY) || '{}') || {}; }
+  catch (_) { readMessageCounts = {}; }
+  let notifications = [];
+  let notificationPoll = null;
+  const clientMessages = app => parseChatHistoryValue(app?.chatHistory).filter(entry =>
+    String(entry?.sender || '').trim().toUpperCase() === 'CLIENT' && String(entry?.message || '').trim()
+  );
+  function saveReadCursors() {
+    try { localStorage.setItem(NOTIFY_STORAGE_KEY, JSON.stringify(readMessageCounts)); } catch (_) {}
+  }
+  function markClientMessagesRead(applicationId) {
+    const id = String(applicationId || '');
+    const record = applications.find(app => String(app.applicationId) === id);
+    if (!record) return;
+    readMessageCounts[id] = Math.max(Number(readMessageCounts[id] || 0), clientMessages(record).length);
+    saveReadCursors();
+    updateClientNotifications();
+  }
+  function updateClientNotifications() {
+    const bell = $('#adminNotifications');
+    if (!bell) return;
+    const all = [];
+    applications.forEach(app => {
+      const id = String(app.applicationId || '');
+      if (!id) return;
+      const messages = clientMessages(app);
+      const seen = Math.min(messages.length, Math.max(0, Number(readMessageCounts[id] || 0)));
+      messages.slice(seen).forEach((entry,index) => all.push({
+        applicationId:id,
+        name:String(app.name || app.business || id),
+        message:String(entry.message || ''),
+        at:entry.at || entry.created || entry.timestamp || '',
+        order:seen + index
+      }));
+    });
+    notifications = all;
+    const count = all.length;
+    const badge = $('#adminNotifyCount');
+    badge.hidden = count === 0;
+    badge.textContent = count > 99 ? '99+' : String(count);
+    $('#adminNotifyHeadingCount').textContent = count + ' unread';
+    const items = $('#adminNotifyItems');
+    items.replaceChildren();
+    if (!count) {
+      const empty = document.createElement('div');
+      empty.className = 'admin-notify-empty';
+      empty.textContent = 'No unread client messages.';
+      items.appendChild(empty);
+    } else {
+      all.slice().reverse().slice(0,30).forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-notify-entry';
+        const title = document.createElement('strong');
+        title.textContent = item.name;
+        const preview = document.createElement('small');
+        preview.textContent = item.message;
+        button.append(title,preview);
+        button.addEventListener('click',() => {
+          toggleNotificationPanel(false);
+          openFile(item.applicationId);
+        });
+        items.appendChild(button);
+      });
+    }
+  }
+  function toggleNotificationPanel(show) {
+    const panel = $('#adminNotifyPanel');
+    const expanded = Boolean(show);
+    panel.classList.toggle('open', expanded);
+    $('#adminNotifyBell').setAttribute('aria-expanded',String(expanded));
+  }
+  function startNotificationPolling() {
+    if (notificationPoll) return;
+    $('#adminNotifications').hidden = false;
+    notificationPoll = setInterval(() => {
+      if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false);
+    },25000);
+  }
+  $('#adminNotifyBell').addEventListener('click',event => {
+    event.stopPropagation();
+    toggleNotificationPanel(!$('#adminNotifyPanel').classList.contains('open'));
+  });
+  document.addEventListener('click',event => {
+    if (!event.target.closest('#adminNotifications')) toggleNotificationPanel(false);
+  });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape') toggleNotificationPanel(false);
+  });
+  document.addEventListener('visibilitychange',() => {
+    if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false);
+  });
+
   function renderClientResponse(record) {
     const box = $('#clientResponse');
     if (!box) return;
@@ -353,6 +454,7 @@
       }
     });
     renderAdminConversation(selected);
+    markClientMessagesRead(selected.applicationId);
     renderClientResponse(selected);
     updateDriveButton();
     loadDocuments(selected.applicationId);
