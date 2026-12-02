@@ -3223,12 +3223,15 @@ function moveCard(step,direction,startX=0,startRotation=0,fromSwipeGuide=false){
   const card=lenderCards[currentCard];
   const targetIndex=(currentCard+step+lenderCards.length)%lenderCards.length;
 
-  // Keep exactly one target card aligned underneath the outgoing card.
+  // Let the incoming card's actions work during the outgoing animation.
+  // Disable only the departing card so it cannot intercept a mobile tap.
   lenderCards.forEach((candidate,index)=>{
     if(index===currentCard) return;
-    candidate.dataset.pos=index===targetIndex?'1':'hidden';
-    candidate.style.pointerEvents='none';
+    const incoming=index===targetIndex;
+    candidate.dataset.pos=incoming?'1':'hidden';
+    candidate.style.pointerEvents=incoming?'auto':'none';
   });
+  card.style.pointerEvents='none';
 
   card.classList.remove('dragging','swipe-left','swipe-right');
 
