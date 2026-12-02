@@ -149,7 +149,7 @@
     $('#mDecision').textContent = applications.filter(app => ['Conditional Approval', 'Approved', 'Funded', 'Declined'].includes(app.status)).length;
   }
 
-  async function load(showToast = false) {
+  async function load(showToast = false, background = false) {
     if (loadInFlight) return loadInFlight;
 
     const selectedId = selected?.applicationId || '';
@@ -167,8 +167,13 @@
 
       if (selectedId && drawerWasOpen) {
         const freshSelected = applications.find(app => String(app.applicationId) === String(selectedId));
-        if (freshSelected) openFile(selectedId);
-        else closeDrawer();
+        if (freshSelected) {
+          if (background) {
+            selected = freshSelected;
+            renderAdminConversation(freshSelected);
+            markClientMessagesRead(selectedId);
+          } else openFile(selectedId);
+        } else closeDrawer();
       }
 
       $('#lastSync').textContent = `Last refreshed ${new Date().toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' })}`;
@@ -357,7 +362,7 @@
     if (notificationPoll) return;
     $('#adminNotifications').hidden = false;
     notificationPoll = setInterval(() => {
-      if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false);
+      if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false,true);
     },25000);
   }
   $('#adminNotifyBell').addEventListener('click',event => {
@@ -371,7 +376,7 @@
     if (event.key === 'Escape') toggleNotificationPanel(false);
   });
   document.addEventListener('visibilitychange',() => {
-    if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false);
+    if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false,true);
   });
 
   function renderClientResponse(record) {
