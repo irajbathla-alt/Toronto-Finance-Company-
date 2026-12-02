@@ -56,7 +56,10 @@ button,input{font:inherit}
   align-items:center;
   justify-content:center;
   gap:6px;
-  width:min(460px,82vw);
+  /* Match the available deck width instead of viewport width on tablets. */
+  width:min(460px,100%);
+  max-width:100%;
+  box-sizing:border-box;
   margin:0 auto 12px;
   text-align:center;
   position:relative;
