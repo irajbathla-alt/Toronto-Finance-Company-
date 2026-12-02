@@ -3304,8 +3304,10 @@ if(welcomeSwipe){
     try{if(welcomeSwipe.hasPointerCapture(e.pointerId))welcomeSwipe.releasePointerCapture(e.pointerId)}catch(_){}
     const dx=e.clientX-gesture.x;
     const dy=e.clientY-gesture.y;
-    // Require a deliberate horizontal swipe; vertical gestures keep normal scrolling.
-    if(Math.abs(dx)<32 || Math.abs(dx)<Math.abs(dy)*1.25) return;
+    // Match the card's distance threshold; don't switch lenders on a tiny swipe.
+    // Vertical gestures still belong to normal page scrolling.
+    const distanceThreshold=e.pointerType==='mouse'?58:62;
+    if(Math.abs(dx)<distanceThreshold || Math.abs(dx)<Math.abs(dy)*1.25) return;
     if(deckAnimating) return;
     moveCard(1,dx>0?'right':'left');
   });
