@@ -26,6 +26,21 @@
   white-space:normal;
   line-height:1.25;
 }
+/* Compact all-client message notifications in the admin top bar. */
+.admin-notify{position:relative;display:flex;align-items:center}
+.admin-notify-toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;border-radius:50%;border:1px solid rgba(198,150,78,.3)!important;background:transparent;color:inherit;cursor:pointer}
+.admin-notify-toggle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-notify-count{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#b8893f;color:#fff;font:700 10px/17px "DM Sans",sans-serif;text-align:center}
+.admin-notify-count[hidden],.admin-notify[hidden]{display:none!important}
+.admin-notify-panel{position:absolute;top:calc(100% + 12px);right:0;width:min(340px,calc(100vw - 24px));max-height:min(430px,65vh);overflow:auto;background:#fff;color:#17130f;border:1px solid #e6ddd3;border-radius:12px;box-shadow:0 16px 36px rgba(20,16,12,.18);z-index:150;display:none}
+.admin-notify-panel.open{display:block}
+.admin-notify-head{padding:13px 15px;border-bottom:1px solid #eee6dc;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+.admin-notify-entry{display:block;width:100%;padding:12px 15px;text-align:left;background:#fff;border:0;border-bottom:1px solid #f2ede7;color:#17130f;cursor:pointer}
+.admin-notify-entry:hover,.admin-notify-entry:focus-visible{background:#fbf7f0}
+.admin-notify-entry strong{display:block;font-size:12px;margin-bottom:3px}
+.admin-notify-entry small{display:block;font-size:10px;color:#786f65;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-notify-empty{padding:17px 15px;color:#786f65;font-size:11px}
+@media(max-width:760px){.admin-notify-panel{position:fixed;right:12px;top:58px;max-height:65vh}.admin-notify-toggle{width:32px;height:32px}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -33,6 +48,16 @@
 <header class="tfc-top">
   <div class="tfc-brand">Toronto Finance Company · Admin</div>
   <nav class="tfc-nav">
+    <div class="admin-notify" id="adminNotifications" hidden>
+      <button class="admin-notify-toggle" id="adminNotifyBell" type="button" aria-label="Client message notifications" aria-expanded="false" aria-controls="adminNotifyPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        <span class="admin-notify-count" id="adminNotifyCount" hidden>0</span>
+      </button>
+      <div class="admin-notify-panel" id="adminNotifyPanel" role="region" aria-label="Unread client messages">
+        <div class="admin-notify-head">Client messages <span id="adminNotifyHeadingCount">0 unread</span></div>
+        <div id="adminNotifyItems"><div class="admin-notify-empty">No unread client messages.</div></div>
+      </div>
+    </div>
     <button id="portalLink">Client Portal</button>
     <button id="websiteLink">Website</button>
     <button class="hidden" id="logoutBtn">Log Out</button>
