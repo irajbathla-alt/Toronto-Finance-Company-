@@ -40,6 +40,15 @@
 .admin-notify-entry strong{display:block;font-size:12px;margin-bottom:3px}
 .admin-notify-entry small{display:block;font-size:10px;color:#786f65;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-notify-empty{padding:17px 15px;color:#786f65;font-size:11px}
+.tfc-top .admin-notify-panel,.tfc-top .admin-notify-panel *{color:#17130f}
+.tfc-top .admin-notify-panel .admin-notify-head{background:#fbf7f0;color:#17130f}
+.tfc-top .admin-notify-panel .admin-notify-entry{background:#fff;color:#17130f;font-family:"DM Sans",sans-serif}
+.tfc-top .admin-notify-panel .admin-notify-entry strong{color:#17130f;font-weight:700}
+.tfc-top .admin-notify-panel .admin-notify-entry small{color:#786f65}
+.tfc-top .admin-notify-panel .admin-notify-entry.unread{background:#fffaf1;border-left:3px solid #b8893f}
+.tfc-top .admin-notify-panel .admin-notify-entry:hover,.tfc-top .admin-notify-panel .admin-notify-entry:focus-visible{background:#f7efe4}
+.tfc-top .admin-notify-panel .admin-notify-status{display:block;margin-top:5px;font-size:10px;font-weight:600;color:#796d5f}
+.tfc-top .admin-notify-panel .admin-notify-entry.unread .admin-notify-status{color:#976827}
 @media(max-width:760px){.admin-notify-panel{position:fixed;right:12px;top:58px;max-height:65vh}.admin-notify-toggle{width:32px;height:32px}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
@@ -209,7 +218,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="crm-config.js?v=20260906-debug2"></script>
-<script src="admin.js?v=20261202-all-client-bell2"></script>
+<script src="admin.js?v=20261202-client-inbox10"></script>
 <script src="admin-extensions.js?v=20261109-message-email2"></script>
 </body>
 </html>
