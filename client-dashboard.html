@@ -3232,6 +3232,9 @@ function moveCard(step,direction,startX=0,startRotation=0,fromSwipeGuide=false){
     candidate.style.pointerEvents=incoming?'auto':'none';
   });
   card.style.pointerEvents='none';
+  // Publish the new active card immediately. The departing card still animates
+  // above it, but the newly visible card is already the logical tap target.
+  currentCard=targetIndex;
 
   card.classList.remove('dragging','swipe-left','swipe-right');
 
@@ -3258,7 +3261,6 @@ function moveCard(step,direction,startX=0,startRotation=0,fromSwipeGuide=false){
     finished=true;
     card.removeEventListener('transitionend',onTransitionEnd);
     cleanup();
-    currentCard=targetIndex;
     renderDeck();
     deckAnimating=false;
   };
@@ -4088,19 +4090,41 @@ document.addEventListener('keydown',e=>{
 
 lenderCards.forEach(card=>{
   card.querySelectorAll('.card-action').forEach(button=>{
+    let touchStart=null;
+    let lastTouchActivation=0;
+    const activate=()=>{
+      if(button.dataset.action==='more'){
+        openCriteria(card);
+      }else if(card.classList.contains('tfc')){
+        openTfcElectronicApplication();
+      }else{
+        const url=card.dataset.url;
+        if(url) window.open(url,'_blank','noopener,noreferrer');
+      }
+    };
+    // Activate deliberate touch taps at pointer release rather than waiting
+    // for a delayed click that can be lost when the animated deck settles.
+    button.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse') return;
+      touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
+      e.stopPropagation();
+    });
+    button.addEventListener('pointerup',e=>{
+      if(e.pointerType==='mouse'||!touchStart||touchStart.id!==e.pointerId) return;
+      const moved=Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y);
+      touchStart=null;
+      if(moved>12) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchActivation=performance.now();
+      activate();
+    });
+    button.addEventListener('pointercancel',()=>{touchStart=null});
     button.addEventListener('click',e=>{
       e.preventDefault();
       e.stopPropagation();
-      if(button.dataset.action==='more'){
-        openCriteria(card);
-        return;
-      }
-      if(card.classList.contains('tfc')){
-        openTfcElectronicApplication();
-        return;
-      }
-      const url=card.dataset.url;
-      if(url) window.open(url,'_blank','noopener,noreferrer');
+      if(lastTouchActivation && performance.now()-lastTouchActivation<450) return;
+      activate();
     });
   });
 });
