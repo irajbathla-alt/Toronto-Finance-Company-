@@ -307,50 +307,57 @@
   function updateClientNotifications() {
     const bell = $('#adminNotifications');
     if (!bell) return;
-    const all = [];
-    applications.forEach(app => {
-      const id = String(app.applicationId || '');
-      if (!id) return;
+    // Keep one notification per client. Reading a file removes its unread
+    // badge, but does not remove the client from the recent notifications list.
+    const recent = applications.flatMap((app,appIndex) => {
+      const applicationId = String(app.applicationId || '').trim();
       const messages = clientMessages(app);
-      const seen = Math.min(messages.length, Math.max(0, Number(readMessageCounts[id] || 0)));
-      messages.slice(seen).forEach((entry,index) => all.push({
-        applicationId:id,
-        name:String(app.name || app.business || id),
-        message:String(entry.message || ''),
-        at:entry.at || entry.created || entry.timestamp || '',
-        order:seen + index
-      }));
-    });
-    notifications = all;
-    const count = all.length;
+      if (!applicationId || !messages.length) return [];
+      const latest = messages[messages.length - 1];
+      const rawDate = latest.at || latest.created || latest.timestamp || app.updated || '';
+      const timestamp = new Date(rawDate).getTime();
+      const seen = Math.min(messages.length, Math.max(0, Number(readMessageCounts[applicationId] || 0)));
+      return [{
+        applicationId,
+        name:String(app.name || app.business || 'Unnamed client'),
+        unread:messages.length > seen,
+        timestamp:Number.isFinite(timestamp) ? timestamp : 0,
+        order:appIndex
+      }];
+    }).sort((a,b) => b.timestamp-a.timestamp || b.order-a.order).slice(0,10);
+    notifications = recent;
+    const unread = recent.filter(item => item.unread).length;
     const badge = $('#adminNotifyCount');
-    badge.hidden = count === 0;
-    badge.textContent = count > 99 ? '99+' : String(count);
-    $('#adminNotifyHeadingCount').textContent = count + ' unread';
+    badge.hidden = unread === 0;
+    badge.textContent = String(unread);
+    $('#adminNotifyHeadingCount').textContent = unread + ' new';
     const items = $('#adminNotifyItems');
     items.replaceChildren();
-    if (!count) {
+    if (!recent.length) {
       const empty = document.createElement('div');
       empty.className = 'admin-notify-empty';
-      empty.textContent = 'No unread client messages.';
+      empty.textContent = 'No client messages yet.';
       items.appendChild(empty);
-    } else {
-      all.slice().reverse().slice(0,30).forEach(item => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'admin-notify-entry';
-        const title = document.createElement('strong');
-        title.textContent = item.name;
-        const preview = document.createElement('small');
-        preview.textContent = item.message;
-        button.append(title,preview);
-        button.addEventListener('click',() => {
-          toggleNotificationPanel(false);
-          openFile(item.applicationId);
-        });
-        items.appendChild(button);
-      });
+      return;
     }
+    recent.forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'admin-notify-entry' + (item.unread ? ' unread' : '');
+      const title = document.createElement('strong');
+      title.textContent = item.name;
+      const id = document.createElement('small');
+      id.textContent = item.applicationId;
+      const message = document.createElement('span');
+      message.className = 'admin-notify-status';
+      message.textContent = item.unread ? 'New message' : 'Message received';
+      button.append(title,id,message);
+      button.addEventListener('click',() => {
+        toggleNotificationPanel(false);
+        openFile(item.applicationId);
+      });
+      items.appendChild(button);
+    });
   }
   function toggleNotificationPanel(show) {
     const panel = $('#adminNotifyPanel');
