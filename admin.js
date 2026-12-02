@@ -156,7 +156,7 @@
     const drawerWasOpen = $('#drawer')?.classList.contains('show');
 
     loadInFlight = (async () => {
-      $('#refresh').disabled = true;
+      if (!background) $('#refresh').disabled = true;
       try {
       const result = await readApi('adminList', { adminToken:adminToken() });
       if (!result?.ok) throw new Error(result?.error || 'Could not load applications.');
@@ -165,13 +165,24 @@
       updateClientNotifications();
       startNotificationPolling();
 
-      if (selectedId && drawerWasOpen) {
+      // Avoid reopening the wrong file if selection changed while loading.
+      const sameFileStillOpen = drawerWasOpen && $('#drawer')?.classList.contains('show') &&
+        String(selected?.applicationId || '') === String(selectedId);
+      if (selectedId && sameFileStillOpen) {
         const freshSelected = applications.find(app => String(app.applicationId) === String(selectedId));
         if (freshSelected) {
           if (background) {
+            const previousHistory = JSON.stringify(parseChatHistoryValue(selected?.chatHistory));
+            const latestHistory = JSON.stringify(parseChatHistoryValue(freshSelected.chatHistory));
             selected = freshSelected;
-            renderAdminConversation(freshSelected);
-            markClientMessagesRead(selectedId);
+            if (previousHistory !== latestHistory) {
+              const chatBox = $('#adminConversation');
+              const nearBottom = chatBox && chatBox.scrollHeight-chatBox.scrollTop-chatBox.clientHeight < 45;
+              const previousScroll = chatBox?.scrollTop || 0;
+              renderAdminConversation(freshSelected);
+              if (chatBox) chatBox.scrollTop = nearBottom ? chatBox.scrollHeight : previousScroll;
+              markClientMessagesRead(selectedId);
+            }
           } else openFile(selectedId);
         } else closeDrawer();
       }
@@ -191,12 +202,12 @@
         if (notificationPoll) { clearInterval(notificationPoll); notificationPoll = null; }
         $('#loginMsg').className = 'notice error';
         $('#loginMsg').textContent = 'Your admin session expired. Please log in again.';
-      } else {
+      } else if (!background) {
         toast(message);
       }
         return false;
       } finally {
-        $('#refresh').disabled = false;
+        if (!background) $('#refresh').disabled = false;
         loadInFlight = null;
       }
     })();
