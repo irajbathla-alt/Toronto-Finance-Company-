@@ -3208,7 +3208,7 @@ function setCard(index){
   currentCard=(index+lenderCards.length)%lenderCards.length;
   renderDeck();
 }
-function moveCard(step,direction,startX=0,startRotation=0){
+function moveCard(step,direction,startX=0,startRotation=0,fromSwipeGuide=false){
   if(deckAnimating) return;
   closeCriteria();
   closeTfcFlow();
@@ -3258,9 +3258,11 @@ function moveCard(step,direction,startX=0,startRotation=0){
   };
 
   card.addEventListener('transitionend',onTransitionEnd);
+  // The swipe guide uses a calmer transition; direct card gestures keep their original speed.
+  const swipeDuration=fromSwipeGuide?560:290;
   card.style.setProperty(
     'transition',
-    'transform .29s cubic-bezier(.22,.72,.24,1), opacity .22s ease',
+    'transform '+swipeDuration+'ms cubic-bezier(.22,.72,.24,1), opacity '+(fromSwipeGuide?420:220)+'ms ease',
     'important'
   );
 
@@ -3274,7 +3276,7 @@ function moveCard(step,direction,startX=0,startRotation=0){
     );
   });
 
-  setTimeout(complete,360);
+  setTimeout(complete,swipeDuration+70);
 }
 function nextCard(direction='left'){
   moveCard(1,direction);
@@ -3309,7 +3311,7 @@ if(welcomeSwipe){
     const distanceThreshold=e.pointerType==='mouse'?58:62;
     if(Math.abs(dx)<distanceThreshold || Math.abs(dx)<Math.abs(dy)*1.25) return;
     if(deckAnimating) return;
-    moveCard(1,dx>0?'right':'left');
+    moveCard(1,dx>0?'right':'left',0,0,true);
   });
   welcomeSwipe.addEventListener('pointercancel',()=>{welcomeSwipeGesture=null});
   welcomeSwipe.addEventListener('lostpointercapture',()=>{welcomeSwipeGesture=null});
