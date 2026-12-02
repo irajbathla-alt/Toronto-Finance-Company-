@@ -3,18 +3,7 @@
 
   const cfg = window.TFC_CONFIG || {};
   const $ = selector => document.querySelector(selector);
-  let currentApplicationId = '';
-
-  document.addEventListener('click', event => {
-    const openButton = event.target.closest('[data-open]');
-    if (openButton?.dataset?.open) currentApplicationId = openButton.dataset.open;
-  }, true);
-
-  function applicationId() {
-    const match = String($('#dTitle')?.textContent || '').match(/TFC-[A-Z0-9-]+/i);
-    if (match) return match[0];
-    return currentApplicationId;
-  }
+  const applicationId = () => $('#dTitle')?.dataset.applicationId || '';
 
   function jsonp(action, payload = {}, timeout = 45000) {
     return new Promise((resolve, reject) => {
@@ -39,6 +28,9 @@
 
       window[callback] = data => {
         cleanup();
+        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
+          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
+        }
         resolve(data);
       };
 
@@ -111,9 +103,15 @@
 
       if (!result?.ok) throw new Error(result?.error || 'The message could not be sent.');
 
+      if (update.adminToken === String(sessionStorage.getItem('tfc-admin-token') || '').trim()) {
+        document.dispatchEvent(new Event('tfc:admin-message-saved'));
+      }
+      if (applicationId() !== update.applicationId) return;
       const notification = result.notification || {};
-      if (textarea) {
+      if (textarea && textarea.value.trim() === messageBody) {
         textarea.value = '';
+      }
+      if (textarea?.dataset.messageId === messageId) {
         delete textarea.dataset.messageId;
       }
 
@@ -128,10 +126,8 @@
         }
       }
 
-      const refresh = $('#refresh');
-      if (refresh && !refresh.disabled) refresh.click();
     } catch (error) {
-      if (status) {
+      if (status && applicationId() === update.applicationId) {
         status.className = 'notice error';
         status.textContent = error.message || 'The message could not be sent.';
       }
@@ -145,6 +141,9 @@
 
   const notifyButton = $('#saveNotify');
   if (notifyButton) notifyButton.onclick = sendClientMessage;
+  $('#messageBody')?.addEventListener('input', event => {
+    delete event.target.dataset.messageId;
+  });
   const messageTextarea = $('#messageBody');
   if (messageTextarea) messageTextarea.addEventListener('input',() => {
     delete messageTextarea.dataset.messageId;
@@ -226,7 +225,13 @@
         try { delete window[callback]; } catch (_) { window[callback] = undefined; }
         if (script.parentNode) script.parentNode.removeChild(script);
       }
-      window[callback] = data => { cleanup(); resolve(data); };
+      window[callback] = data => {
+        cleanup();
+        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
+          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
+        }
+        resolve(data);
+      };
       script.onerror = () => { cleanup(); reject(new Error('Drive check could not be completed.')); };
       script.src = `${cfg.apiUrl}?${params.toString()}`;
       document.head.appendChild(script);
@@ -269,7 +274,7 @@
 
   async function refreshDocuments(showFeedback = false) {
     ensureUi();
-    if (!currentApplicationId) return;
+    if (!currentApplicationId || !$('#drawer')?.classList.contains('show')) return;
 
     if (requestRunning) {
       refreshPending = true;
@@ -387,6 +392,9 @@
 
       window[callback] = data => {
         cleanup();
+        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
+          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
+        }
         resolve(data);
       };
 
@@ -694,6 +702,9 @@
 
       window[callback] = data => {
         cleanup();
+        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
+          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
+        }
         resolve(data);
       };
 

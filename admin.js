@@ -11,6 +11,14 @@
   let applications = [];
   let selected = null;
   let loadInFlight = null;
+  let applicationRevision = 0;
+  let renderedRows = '';
+  let documentRequest = 0;
+  const updateFields = ['business', 'status', 'advisor', 'approvedAmount', 'quote', 'term',
+    'paymentFrequency', 'paymentAmount', 'numberPayments', 'totalRepayment', 'documentsRequested',
+    'notes', 'additionalDocsEnabled'];
+  const dirtyFields = new Set();
+  const fieldValue = field => field.type === 'checkbox' ? String(field.checked) : field.value;
 
   function toast(message) {
     const el = $('#toast');
@@ -48,6 +56,9 @@
 
       window[callback] = data => {
         cleanup();
+        if (!data?.ok && payload.adminToken && /admin session expired/i.test(data?.error || '')) {
+          expireAdminSession(payload.adminToken);
+        }
         resolve(data);
       };
 
@@ -119,7 +130,7 @@
       return (!filter || app.status === filter) && (!query || text.includes(query));
     });
 
-    $('#rows').innerHTML = data.map(app => {
+    const rows = data.map(app => {
       const appId = escapeHtml(app.applicationId || '—');
       const name = escapeHtml(app.name || 'Unnamed client');
       const email = escapeHtml(app.email || '');
@@ -140,8 +151,11 @@
       </tr>`;
     }).join('');
 
+    if (rows !== renderedRows) {
+      $('#rows').innerHTML = rows;
+      renderedRows = rows;
+    }
     $('#empty').classList.toggle('hidden', Boolean(data.length));
-    document.querySelectorAll('[data-open]').forEach(button => button.onclick = () => openFile(button.dataset.open));
     $('#mAll').textContent = applications.length;
     $('#mAction').textContent = applications.filter(app => Number(app.statements || 0) < minimumStatements || ['Account Created', 'Statements Required', 'Additional Documents Required'].includes(app.status)).length;
     $('#mReady').textContent = applications.filter(app => app.status === 'Ready for Review').length;
@@ -150,61 +164,55 @@
   }
 
   async function load(showToast = false, background = false) {
-    if (loadInFlight) return loadInFlight;
-
-    const selectedId = selected?.applicationId || '';
-    const drawerWasOpen = $('#drawer')?.classList.contains('show');
+    if (loadInFlight) {
+      if (background) return loadInFlight;
+      await loadInFlight;
+      return adminToken() ? load(showToast) : false;
+    }
+    const token = adminToken();
+    if (!token) return false;
+    const revision = applicationRevision;
 
     loadInFlight = (async () => {
       if (!background) $('#refresh').disabled = true;
       try {
-      const result = await readApi('adminList', { adminToken:adminToken() });
-      if (!result?.ok) throw new Error(result?.error || 'Could not load applications.');
-      applications = result.data || [];
-      render();
-      updateClientNotifications();
-      startNotificationPolling();
+        const result = await (background ? jsonp('adminList', { adminToken:token }) : readApi('adminList', { adminToken:token }));
+        if (adminToken() !== token || revision !== applicationRevision) return false;
+        if (!result?.ok || !Array.isArray(result.data)) throw new Error(result?.error || 'Could not load applications.');
+        applications = result.data || [];
+        render();
+        updateClientNotifications();
+        $('#adminNotifications').hidden = false;
 
-      // Avoid reopening the wrong file if selection changed while loading.
-      const sameFileStillOpen = drawerWasOpen && $('#drawer')?.classList.contains('show') &&
-        String(selected?.applicationId || '') === String(selectedId);
-      if (selectedId && sameFileStillOpen) {
-        const freshSelected = applications.find(app => String(app.applicationId) === String(selectedId));
-        if (freshSelected) {
-          if (background) {
-            const previousHistory = JSON.stringify(parseChatHistoryValue(selected?.chatHistory));
-            const latestHistory = JSON.stringify(parseChatHistoryValue(freshSelected.chatHistory));
-            selected = freshSelected;
-            if (previousHistory !== latestHistory) {
-              const chatBox = $('#adminConversation');
-              const nearBottom = chatBox && chatBox.scrollHeight-chatBox.scrollTop-chatBox.clientHeight < 45;
-              const previousScroll = chatBox?.scrollTop || 0;
-              renderAdminConversation(freshSelected);
-              if (chatBox) chatBox.scrollTop = nearBottom ? chatBox.scrollHeight : previousScroll;
-              markClientMessagesRead(selectedId);
-            }
-          } else openFile(selectedId);
-        } else closeDrawer();
-      }
+        const selectedId = selected?.applicationId;
+        if (selectedId) {
+          const freshSelected = applications.find(app => String(app.applicationId) === String(selectedId));
+          if (freshSelected) {
+            if (background) {
+              const previousHistory = JSON.stringify(conversation(selected));
+              const latestHistory = JSON.stringify(conversation(freshSelected));
+              if (previousHistory !== latestHistory) {
+                const chatBox = $('#adminConversation');
+                const nearBottom = chatBox && chatBox.scrollHeight-chatBox.scrollTop-chatBox.clientHeight < 45;
+                const previousScroll = chatBox?.scrollTop || 0;
+                renderAdminConversation(freshSelected);
+                if (chatBox) chatBox.scrollTop = nearBottom ? chatBox.scrollHeight : previousScroll;
+              }
+              renderClientResponse(freshSelected);
+              selected = freshSelected;
+              updateDriveButton();
+            } else openFile(selectedId, false);
+          } else closeDrawer();
+        }
 
-      $('#lastSync').textContent = `Last refreshed ${new Date().toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' })}`;
-      if (showToast) toast('Applications refreshed');
-      return true;
-    } catch (error) {
-      const message = error?.message || 'Could not load applications.';
-      if (/admin session expired/i.test(message)) {
-        sessionStorage.removeItem('tfc-admin-token');
-        closeDrawer();
-        $('#admin').classList.add('hidden');
-        $('#login').classList.remove('hidden');
-        $('#logoutBtn').classList.add('hidden');
-        $('#adminNotifications').hidden = true;
-        if (notificationPoll) { clearInterval(notificationPoll); notificationPoll = null; }
-        $('#loginMsg').className = 'notice error';
-        $('#loginMsg').textContent = 'Your admin session expired. Please log in again.';
-      } else if (!background) {
-        toast(message);
-      }
+        $('#lastSync').textContent = `Last refreshed ${new Date().toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' })}`;
+        if (showToast) toast('Applications refreshed');
+        return true;
+      } catch (error) {
+        const message = error?.message || 'Could not load applications.';
+        if (adminToken() === token && !background) {
+          toast(message);
+        }
         return false;
       } finally {
         if (!background) $('#refresh').disabled = false;
@@ -224,14 +232,18 @@
 
   async function loadDocuments(applicationId) {
     const requestApplicationId = String(applicationId || '');
+    const token = adminToken();
+    const request = ++documentRequest;
+    const isCurrent = () => request === documentRequest && adminToken() === token &&
+      String(selected?.applicationId || '') === requestApplicationId;
     $('#documentCount').textContent = 'Loading…';
 
     try {
-      const result = await readApi('getDocuments', { applicationId:requestApplicationId, adminToken:adminToken() });
-      if (String(selected?.applicationId || '') !== requestApplicationId) return;
+      const result = await readApi('getDocuments', { applicationId:requestApplicationId, adminToken:token });
+      if (!isCurrent()) return;
       renderDocs(result?.ok ? result.data || [] : []);
     } catch (_) {
-      if (String(selected?.applicationId || '') === requestApplicationId) renderDocs([]);
+      if (isCurrent()) renderDocs([]);
     }
   }
 
@@ -248,15 +260,23 @@
   }
 
   function parseChatHistoryValue(value) {
-    if (Array.isArray(value)) return value;
+    if (Array.isArray(value)) return value.filter(entry => entry && typeof entry === 'object');
     const raw = String(value || '').trim();
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parseChatHistoryValue(parsed) : [];
     } catch (_) {
       return [];
     }
+  }
+
+  function conversation(record) {
+    const history = parseChatHistoryValue(record?.chatHistory);
+    if (history.length) return history;
+    if (record?.messageBody || record?.messageTitle) history.push({ sender:'ADVISOR', message:record.messageBody || record.messageTitle });
+    if (record?.clientDecisionNote) history.push({ sender:'CLIENT', message:record.clientDecisionNote, at:record.clientDecisionAt });
+    return history;
   }
 
   function renderAdminConversation(record) {
@@ -264,13 +284,7 @@
     if (!box) return;
     box.replaceChildren();
 
-    const history = parseChatHistoryValue(record?.chatHistory);
-    if (!history.length) {
-      const fallback = [];
-      if (record?.messageBody || record?.messageTitle) fallback.push({ sender:'ADVISOR', message:record.messageBody || record.messageTitle });
-      if (record?.clientDecisionNote) fallback.push({ sender:'CLIENT', message:record.clientDecisionNote, at:record.clientDecisionAt });
-      history.push(...fallback);
-    }
+    const history = conversation(record);
 
     if (!history.length) {
       const empty = document.createElement('div');
@@ -295,66 +309,82 @@
 
 
   // Cross-application inbox; only read cursors are stored in this browser.
-  const NOTIFY_STORAGE_KEY = 'tfc-admin-client-chat-seen-v1';
-  let readMessageCounts = {};
-  try { readMessageCounts = JSON.parse(localStorage.getItem(NOTIFY_STORAGE_KEY) || '{}') || {}; }
-  catch (_) { readMessageCounts = {}; }
-  let notifications = [];
+  const NOTIFY_STORAGE_KEY = 'tfc-admin-client-chat-seen-v2';
+  const readCursors = new Map();
   let notificationPoll = null;
-  const clientMessages = app => parseChatHistoryValue(app?.chatHistory).filter(entry =>
+  let renderedNotifications = '';
+  try {
+    Object.entries(JSON.parse(localStorage.getItem(NOTIFY_STORAGE_KEY) || '{}'))
+      .forEach(([id, cursor]) => readCursors.set(id, cursor));
+  } catch (_) {}
+  const clientMessages = app => conversation(app).filter(entry =>
     String(entry?.sender || '').trim().toUpperCase() === 'CLIENT' && String(entry?.message || '').trim()
   );
-  function saveReadCursors() {
-    try { localStorage.setItem(NOTIFY_STORAGE_KEY, JSON.stringify(readMessageCounts)); } catch (_) {}
+
+  function messageCursor(message) {
+    const date = message.at || message.created || message.timestamp || '';
+    // Store only an ID or timestamp, never the message text.
+    return { id:String(message.id || ''), time:Date.parse(date) || 0 };
   }
-  function markClientMessagesRead(applicationId) {
-    const id = String(applicationId || '');
-    const record = applications.find(app => String(app.applicationId) === id);
-    if (!record) return;
-    readMessageCounts[id] = Math.max(Number(readMessageCounts[id] || 0), clientMessages(record).length);
-    saveReadCursors();
+
+  function markClientMessagesRead(record) {
+    const latest = clientMessages(record).at(-1);
+    if (!latest) return;
+    readCursors.set(String(record.applicationId), messageCursor(latest));
+    try {
+      // Merge other files read in another tab since this tab loaded.
+      const stored = JSON.parse(localStorage.getItem(NOTIFY_STORAGE_KEY) || '{}') || {};
+      const id = String(record.applicationId);
+      localStorage.setItem(NOTIFY_STORAGE_KEY, JSON.stringify({ ...stored, [id]:readCursors.get(id) }));
+    } catch (_) {}
     updateClientNotifications();
   }
+
   function updateClientNotifications() {
-    const bell = $('#adminNotifications');
-    if (!bell) return;
     // Keep one notification per client. Reading a file removes its unread
     // badge, but does not remove the client from the recent notifications list.
     const recent = applications.flatMap((app,appIndex) => {
-      const applicationId = String(app.applicationId || '').trim();
+      const applicationId = String(app.applicationId || '');
       const messages = clientMessages(app);
       if (!applicationId || !messages.length) return [];
-      const latest = messages[messages.length - 1];
-      const rawDate = latest.at || latest.created || latest.timestamp || app.updated || '';
-      const timestamp = new Date(rawDate).getTime();
-      const seen = Math.min(messages.length, Math.max(0, Number(readMessageCounts[applicationId] || 0)));
+      const latest = messageCursor(messages.at(-1));
+      const seen = readCursors.get(applicationId);
+      const unread = !seen || (latest.id !== seen.id && latest.time >= seen.time) ||
+        (!latest.id && latest.time > seen.time);
       return [{
         applicationId,
         name:String(app.name || app.business || 'Unnamed client'),
-        unread:messages.length > seen,
-        timestamp:Number.isFinite(timestamp) ? timestamp : 0,
+        unread,
+        timestamp:latest.time,
         order:appIndex
       }];
     }).sort((a,b) => Number(b.unread)-Number(a.unread) || b.timestamp-a.timestamp || b.order-a.order);
     const unread = recent.filter(item => item.unread).length;
     const displayed = recent.slice(0,10);
-    notifications = displayed;
     const badge = $('#adminNotifyCount');
     badge.hidden = unread === 0;
     badge.textContent = String(unread);
-    $('#adminNotifyHeadingCount').textContent = unread + ' new';
+    const unreadLabel = `${unread} unread client${unread === 1 ? '' : 's'}`;
+    $('#adminNotifyHeadingCount').textContent = unreadLabel;
+    $('#adminNotifyBell').setAttribute('aria-label', `Client message notifications, ${unreadLabel}`);
+    const signature = JSON.stringify(displayed);
+    if (signature === renderedNotifications) return;
+    renderedNotifications = signature;
     const items = $('#adminNotifyItems');
+    const focusedId = items.contains(document.activeElement) ? document.activeElement.dataset.applicationId : '';
     items.replaceChildren();
     if (!displayed.length) {
       const empty = document.createElement('div');
       empty.className = 'admin-notify-empty';
       empty.textContent = 'No client messages yet.';
       items.appendChild(empty);
+      if (focusedId) $('#adminNotifyBell').focus();
       return;
     }
     displayed.forEach(item => {
       const button = document.createElement('button');
       button.type = 'button';
+      button.dataset.applicationId = item.applicationId;
       button.className = 'admin-notify-entry' + (item.unread ? ' unread' : '');
       const title = document.createElement('strong');
       title.textContent = item.name;
@@ -367,9 +397,14 @@
       button.addEventListener('click',() => {
         toggleNotificationPanel(false);
         openFile(item.applicationId);
+        $('#close').focus();
       });
       items.appendChild(button);
     });
+    if (focusedId) {
+      const replacement = Array.from(items.children).find(button => button.dataset.applicationId === focusedId);
+      (replacement || $('#adminNotifyBell')).focus({ preventScroll:true });
+    }
   }
   function toggleNotificationPanel(show) {
     const panel = $('#adminNotifyPanel');
@@ -379,20 +414,50 @@
   }
   function startNotificationPolling() {
     if (notificationPoll) return;
-    $('#adminNotifications').hidden = false;
     notificationPoll = setInterval(() => {
       if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false,true);
     },25000);
+  }
+  document.addEventListener('tfc:admin-session-expired', event => expireAdminSession(event.detail));
+  window.addEventListener('storage', event => {
+    if (event.key !== NOTIFY_STORAGE_KEY) return;
+    try {
+      const entries = Object.entries(JSON.parse(event.newValue || '{}'));
+      readCursors.clear();
+      entries.forEach(([id, cursor]) => readCursors.set(id, cursor));
+      if (adminToken()) updateClientNotifications();
+    } catch (_) {}
+  });
+  function expireAdminSession(token) {
+    if (adminToken() !== token) return;
+    sessionStorage.removeItem('tfc-admin-token');
+    clearInterval(notificationPoll);
+    notificationPoll = null;
+    closeDrawer();
+    applications = [];
+    render();
+    updateClientNotifications();
+    toggleNotificationPanel(false);
+    $('#adminNotifications').hidden = true;
+    $('#admin').classList.add('hidden');
+    $('#login').classList.remove('hidden');
+    $('#logoutBtn').classList.add('hidden');
+    $('#lastSync').textContent = 'Not refreshed yet';
+    $('#loginMsg').className = 'notice error';
+    $('#loginMsg').textContent = 'Your admin session expired. Please log in again.';
   }
   $('#adminNotifyBell').addEventListener('click',event => {
     event.stopPropagation();
     toggleNotificationPanel(!$('#adminNotifyPanel').classList.contains('open'));
   });
   document.addEventListener('click',event => {
-    if (!event.target.closest('#adminNotifications')) toggleNotificationPanel(false);
+    if (!event.target.closest?.('#adminNotifications')) toggleNotificationPanel(false);
   });
   document.addEventListener('keydown',event => {
-    if (event.key === 'Escape') toggleNotificationPanel(false);
+    if (event.key === 'Escape' && $('#adminNotifyPanel').classList.contains('open')) {
+      toggleNotificationPanel(false);
+      $('#adminNotifyBell').focus();
+    }
   });
   document.addEventListener('visibilitychange',() => {
     if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false,true);
@@ -422,13 +487,18 @@
     }
   }
 
-  function openFile(id) {
+  function openFile(id, markRead = true) {
     const previousApplicationId = selected?.applicationId || '';
-    selected = applications.find(app => String(app.applicationId) === String(id));
-    if (!selected) return;
+    const record = applications.find(app => String(app.applicationId) === String(id));
+    if (!record) return;
+    selected = record;
     const switchedApplication = String(previousApplicationId) !== String(selected.applicationId);
+    if (switchedApplication) dirtyFields.clear();
+    const businessDraft = dirtyFields.has('business') ? $('#business').value : selected.business;
+    $('#drawer').inert = false;
     $('#drawer').classList.add('show');
     $('#backdrop').classList.add('show');
+    $('#dTitle').dataset.applicationId = selected.applicationId;
     $('#dTitle').textContent = `${selected.applicationId || 'Application'} · ${selected.business || selected.name || 'Client'}`;
     $('#summaryStatus').textContent = selected.status || 'Account Created';
     $('#summaryStatements').textContent = `${Number(selected.statements || 0)} / ${minimumStatements}`;
@@ -442,7 +512,7 @@
       <b>Business</b>
       <span>
         <span class="business-inline">
-          <input id="business" maxlength="180" value="${escapeHtml(selected.business || '')}" placeholder="Enter business name">
+          <input id="business" maxlength="180" value="${escapeHtml(businessDraft || '')}" placeholder="Enter business name">
           <button class="quick" id="saveBusiness" type="button">Save</button>
         </span>
         <small id="businessSaveMsg" class="business-save-msg">Used on lender submissions.</small>
@@ -454,20 +524,23 @@
       ['Updated', formatDate(selected.updated)]
     ].map(([key, value]) => `<div class="kv"><b>${escapeHtml(key)}</b><span>${escapeHtml(value || '—')}</span></div>`).join('');
 
-    ['status', 'advisor', 'approvedAmount', 'quote', 'term', 'paymentFrequency', 'paymentAmount', 'numberPayments', 'totalRepayment', 'documentsRequested', 'notes'].forEach(key => {
+    updateFields.forEach(key => {
       const field = $('#' + key);
-      if (field) field.value = selected[key] || '';
+      if (!field || dirtyFields.has(key)) return;
+      if (field.type === 'checkbox') field.checked = isTrue(selected[key]);
+      else field.value = selected[key] ?? '';
     });
     if (switchedApplication) {
-      if ($('#messageBody')) $('#messageBody').value = '';
+      const messageBody = $('#messageBody');
+      if (messageBody) {
+        messageBody.value = '';
+        delete messageBody.dataset.messageId;
+      }
       if ($('#messageSendMsg')) {
         $('#messageSendMsg').className = 'notice';
         $('#messageSendMsg').textContent = '';
       }
     }
-    const additionalDocsToggle = $('#additionalDocsEnabled');
-    if (additionalDocsToggle) additionalDocsToggle.checked = isTrue(selected.additionalDocsEnabled);
-
     const businessInput = $('#business');
     const businessSave = $('#saveBusiness');
     if (businessSave) businessSave.onclick = saveBusinessName;
@@ -478,20 +551,39 @@
       }
     });
     renderAdminConversation(selected);
-    markClientMessagesRead(selected.applicationId);
+    if (markRead) markClientMessagesRead(selected);
     renderClientResponse(selected);
     updateDriveButton();
     loadDocuments(selected.applicationId);
   }
 
   function closeDrawer() {
+    const focusedInside = $('#drawer').contains(document.activeElement);
     $('#drawer').classList.remove('show');
+    $('#drawer').inert = true;
     $('#backdrop').classList.remove('show');
+    delete $('#dTitle').dataset.applicationId;
     selected = null;
+    documentRequest++;
+    if (focusedInside) $('#refresh').focus();
+  }
+
+  function applySavedRecord(record, token) {
+    if (adminToken() !== token) return false;
+    applicationRevision++;
+    const index = applications.findIndex(app => app.applicationId === record.applicationId);
+    if (index >= 0) applications[index] = record;
+    render();
+    updateClientNotifications();
+    if (selected?.applicationId !== record.applicationId) return false;
+    selected = record;
+    return true;
   }
 
   async function saveBusinessName() {
     if (!selected) return;
+    const record = selected;
+    const token = adminToken();
     const business = $('#business')?.value.trim() || '';
     const button = $('#saveBusiness');
     const message = $('#businessSaveMsg');
@@ -515,23 +607,19 @@
 
     try {
       const result = await readApi('adminUpdate', {
-        applicationId:selected.applicationId,
+        applicationId:record.applicationId,
         business,
-        adminToken:adminToken()
+        adminToken:token
       },35000);
       if (!result?.ok) throw new Error(result?.error || 'Business name could not be saved.');
 
-      selected = result.data || { ...selected,business,updated:new Date().toISOString() };
-      const index = applications.findIndex(app => String(app.applicationId) === String(selected.applicationId));
-      if (index >= 0) applications[index] = selected;
+      if (!applySavedRecord(result.data || { ...record,business,updated:new Date().toISOString() }, token)) return;
+      if ($('#business').value.trim() === business) dirtyFields.delete('business');
+      openFile(record.applicationId, false);
 
-      render();
-      openFile(selected.applicationId);
-
-      if (message) {
-        message.className = 'business-save-msg success';
-        message.textContent = 'Business name saved. Lender emails will use this company name.';
-      }
+      const savedMessage = $('#businessSaveMsg');
+      savedMessage.className = 'business-save-msg success';
+      savedMessage.textContent = 'Business name saved. Lender emails will use this company name.';
       toast('Business name saved');
     } catch (error) {
       if (message) {
@@ -548,6 +636,7 @@
 
   async function saveUpdate(notifyClient = false) {
     if (!selected) return;
+    const record = selected;
 
     const update = {
       applicationId:selected.applicationId,
@@ -555,11 +644,10 @@
       notifyClient:notifyClient ? 'true' : 'false'
     };
 
-    ['business', 'status', 'advisor', 'approvedAmount', 'quote', 'term', 'paymentFrequency', 'paymentAmount', 'numberPayments', 'totalRepayment', 'documentsRequested', 'notes'].forEach(key => {
+    updateFields.forEach(key => {
       const field = $('#' + key);
-      if (field) update[key] = field.value;
+      if (field) update[key] = fieldValue(field);
     });
-    update.additionalDocsEnabled = $('#additionalDocsEnabled')?.checked ? 'true' : 'false';
 
     const saveButton = $('#save');
     const emailButton = $('#saveEmailUpdate');
@@ -580,12 +668,15 @@
       const result = await readApi(action, update, 35000);
       if (!result?.ok) throw new Error(result?.error || 'The client update could not be saved.');
 
-      selected = result.data || { ...selected, ...update, updated:new Date().toISOString() };
-      const index = applications.findIndex(app => String(app.applicationId) === String(selected.applicationId));
-      if (index >= 0) applications[index] = selected;
-
-      render();
-      openFile(selected.applicationId);
+      const savedFields = { ...update };
+      delete savedFields.adminToken;
+      delete savedFields.notifyClient;
+      const saved = { ...record, ...savedFields, updated:new Date().toISOString() };
+      if (!applySavedRecord(result.data || saved, update.adminToken)) return;
+      for (const key of dirtyFields) {
+        if (fieldValue($('#' + key)) === update[key]) dirtyFields.delete(key);
+      }
+      openFile(record.applicationId, false);
 
       if (notifyClient) {
         if (result.notification?.sent) {
@@ -608,8 +699,10 @@
         toast('Client update saved');
       }
     } catch (error) {
-      $('#saveMsg').className = 'notice error client-update-save-msg';
-      $('#saveMsg').textContent = error.message || 'Could not save the client update.';
+      if (selected?.applicationId === record.applicationId && adminToken() === update.adminToken) {
+        $('#saveMsg').className = 'notice error client-update-save-msg';
+        $('#saveMsg').textContent = error.message || 'Could not save the client update.';
+      }
     } finally {
       if (saveButton) saveButton.disabled = false;
       if (emailButton) emailButton.disabled = false;
@@ -620,14 +713,14 @@
   async function openDrive() {
     if (!selected) return;
     if (selected.driveUrl) return window.open(selected.driveUrl, '_blank', 'noopener');
+    const applicationId = selected.applicationId;
+    const token = adminToken();
     $('#drive').disabled = true;
     $('#drive').textContent = 'Creating Folder…';
     try {
-      const result = await readApi('adminEnsureDrive', { applicationId: selected.applicationId, adminToken:adminToken() }, 35000);
+      const result = await readApi('adminEnsureDrive', { applicationId, adminToken:token }, 35000);
       if (!result?.ok || !result.data?.driveUrl) throw new Error(result?.error || 'Drive folder could not be created.');
-      selected = result.data;
-      const index = applications.findIndex(app => String(app.applicationId) === String(selected.applicationId));
-      if (index >= 0) applications[index] = selected;
+      if (!applySavedRecord(result.data, token)) return;
       updateDriveButton();
       window.open(selected.driveUrl, '_blank', 'noopener');
     } catch (error) {
@@ -639,6 +732,7 @@
   }
 
   async function login() {
+    if ($('#adminLogin').disabled) return;
     const email = $('#adminEmail').value.trim();
     const password = $('#adminPassword').value;
     $('#adminLogin').disabled = true;
@@ -646,12 +740,14 @@
     $('#loginMsg').textContent = 'Connecting to CRM…';
     try {
       const result = await readApi('adminLogin', { email, password });
-      if (!result?.ok) throw new Error(result?.error || 'Login failed.');
-      if (result.adminToken) sessionStorage.setItem('tfc-admin-token', result.adminToken);
+      if (!result?.ok || !String(result.adminToken || '').trim()) throw new Error(result?.error || 'Login failed.');
+      sessionStorage.setItem('tfc-admin-token', result.adminToken);
+      $('#adminPassword').value = '';
       $('#login').classList.add('hidden');
       $('#admin').classList.remove('hidden');
       $('#logoutBtn').classList.remove('hidden');
       $('#loginMsg').textContent = '';
+      startNotificationPolling();
       await load();
     } catch (error) {
       $('#loginMsg').className = 'notice error';
@@ -667,6 +763,18 @@
   $('#saveEmailUpdate').onclick = () => saveUpdate(true);
   $('#drive').onclick = openDrive;
   $('#refresh').onclick = () => load(true);
+  $('#drawer').addEventListener('input', event => {
+    if (updateFields.includes(event.target.id)) dirtyFields.add(event.target.id);
+  });
+  document.addEventListener('tfc:admin-message-saved', async () => {
+    applicationRevision++;
+    if (loadInFlight) await loadInFlight;
+    if (adminToken()) void load(false, true);
+  });
+  $('#rows').addEventListener('click', event => {
+    const button = event.target.closest('[data-open]');
+    if (button) openFile(button.dataset.open);
+  });
   $('#search').oninput = render;
   $('#filter').onchange = render;
   $('#clearFilters').onclick = () => { $('#search').value = ''; $('#filter').value = ''; render(); };
@@ -677,6 +785,7 @@
   $('#portalLink').onclick = () => location.href = 'client-dashboard.html?login=1';
   $('#logoutBtn').onclick = () => {
     sessionStorage.removeItem('tfc-admin-token');
+    clearInterval(notificationPoll);
     location.reload();
   };
 
@@ -686,6 +795,7 @@
     $('#admin').classList.remove('hidden');
     $('#logoutBtn').classList.remove('hidden');
     $('#loginMsg').textContent = '';
+    startNotificationPolling();
     await load(false);
   }
 

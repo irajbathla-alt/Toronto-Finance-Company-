@@ -32,7 +32,7 @@
 .admin-notify-toggle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .admin-notify-count{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#b8893f;color:#fff;font:700 10px/17px "DM Sans",sans-serif;text-align:center}
 .admin-notify-count[hidden],.admin-notify[hidden]{display:none!important}
-.admin-notify-panel{position:absolute;top:calc(100% + 12px);right:0;width:min(340px,calc(100vw - 24px));max-height:min(430px,65vh);overflow:auto;background:#fff;color:#17130f;border:1px solid #e6ddd3;border-radius:12px;box-shadow:0 16px 36px rgba(20,16,12,.18);z-index:150;display:none}
+.admin-notify-panel{position:absolute;top:calc(100% + 20px);right:0;width:min(340px,calc(100vw - 24px));max-height:min(430px,65vh);overflow:auto;background:#fff;color:#17130f;border:1px solid #e6ddd3;border-radius:12px;box-shadow:0 16px 36px rgba(20,16,12,.18);z-index:150;display:none}
 .admin-notify-panel.open{display:block}
 .admin-notify-head{padding:13px 15px;border-bottom:1px solid #eee6dc;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
 .admin-notify-entry{display:block;width:100%;padding:12px 15px;text-align:left;background:#fff;border:0;border-bottom:1px solid #f2ede7;color:#17130f;cursor:pointer}
@@ -49,7 +49,8 @@
 .tfc-top .admin-notify-panel .admin-notify-entry:hover,.tfc-top .admin-notify-panel .admin-notify-entry:focus-visible{background:#f7efe4}
 .tfc-top .admin-notify-panel .admin-notify-status{display:block;margin-top:5px;font-size:10px;font-weight:600;color:#796d5f}
 .tfc-top .admin-notify-panel .admin-notify-entry.unread .admin-notify-status{color:#976827}
-@media(max-width:760px){.admin-notify-panel{position:fixed;right:12px;top:58px;max-height:65vh}.admin-notify-toggle{width:32px;height:32px}}
+@media(max-width:760px){.admin-notify{position:static}.admin-notify-panel{right:12px;top:100%;width:min(340px,calc(100% - 24px));max-height:65vh}.admin-notify-toggle{width:36px;height:36px}.tfc-top .tfc-nav{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:480px){.tfc-top{height:auto;min-height:72px;flex-wrap:wrap;gap:6px;padding-block:8px}.tfc-top .tfc-nav{width:100%;justify-content:flex-start}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -62,7 +63,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
         <span class="admin-notify-count" id="adminNotifyCount" hidden>0</span>
       </button>
-      <div class="admin-notify-panel" id="adminNotifyPanel" role="region" aria-label="Unread client messages">
+      <div class="admin-notify-panel" id="adminNotifyPanel" role="region" aria-label="Recent client messages">
         <div class="admin-notify-head">Client messages <span id="adminNotifyHeadingCount">0 unread</span></div>
         <div id="adminNotifyItems"><div class="admin-notify-empty">No unread client messages.</div></div>
       </div>
@@ -116,7 +117,7 @@
 </main>
 
 <div class="backdrop" id="backdrop"></div>
-<aside class="drawer" id="drawer">
+<aside class="drawer" id="drawer" inert>
   <header class="drawer-head"><div><div class="eyebrow">Application File</div><h2 id="dTitle">Application</h2></div><button class="close" id="close">×</button></header>
   <div class="drawer-body">
     <section class="summary-grid">
@@ -218,7 +219,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="crm-config.js?v=20260906-debug2"></script>
-<script src="admin.js?v=20261202-notify-regression1"></script>
-<script src="admin-extensions.js?v=20261109-message-email2"></script>
+<script src="admin.js?v=20261202-admin-inbox3"></script>
+<script src="admin-extensions.js?v=20261202-admin-inbox3"></script>
 </body>
 </html>
