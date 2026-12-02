@@ -268,12 +268,15 @@ button,input{font:inherit}
   letter-spacing:.06em;
   text-transform:uppercase;
   cursor:pointer;
+  touch-action:manipulation;
   box-shadow:0 4px 12px rgba(23,19,15,.07);
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
 }
-.card-action:hover{
-  transform:translateY(-1px);
-  box-shadow:0 7px 16px rgba(23,19,15,.11);
+@media (hover:hover) and (pointer:fine){
+  .card-action:hover{
+    transform:translateY(-1px);
+    box-shadow:0 7px 16px rgba(23,19,15,.11);
+  }
 }
 .card-action.apply{background:#6F89A8;color:#fff}
 .card-action.more{background:#B08A57;color:#fff}
