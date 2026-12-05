@@ -301,7 +301,12 @@
           });
 
           topCard.addEventListener('pointerdown', e => {
-            topCard.classList.remove('first-swipe-nudge');
+            if (topCard._firstNudgeAnimation) {
+              try { topCard._firstNudgeAnimation.cancel(); } catch(err) {}
+              topCard._firstNudgeAnimation = null;
+              topCard.style.transform = '';
+              topCard.style.opacity = '';
+            }
             if (moving) return;
             pointerId = e.pointerId;
             startX = e.clientX;
@@ -354,9 +359,32 @@
           const cueCard = deck.querySelector('.industry-deck-card.deck-0');
           if (cueCard) {
             setTimeout(() => {
-              if (!moving && cueCard.isConnected) cueCard.classList.add('first-swipe-nudge');
-            }, 260);
-            cueCard.addEventListener('animationend', () => cueCard.classList.remove('first-swipe-nudge'), { once:true });
+              if (moving || !cueCard.isConnected) return;
+              if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              if (typeof cueCard.animate === 'function') {
+                const anim = cueCard.animate([
+                  { transform:'translate3d(0,0,0) rotate(0deg)' },
+                  { transform:'translate3d(-28px,0,0) rotate(-1.8deg)', offset:.42 },
+                  { transform:'translate3d(-6px,0,0) rotate(-.4deg)', offset:.72 },
+                  { transform:'translate3d(0,0,0) rotate(0deg)' }
+                ],{
+                  duration:900,
+                  easing:'cubic-bezier(.22,.8,.3,1)',
+                  iterations:1
+                });
+                cueCard._firstNudgeAnimation = anim;
+                anim.onfinish = () => {
+                  cueCard._firstNudgeAnimation = null;
+                  cueCard.style.transform = '';
+                  cueCard.style.opacity = '';
+                };
+                anim.oncancel = () => {
+                  cueCard._firstNudgeAnimation = null;
+                  cueCard.style.transform = '';
+                  cueCard.style.opacity = '';
+                };
+              }
+            }, 280);
           }
         }
       } else if (q.type === 'choice' || q.type === 'selectAsChoices') {
