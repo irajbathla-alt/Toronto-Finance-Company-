@@ -59,7 +59,7 @@
     let moving = false;
     const exactMode = {};
     let industryDeckIndex = 0;
-    let industrySwipeCueShown = false;
+    let industryFirstNudgeShown = false;
     const source = id => document.getElementById(id);
     const moneyNumber = value => Number(String(value || '').replace(/[^0-9.]/g,'')) || 0;
     const moneyDisplay = value => {
@@ -301,7 +301,7 @@
           });
 
           topCard.addEventListener('pointerdown', e => {
-            topCard.classList.remove('swipe-cue');
+            topCard.classList.remove('first-swipe-nudge');
             if (moving) return;
             pointerId = e.pointerId;
             startX = e.clientX;
@@ -349,14 +349,14 @@
         });
 
         bindTopCard();
-        if (!industrySwipeCueShown) {
-          industrySwipeCueShown = true;
+        if (!industryFirstNudgeShown) {
+          industryFirstNudgeShown = true;
           const cueCard = deck.querySelector('.industry-deck-card.deck-0');
           if (cueCard) {
             setTimeout(() => {
-              if (!moving && cueCard.isConnected) cueCard.classList.add('swipe-cue');
-            }, 520);
-            cueCard.addEventListener('animationend', () => cueCard.classList.remove('swipe-cue'), { once:true });
+              if (!moving && cueCard.isConnected) cueCard.classList.add('first-swipe-nudge');
+            }, 260);
+            cueCard.addEventListener('animationend', () => cueCard.classList.remove('first-swipe-nudge'), { once:true });
           }
         }
       } else if (q.type === 'choice' || q.type === 'selectAsChoices') {
