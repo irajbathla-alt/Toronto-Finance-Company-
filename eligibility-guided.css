@@ -1186,16 +1186,18 @@ body{
 }
 
 
-/* First-use cue: gently demonstrates that the Industry deck can be swiped */
-@keyframes industrySwipeCue{
-  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
-  22%{transform:translate3d(-18px,0,0) rotate(-1.5deg)}
-  48%{transform:translate3d(0,0,0) rotate(0deg)}
-  72%{transform:translate3d(18px,0,0) rotate(1.5deg)}
+
+/* First-use industry cue: solid card nudges left, then returns */
+@keyframes industryFirstNudge{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  38%{transform:translate3d(-34px,0,0) rotate(-2.2deg)}
+  72%{transform:translate3d(-8px,0,0) rotate(-.5deg)}
+  100%{transform:translate3d(0,0,0) rotate(0deg)}
 }
-.industry-deck-card.deck-0.swipe-cue{
-  animation:industrySwipeCue 1.35s ease-in-out 1;
+.industry-deck-card.deck-0.first-swipe-nudge{
+  animation:industryFirstNudge .95s cubic-bezier(.22,.8,.3,1) 1;
+  opacity:1!important;
 }
 @media(prefers-reduced-motion:reduce){
-  .industry-deck-card.deck-0.swipe-cue{animation:none!important}
+  .industry-deck-card.deck-0.first-swipe-nudge{animation:none!important}
 }
