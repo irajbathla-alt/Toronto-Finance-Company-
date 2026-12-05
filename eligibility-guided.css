@@ -1186,18 +1186,3 @@ body{
 }
 
 
-
-/* First-use industry cue: solid card nudges left, then returns */
-@keyframes industryFirstNudge{
-  0%{transform:translate3d(0,0,0) rotate(0deg)}
-  38%{transform:translate3d(-34px,0,0) rotate(-2.2deg)}
-  72%{transform:translate3d(-8px,0,0) rotate(-.5deg)}
-  100%{transform:translate3d(0,0,0) rotate(0deg)}
-}
-.industry-deck-card.deck-0.first-swipe-nudge{
-  animation:industryFirstNudge .95s cubic-bezier(.22,.8,.3,1) 1;
-  opacity:1!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .industry-deck-card.deck-0.first-swipe-nudge{animation:none!important}
-}
