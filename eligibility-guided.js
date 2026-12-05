@@ -59,6 +59,7 @@
     let moving = false;
     const exactMode = {};
     let industryDeckIndex = 0;
+    let industryNudgeShown = false;
     const source = id => document.getElementById(id);
     const moneyNumber = value => Number(String(value || '').replace(/[^0-9.]/g,'')) || 0;
     const moneyDisplay = value => {
@@ -347,6 +348,33 @@
         });
 
         bindTopCard();
+
+        if (!industryNudgeShown) {
+          industryNudgeShown = true;
+          const cueCard = deck.querySelector('.industry-deck-card.deck-0');
+          if (cueCard && typeof cueCard.animate === 'function') {
+            setTimeout(() => {
+              if (moving || !cueCard.isConnected) return;
+              const anim = cueCard.animate([
+                { transform:'translate3d(0,0,0) rotate(0deg)' },
+                { transform:'translate3d(-24px,0,0) rotate(-1.3deg)', offset:.45 },
+                { transform:'translate3d(0,0,0) rotate(0deg)' }
+              ],{
+                duration:720,
+                easing:'cubic-bezier(.22,.8,.3,1)',
+                iterations:1
+              });
+              anim.onfinish = () => {
+                cueCard.style.transform = '';
+                cueCard.style.opacity = '';
+              };
+              anim.oncancel = () => {
+                cueCard.style.transform = '';
+                cueCard.style.opacity = '';
+              };
+            }, 300);
+          }
+        }
       } else if (q.type === 'choice' || q.type === 'selectAsChoices') {
         flow.querySelectorAll('.guided-choice').forEach(btn => btn.onclick = () => chooseAndAdvance(q, btn));
       } else if (q.type === 'amountChoice') {
