@@ -1184,3 +1184,18 @@ body{
       linear-gradient(180deg,#fffdf8,#f6ead8)!important;
   }
 }
+
+
+/* First-use cue: gently demonstrates that the Industry deck can be swiped */
+@keyframes industrySwipeCue{
+  0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+  22%{transform:translate3d(-18px,0,0) rotate(-1.5deg)}
+  48%{transform:translate3d(0,0,0) rotate(0deg)}
+  72%{transform:translate3d(18px,0,0) rotate(1.5deg)}
+}
+.industry-deck-card.deck-0.swipe-cue{
+  animation:industrySwipeCue 1.35s ease-in-out 1;
+}
+@media(prefers-reduced-motion:reduce){
+  .industry-deck-card.deck-0.swipe-cue{animation:none!important}
+}
