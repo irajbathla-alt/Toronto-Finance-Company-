@@ -1,5 +1,14 @@
 # TFC Firebase + Supabase integration (staging only)
 
+## Firebase ID confirmed / security applied (2026-12-12)
+- TFC Firebase Project ID provided by account owner: `toronto-finance-company-auth`.
+- Migration `tfc_restrict_to_firebase_project_issuer` applied in `rhevzapnzfceecfwvicp`, with restrictive policies on **all 11** TFC tables checking both Firebase issuer `https://securetoken.google.com/toronto-finance-company-auth` and audience `toronto-finance-company-auth`.
+- SQL verified that all 11 policies exist; Supabase health, performance and security checks reported zero warnings.
+- **Firebase is not yet registered** in Supabase Third-Party Auth; add Firebase provider with project ID in `https://supabase.com/dashboard/project/rhevzapnzfceecfwvicp/auth/third-party`. Tools currently lack a supported third-party provider integration action.
+- Set Firebase `role: authenticated` custom claim using the Firebase Admin SDK on your trusted backend, never from user editable browser fields. Refresh the Firebase ID token after claim update. Grant `tfc_role: admin` only to server-approved staff, after validating staff authorization. Do not overwrite any existing custom claims without merging them.
+- Neither the Firebase provider configuration, JWT role claims nor an actual signed-in client access test has been completed.
+- Do not activate direct authenticated write permissions or sensitive data import until Firebase provider and cross-client RLS tests pass.
+
 ## Actual deployment status (2026-12-12)
 - Canadian Supabase project `rhevzapnzfceecfwvicp` verified **ACTIVE_HEALTHY**.
 - Applied migration `tfc_core_crm_staging_schema`: 11 tables with RLS; all table rows start empty; direct authenticated INSERT/UPDATE permissions intentionally gated.
