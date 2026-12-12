@@ -1,5 +1,13 @@
 # TFC Firebase + Supabase integration (staging only)
 
+## Live deployed Firebase-verified staging endpoint
+- Deployed Supabase Edge Function `tfc-crm-staging` to `rhevzapnzfceecfwvicp`; deployment status **ACTIVE** and function contents retrieved and verified from the target project.
+- Routes: `GET /health` (non-sensitive), `GET /me`, `POST /profile`, `GET /applications`, `POST /applications`. All non-health routes independently validate signed Firebase JWT via Google's JWKS, project-specific issuer, audience, `role=authenticated`; registration/new app also require verified email.
+- Function gateway's built-in JWT validation is deliberately disabled: its implementation uses `jose` cryptographic RS256 verification and rejects missing or invalid JWTs. Protected routes are NOT anonymous.
+- No email or document action has been enabled and no production frontend references the staging API.
+- Function code and test checklist committed at `functions/tfc-crm-staging/`.
+- **Important test limitation:** app is deployed and the code retrieved from Supabase, but no real Firebase test-token invocation has been completed; outbound HTTP smoke from this execution environment was unavailable. An actual signed-in Firebase test account must run the test checklist before calling the API verified end-to-end.
+
 ## Firebase Third-Party Auth registration reported by user (2026-12-12)
 - User reports Firebase provider was added in TFC Supabase dashboard. The Supabase MCP connector does **not expose provider configuration**, so presence of provider cannot be independently queried from current tools.
 - TFC Firebase project ID: `toronto-finance-company-auth`, Supabase Canadian project `rhevzapnzfceecfwvicp`.
