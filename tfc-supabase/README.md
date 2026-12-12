@@ -4,7 +4,7 @@
 - Canadian Supabase project `rhevzapnzfceecfwvicp` verified **ACTIVE_HEALTHY**.
 - Applied migration `tfc_core_crm_staging_schema`: 11 tables with RLS; all table rows start empty; direct authenticated INSERT/UPDATE permissions intentionally gated.
 - Applied migration `tfc_private_storage_buckets`: private buckets `tfc-client-documents` and `tfc-signed-applications` (25 MiB per file). No browser storage policies intentionally granted.
-- Supabase security check: **zero security warnings** after core schema and buckets. Performance advisor flagged `auth_rls_initplan` optimization warnings, not access violations.
+- Applied migrations `tfc_staging_least_privilege_grants` and `tfc_optimize_jwt_rls_policies`: verified no authenticated direct INSERT/UPDATE, no authenticated email-outbox read, and no app tables readable to anonymous clients. Supabase advisors now show **zero security, performance, or health warnings**.
 - **Not yet completed**: Firebase Auth provider registration/claims; secure new-account provisioning; Firebase issuer restriction; storage ownership policies/authorization endpoints; email provider/webhook secrets; actual message/signature and lender submission endpoints; live CRM switchover and end-to-end tests. Legacy production Apps Script remains active and unchanged.
 - The current default TFC GitHub branch does not contain a discoverable Firebase project ID in public code; retrieve this from the correct Firebase Console project and configure it privately.
 
