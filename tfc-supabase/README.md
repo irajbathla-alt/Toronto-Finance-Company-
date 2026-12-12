@@ -1,5 +1,14 @@
 # TFC Firebase + Supabase integration (staging only)
 
+## Verified project allocation (2026-12-12)
+- **ONLY deploy TFC CRM migrations to** project `rhevzapnzfceecfwvicp` (`toronto-finance-company-ca`), region `ca-central-1`, organization `kbsawkcwhcecsmilsbcr`.
+- Superseded US-East project `xhkknczntdsxmkwfyjwz` is **paused**. Do not re-enable or use for new TFC records. It has not been deleted.
+- VFC project `wyejyzxecvvspdruryzh` is unrelated and must NEVER be touched.
+- New CA project has been confirmed `ACTIVE_HEALTHY` with empty public tables and zero current Supabase security-scan warnings.
+- Staging schema is NOT deployed yet; Firebase issuer and audience restrictions must be finalized before real client data is introduced.
+- Quoted project creation cost: $0/month. Check any future tier upgrades/add-ons separately.
+
+
 Status: **schema and Firebase bridge prepared**; NOT deployed, not connected to live TFC, and not connected to the VFC database.
 
 ## Boundary
