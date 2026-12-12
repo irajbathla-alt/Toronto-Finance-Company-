@@ -11,8 +11,13 @@ const ISSUER = `https://securetoken.google.com/${PROJECT_ID}`;
 const JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
 );
+const ALLOWED_ORIGINS = new Set([
+  "https://torontofinancecompany.com",
+  "https://tfc-firebase-staging-test.vercel.app",
+  "https://tfc-firebase-staging-test-irajbathla-6257.vercel.app"
+]);
 const CORS = {
-  "Access-Control-Allow-Origin": "https://torontofinancecompany.com",
+  "Access-Control-Allow-Origin": "https://tfc-firebase-staging-test.vercel.app",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   Vary: "Origin",
@@ -52,11 +57,15 @@ function validAppRef(ref: unknown): ref is string {
   return typeof ref === "string" && /^TFC-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ref);
 }
 Deno.serve(async(req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null,{status:204,headers:CORS});
   const origin = req.headers.get("origin");
-  if (origin && origin !== "https://torontofinancecompany.com") {
-    return respond({ok:false,error:"Origin not permitted"},403);
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return new Response(JSON.stringify({ok:false,error:"Origin not permitted"}), {
+      status:403,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}
+    });
   }
+  if (origin) CORS["Access-Control-Allow-Origin"] = origin;
+  if (req.method === "OPTIONS") return new Response(null,{status:204,headers:{...CORS}});
+
   const url = new URL(req.url);
   if (req.method === "GET" && url.pathname.endsWith("/health")) {
     return respond({ok:true,service:"tfc-crm-staging",production:false,project:SUPABASE_PROJECT});
