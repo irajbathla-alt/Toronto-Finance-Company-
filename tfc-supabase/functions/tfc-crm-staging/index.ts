@@ -63,7 +63,6 @@ Deno.serve(async(req: Request) => {
       status:403,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}
     });
   }
-  if (origin) CORS["Access-Control-Allow-Origin"] = origin;
   if (req.method === "OPTIONS") return new Response(null,{status:204,headers:{...CORS}});
 
   const url = new URL(req.url);
