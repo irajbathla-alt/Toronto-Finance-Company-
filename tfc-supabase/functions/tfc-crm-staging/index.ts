@@ -1,0 +1,128 @@
+// TFC STAGING ONLY. Not linked from production pages.
+// Firebase ID tokens are verified cryptographically against Google's public JWKS.
+// Gateway verification is disabled because Firebase third-party JWTs require our
+// own issuer/audience verification for this function. NEVER trust decoded-only JWTs.
+import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.10.0";
+import { createClient } from "npm:@supabase/supabase-js@2.49.10";
+
+const PROJECT_ID = "toronto-finance-company-auth";
+const SUPABASE_PROJECT = "rhevzapnzfceecfwvicp";
+const ISSUER = `https://securetoken.google.com/${PROJECT_ID}`;
+const JWKS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
+);
+const CORS = {
+  "Access-Control-Allow-Origin": "https://torontofinancecompany.com",
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  Vary: "Origin",
+};
+function respond(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {status, headers: {...CORS, "Content-Type":"application/json", "Cache-Control":"no-store"}});
+}
+function deny() { return respond({ok:false,error:"Unauthorized"},401); }
+function adminDb() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (url !== `https://${SUPABASE_PROJECT}.supabase.co` || !key) {
+    throw new Error("Staging project is not configured securely");
+  }
+  return createClient(url, key, {auth:{persistSession:false,autoRefreshToken:false}});
+}
+async function firebaseUser(req: Request) {
+  const header = req.headers.get("authorization") || "";
+  if (!header.startsWith("Bearer ")) return null;
+  const token = header.slice(7);
+  if (token.length > 10000 || token.split(".").length !== 3) return null;
+  try {
+    const {payload} = await jwtVerify(token,JWKS,{
+      issuer: ISSUER, audience: PROJECT_ID, algorithms:["RS256"],
+      clockTolerance: 10
+    });
+    if (typeof payload.sub !== "string" || payload.sub.length < 1 || payload.sub.length > 128) return null;
+    if (payload.role !== "authenticated") return null;
+    const email = payload.email;
+    if (typeof email !== "string" || email.length > 320 || !email.includes("@")) return null;
+    return {uid:payload.sub,email,admin:payload.tfc_role === "admin",emailVerified:payload.email_verified === true};
+  } catch (_) { return null; }
+}
+function validAppRef(ref: unknown): ref is string {
+  return typeof ref === "string" && /^TFC-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ref);
+}
+Deno.serve(async(req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null,{status:204,headers:CORS});
+  const origin = req.headers.get("origin");
+  if (origin && origin !== "https://torontofinancecompany.com") {
+    return respond({ok:false,error:"Origin not permitted"},403);
+  }
+  const url = new URL(req.url);
+  if (req.method === "GET" && url.pathname.endsWith("/health")) {
+    return respond({ok:true,service:"tfc-crm-staging",production:false,project:SUPABASE_PROJECT});
+  }
+  const user = await firebaseUser(req);
+  if (!user) return deny();
+  if (req.method === "GET" && url.pathname.endsWith("/me")) {
+    return respond({ok:true,uid:user.uid,email:user.email,admin:user.admin,verified:user.emailVerified});
+  }
+  try {
+    const db = adminDb();
+    if (req.method === "POST" && url.pathname.endsWith("/profile")) {
+      if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
+      const {data: existing,error:readError} = await db.from("tfc_profiles").select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
+      if (readError) throw readError;
+      if (!existing) {
+        const {error} = await db.from("tfc_profiles").insert({firebase_uid:user.uid,email:user.email});
+        if (error && error.code !== "23505") throw error;
+      }
+      return respond({ok:true,uid:user.uid});
+    }
+    if (req.method === "GET" && url.pathname.endsWith("/applications")) {
+      const query = db.from("tfc_applications")
+        .select("id,application_ref,client_name,business_name,requested_amount,status,created_at")
+        .order("created_at",{ascending:false}).limit(100);
+      const {data,error} = user.admin ? await query : await query.eq("client_uid",user.uid);
+      if (error) throw error;
+      return respond({ok:true,applications:data});
+    }
+    if (req.method === "POST" && url.pathname.endsWith("/applications")) {
+      if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
+      const raw = await req.text();
+      if (raw.length > 16000) return respond({ok:false,error:"Request too large"},413);
+      let value: Record<string,unknown>;
+      try {value=JSON.parse(raw);} catch {return respond({ok:false,error:"Invalid JSON"},400);}
+      if (!validAppRef(value.application_ref)) return respond({ok:false,error:"Invalid application reference"},400);
+      const clientName = String(value.client_name || "").trim().slice(0,200);
+      const businessName = String(value.business_name || "").trim().slice(0,300);
+      if (clientName.length < 2) return respond({ok:false,error:"Client name required"},400);
+      const amount = value.requested_amount === undefined ? null : Number(value.requested_amount);
+      if (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 100000000)) {
+        return respond({ok:false,error:"Invalid requested amount"},400);
+      }
+      const {data:profile,error:profileError}=await db.from("tfc_profiles")
+        .select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
+      if(profileError) throw profileError;
+      if(!profile) return respond({ok:false,error:"Profile enrollment required"},409);
+      const {data:existing,error:existingError}=await db.from("tfc_applications")
+        .select("id,client_uid").eq("application_ref",value.application_ref).maybeSingle();
+      if(existingError) throw existingError;
+      if(existing) {
+        if(existing.client_uid!==user.uid) return respond({ok:false,error:"Reference unavailable"},409);
+        return respond({ok:true,application_id:existing.id,created:false});
+      }
+      const {data,error} = await db.from("tfc_applications")
+        .insert({application_ref:value.application_ref,client_uid:user.uid,client_name:clientName,
+          client_email:user.email,business_name:businessName||null,requested_amount:amount})
+        .select("id").single();
+      if(error) {
+        if(error.code==="23505") return respond({ok:false,error:"Retry request"},409);
+        throw error;
+      }
+      // Staging intentionally does not send email or enqueue live email events.
+      return respond({ok:true,application_id:data.id,created:true,email_sent:false},201);
+    }
+    return respond({ok:false,error:"Unknown route"},404);
+  } catch(error) {
+    console.error("TFC staging backend operation failed",error instanceof Error ? error.message : "Unknown");
+    return respond({ok:false,error:"Internal backend error"},500);
+  }
+});
