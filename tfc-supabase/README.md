@@ -1,5 +1,14 @@
 # TFC Firebase + Supabase integration (staging only)
 
+## Firebase Third-Party Auth registration reported by user (2026-12-12)
+- User reports Firebase provider was added in TFC Supabase dashboard. The Supabase MCP connector does **not expose provider configuration**, so presence of provider cannot be independently queried from current tools.
+- TFC Firebase project ID: `toronto-finance-company-auth`, Supabase Canadian project `rhevzapnzfceecfwvicp`.
+- **Completed real Postgres RLS isolation tests** with two simulated clients (Alice/Bob), a wrong-project Firebase issuer and a simulated admin JWT: each client saw exactly one own application, unrelated issuer saw 0, admin saw 2. SQL test was wrapped in `BEGIN...ROLLBACK`, with zero mock records remaining. Test script: `tests/rls-isolation.sql`.
+- This does **not** prove a real Firebase ID token is accepted by Supabase or that every Firebase user has the required `role: authenticated` claim.
+- Added `firebase-admin-claims.mjs` as server-only **non-deployed** helper that preserves existing custom claims and adds the required `role: authenticated`; admin role enrollment is deliberately not automated.
+- Production `crm-integration.js` and `admin.js` remain Apps Script based; do not switch them without real Firebase token tests and QA.
+- Next critical gate: configure claim provisioning on a trusted Firebase backend, refresh tokens, confirm real account can read own row and not another's; only then implement controlled document and email writes.
+
 ## Firebase ID confirmed / security applied (2026-12-12)
 - TFC Firebase Project ID provided by account owner: `toronto-finance-company-auth`.
 - Migration `tfc_restrict_to_firebase_project_issuer` applied in `rhevzapnzfceecfwvicp`, with restrictive policies on **all 11** TFC tables checking both Firebase issuer `https://securetoken.google.com/toronto-finance-company-auth` and audience `toronto-finance-company-auth`.
