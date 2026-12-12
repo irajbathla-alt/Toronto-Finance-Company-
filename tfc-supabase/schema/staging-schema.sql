@@ -165,7 +165,10 @@ create policy tfc_audit_read on public.tfc_audit_logs for select to authenticate
 -- Only profiles, applications, messages, notifications and documents are
 -- exposed to authenticated users at this stage. All privileged mutations and
 -- file operations must use carefully authorized server functions.
-revoke all on all tables in schema public from anon;
+revoke all on public.tfc_profiles,public.tfc_applications,public.tfc_messages,
+ public.tfc_notifications,public.tfc_documents,public.tfc_signature_events,
+ public.tfc_lenders,public.tfc_lender_submissions,public.tfc_email_outbox,
+ public.tfc_email_events,public.tfc_audit_logs from anon;
 grant usage on schema public to authenticated;
 grant select on public.tfc_profiles,public.tfc_applications,public.tfc_messages,
  public.tfc_notifications,public.tfc_documents,public.tfc_signature_events,
