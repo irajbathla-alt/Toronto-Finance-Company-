@@ -1,5 +1,6 @@
 -- Toronto Finance Company staging schema, revision 1.
--- Apply ONLY to a NEW dedicated TFC Supabase project after Firebase third-party Auth is configured.
+-- Applied to dedicated Canadian TFC staging project rhevzapnzfceecfwvicp.
+-- Firebase third-party Auth remains unconfigured; no real client data may be introduced yet.
 -- Intentionally no direct public writes to signatures, email_outbox, or lender submissions.
 -- Firebase UID is TEXT, not UUID. Authorization claims are set by Firebase Admin SDK.
 begin;
@@ -173,6 +174,6 @@ grant usage on schema public to authenticated;
 grant select on public.tfc_profiles,public.tfc_applications,public.tfc_messages,
  public.tfc_notifications,public.tfc_documents,public.tfc_signature_events,
  public.tfc_lenders,public.tfc_lender_submissions,public.tfc_audit_logs to authenticated;
-grant insert on public.tfc_messages to authenticated;
-grant update(is_read,read_at) on public.tfc_notifications to authenticated;
+-- Direct client writes remain disabled until Firebase issuer and user onboarding are verified.
+-- Server-side workflows will perform controlled writes after provider setup.
 commit;
