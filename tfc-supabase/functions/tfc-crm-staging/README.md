@@ -6,7 +6,7 @@
 
 ## Security contract
 - API requires cryptographically verified Firebase ID token from **toronto-finance-company-auth**, fetched from `Authorization: Bearer <Firebase ID token>`.
-- A Firebase token must contain `role: authenticated`, assigned by a trusted Firebase Admin SDK operation; verified email required to register or open an application.
+- Firebase ID tokens are accepted by this server-side gateway **without** a `role: authenticated` custom claim; verified email is required to register or open an application. Direct browser-to-Supabase table access remains disabled, and would require the role claim.
 - Admin access comes only from Firebase Admin SDK-assigned `tfc_role: admin`. No browser endpoint grants this role.
 - JWT signature checked with Google's published Firebase signing JWKS; issuer and audience fixed; RS256 only.
 - The Edge Function runs with `verify_jwt:false` **because it independently verifies Firebase tokens cryptographically** using `jose`. It does not accept unsigned or decoded-only JWTs.
@@ -24,9 +24,9 @@
 
 ## Test plan
 1. Ensure Third-Party Auth Firebase project `toronto-finance-company-auth` is enabled in TFC Supabase Auth UI.
-2. Using trusted Firebase Admin SDK (not a client app), assign `role: authenticated` while **preserving** existing claims on a test user.
+2. Use an existing Firebase Authentication test user. **No Cloud Functions or Firebase Admin role claim is required for this gateway test.**
 3. Refresh the user's ID token via `await firebaseAuth.currentUser.getIdToken(true)`.
-4. Call GET `/me` with `Authorization: Bearer <token>`. Expect `ok:true` and matching UID.
+4. Call GET `/me` with `Authorization: Bearer <token>`. Expect `ok:true` and matching UID even when `role` claim is absent.
 5. Call POST `/profile`. Expect `ok:true`; expect HTTP 403 if the user's email is unverified.
 6. Call GET `/applications` using a test account. Expect no other client's records.
 7. Call POST `/applications` with a new client-generated `TFC-<UUIDv4>` ref. Expect HTTP 201, no email sent.
@@ -38,7 +38,7 @@
 
 ## Outstanding dependencies
 - A real Firebase account test is not possible from current Supabase/GitHub connectors alone; Firebase Admin access and a signed ID token from a user session are required.
-- Firebase user claim provisioning helper is committed as `../firebase-admin-claims.mjs`, **not deployed**. Do not use browser code to set privileged claims.
+- Firebase role-claim provisioning helper is committed as `../firebase-admin-claims.mjs`, **not deployed or needed for the gateway path**. Direct Supabase Data API use would require claim provisioning later. Do not use browser code to set privileged claims.
 - Gmail/transactional mail provider credentials and an authenticated event worker are still required. No user-facing email is sent from staging.
 - Secure upload/download, PDF signature processing, client/admin message and approval features must be implemented and QA tested before production cutover.
 
