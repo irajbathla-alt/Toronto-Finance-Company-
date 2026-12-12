@@ -1,5 +1,14 @@
 # TFC Firebase + Supabase integration (staging only)
 
+## Firebase web configuration integrated (2026-12-12)
+- Staging-only diagnostic HTML `tfc-supabase/staging-auth-test.html` added on migration branch using user-provided public Firebase web-app config (project ID `toronto-finance-company-auth`, app ID `1:494379883061:web:54acfe2bc5b27f8fa36f7c`, auth domain `toronto-finance-company-auth.firebaseapp.com`).
+- Uses pinned Firebase modular SDK `13.4.0`; handles email/password and Google popup sign-in, signed Firebase ID-token refresh, JWT role claim inspection without logging token, and tests `/me`, `/profile`, and `/applications` against Canadian staging API.
+- Diagnostic is NOT publicly deployed and NOT referenced from live website. Firebase Auth browser domain must be allowlisted for whichever trusted staging host eventually serves the file.
+- Supabase backend function is deployed and verified ACTIVE, but a full end-to-end Firebase browser sign-in/API test has not been performed.
+- Calling the live Edge Function from this execution environment is unavailable (outbound DNS not available); do not describe the API as smoke-tested.
+- Required server-side prerequisite: Firebase Admin SDK must assign `role: authenticated` to test Firebase user (without overwriting other claims), and user must refresh ID token. For admin test, grant `tfc_role: admin` only via controlled staff verification.
+- Never put production client financial documents or passwords in diagnostics, logs, or GitHub.
+
 ## Live deployed Firebase-verified staging endpoint
 - Deployed Supabase Edge Function `tfc-crm-staging` to `rhevzapnzfceecfwvicp`; deployment status **ACTIVE** and function contents retrieved and verified from the target project.
 - Routes: `GET /health` (non-sensitive), `GET /me`, `POST /profile`, `GET /applications`, `POST /applications`. All non-health routes independently validate signed Firebase JWT via Google's JWKS, project-specific issuer, audience, `role=authenticated`; registration/new app also require verified email.
