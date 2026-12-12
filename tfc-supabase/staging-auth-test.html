@@ -36,7 +36,7 @@ onAuthStateChanged(auth,user=>{
   $("status").textContent=user?"Signed in: "+(user.email||"Firebase UID "+user.uid):"Not signed in";
   for(const id of ["email-login","google-login"]) $(id).disabled=false;
   for(const id of ["logout","check","enroll","list"]) $(id).disabled=!user;
-  if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test the Firebase role claim."});
+  if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test your Firebase sign-in. No Cloud Functions role claim is needed for this server-side gateway."});
 });
 $("email-login").onclick=async()=>{try{
   await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
