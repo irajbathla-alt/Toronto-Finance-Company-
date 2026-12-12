@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>TFC • Firebase / Supabase Staging Diagnostic</title>
+<style>
+:root{color-scheme:light;font-family:Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:#191919}main{width:min(650px,calc(100% - 32px));margin:40px auto;background:white;border:1px solid #ddd;border-radius:12px;padding:28px;box-shadow:0 6px 28px #0000000d}h1{font-size:24px;line-height:1.2}p{line-height:1.55;color:#555}label{display:block;margin-top:12px;font-weight:600;font-size:13px}input{display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #aaa;border-radius:6px;font:inherit}button{font:inherit;background:#181818;color:white;padding:11px 16px;border:none;border-radius:6px;margin:10px 7px 0 0;cursor:pointer}button.secondary{background:white;color:#191919;border:1px solid #888}button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f1f1;padding:16px;border-radius:6px;font-size:12px;min-height:80px}small{color:#777}#status{font-weight:600}hr{border:none;border-top:1px solid #ddd;margin:20px 0}
+</style></head><body><main><small>TORONTO FINANCE COMPANY • STAGING ONLY</small><h1>Firebase → Supabase authentication test</h1>
+<p>Independent diagnostic. This page does not replace the live TFC login or send any emails. Do not use actual client records for testing.</p>
+<p id="status" role="status">Loading Firebase…</p>
+<section><label for="email">Test Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="test@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Existing Firebase test-account password">
+<div><button id="email-login" disabled>Sign in with email</button><button id="google-login" class="secondary" disabled>Sign in with Google</button><button id="logout" class="secondary" disabled>Sign out</button></div></section>
+<hr><p><strong>Authentication diagnostics</strong></p>
+<div><button id="check" disabled>Check authenticated API</button><button id="enroll" class="secondary" disabled>Enroll test profile</button><button id="list" class="secondary" disabled>List my applications</button></div>
+<p><small>No password is sent to Supabase. Firebase signs in directly, and the staging API receives only the Firebase ID token. The token itself is not displayed below.</small></p>
+<pre id="output" aria-live="polite">Waiting for sign-in…</pre>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const config = Object.freeze({
+  apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
+  authDomain:"toronto-finance-company-auth.firebaseapp.com",
+  projectId:"toronto-finance-company-auth",
+  storageBucket:"toronto-finance-company-auth.firebasestorage.app",
+  messagingSenderId:"494379883061",
+  appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c"
+});
+const API = "https://rhevzapnzfceecfwvicp.supabase.co/functions/v1/tfc-crm-staging";
+const auth = getAuth(initializeApp(config,"tfc-staging-diagnostic"));
+const $ = id => document.getElementById(id);
+const show = value => $("output").textContent=typeof value==="string"?value:JSON.stringify(value,null,2);
+let current=null;
+onAuthStateChanged(auth,user=>{
+  current=user;
+  $("status").textContent=user?"Signed in: "+(user.email||"Firebase UID "+user.uid):"Not signed in";
+  for(const id of ["email-login","google-login"]) $(id).disabled=false;
+  for(const id of ["logout","check","enroll","list"]) $(id).disabled=!user;
+  if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test the Firebase role claim."});
+});
+$("email-login").onclick=async()=>{try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  $("password").value="";show("Firebase sign-in succeeded. Next check API.");
+}catch(e){show({error:e.code||"Firebase sign-in failed"});}};
+$("google-login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());show("Firebase Google sign-in succeeded. Next check API.");}catch(e){show({error:e.code||"Google sign-in failed"});}};
+$("logout").onclick=async()=>{await signOut(auth);$("password").value="";show("Signed out");};
+async function request(path,method="GET"){
+  const user=auth.currentUser;
+  if(!user) throw Error("Sign in first");
+  const idToken=await user.getIdToken(true);
+  const resp=await fetch(API+path,{method,mode:"cors",cache:"no-store",headers:{"Authorization":"Bearer "+idToken,"Content-Type":"application/json"}});
+  const raw=await resp.text();
+  let body;try{body=JSON.parse(raw)}catch{body={error:"Non-JSON response",details:raw.slice(0,300)}}
+  show({http:resp.status,endpoint:path,result:body,tokenClaims:await showSafeClaims(user)});
+}
+async function showSafeClaims(user){
+ const result=await user.getIdTokenResult(false);
+ return {role:result.claims.role||null,tfc_role:result.claims.tfc_role||null,issuer:result.claims.iss||null,audience:result.claims.aud||null,email_verified:result.claims.email_verified||false};
+}
+$("check").onclick=()=>request("/me").catch(e=>show({error:e.message}));
+$("enroll").onclick=()=>request("/profile","POST").catch(e=>show({error:e.message}));
+$("list").onclick=()=>request("/applications").catch(e=>show({error:e.message}));
+</script></body></html>
