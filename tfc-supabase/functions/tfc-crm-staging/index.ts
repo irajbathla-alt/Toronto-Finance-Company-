@@ -40,7 +40,9 @@ async function firebaseUser(req: Request) {
       clockTolerance: 10
     });
     if (typeof payload.sub !== "string" || payload.sub.length < 1 || payload.sub.length > 128) return null;
-    if (payload.role !== "authenticated") return null;
+    // Firebase login tokens need not carry a Supabase Postgres role when
+    // verified by this server-side gateway. Direct Supabase client access
+    // still requires the role claim and is intentionally not enabled.
     const email = payload.email;
     if (typeof email !== "string" || email.length > 320 || !email.includes("@")) return null;
     return {uid:payload.sub,email,admin:payload.tfc_role === "admin",emailVerified:payload.email_verified === true};
