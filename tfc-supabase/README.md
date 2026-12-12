@@ -1,0 +1,72 @@
+# TFC Firebase + Supabase integration (staging only)
+
+Status: **schema and Firebase bridge prepared**; NOT deployed, not connected to live TFC, and not connected to the VFC database.
+
+## Boundary
+- New, dedicated Toronto Finance Company Supabase project in `ca-central-1` (Canada Central).
+- Existing VFC project must never be used for TFC records.
+- Live TFC site stays on its current Apps Script endpoint until acceptance tests pass.
+- Use existing TFC Firebase project; do not create duplicate user accounts.
+- Users are authenticated by Firebase, with a signed `role=authenticated` claim.
+- `tfc_role=admin` can only be granted using a trusted Firebase Admin SDK operation.
+- Supabase stores Firebase UID as `text` (Firebase UIDs are not PostgreSQL UUIDs).
+
+## Work that has been staged
+- `schema/staging-schema.sql`: core CRM, messages, notifications, documents, signatures, lenders, audit and email-outbox tables, with restrictive initial RLS/default deny.
+- `firebase-bridge.mjs`: Firebase ID token -> Supabase browser client adapter; not imported by production pages.
+- No real user data, keys, SMTP credentials, server-side secrets or lender records committed.
+
+## Setup required before schema can be applied
+1. Create a **new TFC organization or confirm existing organization**. A new organization is preferable for separate billing. New project creation may incur a cost; explicit cost approval is required before creation.
+2. Create a dedicated project named `toronto-finance-company` in `ca-central-1`, and verify healthy status.
+3. Obtain TFC **Firebase project ID** and confirm its authorized domain list. Register the Firebase third-party Auth integration in the TFC Supabase dashboard.
+4. Configure the signed Firebase `role: authenticated` custom claim (Admin SDK) for all new users and force ID-token refresh after claim assignment.
+5. Add an issuer/audience restriction to RLS for the **exact TFC Firebase project ID** before any live records. Do not accept generic third-party JWT subjects.
+6. Review schema and security with Supabase advisors; apply only to the new TFC project, not VFC. Prove one client cannot select another client's records, messages, documents, or signatures.
+7. Create PRIVATE Storage buckets and upload/download authorization, plus a backend for secure PDF creation and signature-event writes.
+8. Configure email provider with a verified TFC sending domain; record the sender and return-path. Do not put secrets in GitHub or browser.
+9. Deploy a staging frontend with feature flag only. No production cutover before testing.
+
+## Required email contract
+- New signup: exactly one CRM application and exactly one admin email to `info@torontofinancecompany.com` for an idempotent signup event.
+- Firebase handles verification and password-reset emails.
+- **Save Client Update**: update CRM only; never enqueue an email.
+- **Save & Send Email Update**: save once, queue the client email once.
+- Admin message: persist once; notify client by email once (avoid including sensitive content).
+- Client message: persist once; show admin bell notification, and email admin according to chosen alert policy.
+- Signed application: PDF saved with tamper-evidence metadata and linked signature event BEFORE queuing the notification email.
+- Lender submission: use exactly the admin-selected documents, ensure duplicate filenames cannot substitute for each other, log every successful/failed send.
+- Email status states: queued, processing, accepted, delivered, failed, bounced. Treat `accepted` as provider acceptance, not guaranteed inbox delivery.
+- Provider delivery webhooks must authenticate request signatures; use provider event IDs to deduplicate updates.
+- Queued email jobs require secure server execution and bounded retry/backoff; do not email from the browser.
+
+## Apps Script actions to replace (verified from current frontend)
+| Action | Replacement |
+|---|---|
+| createAccount / sendSignupNotification | Trusted user-provisioning endpoint + email outbox |
+| clientLogin, adminLogin | Firebase login + server-assigned role |
+| getClient, adminList | Supabase RLS reads and admin APIs |
+| adminUpdate, clientDecision | Transactions + audit trail |
+| clientChatSend, adminChatSend | Messages + notification events |
+| clientConfirmSignature, submitSignedApplication | Server PDF/signing workflow |
+| uploadDocument, getDocuments | Private Storage + document metadata |
+| adminEnsureDrive | Storage mapping / optional Drive compatibility |
+| adminGetAudit | audit logs |
+| adminListLenders, adminSaveLender, adminDeleteLender | lender directory, admin-only |
+| adminSendLenderPackage, adminGetSubmissionDocuments | document selections and server-side email |
+
+The Apps Script source still needs a separate full audit to capture any backend-only endpoints that frontend scanning cannot reveal.
+
+## Release gates
+1. Firebase email/password, email verification, password reset and Google login tested on mobile and desktop.
+2. Two client accounts and one admin demonstrate correct RLS isolation; no cross-client reads.
+3. New signup creates exactly one application and sends exactly one admin email.
+4. Both admin Save buttons preserve no-email vs send-email behavior.
+5. Chat, notifications, read state, bell limit 10, background updates tested; one row per client.
+6. Signed PDF is viewable; signing evidence immutable; completion email sent once.
+7. Lender attachment selection is correct with duplicate file names.
+8. Failed email retries are bounded and logged; wrong email address surfaces failure.
+9. Backup/restore and rollback to Apps Script tested; old backend not removed until after acceptance.
+
+## Rollback
+Switch only the staging flag / eventual client API endpoint; do not change live CRM storage until parity and consistency are verified. Keep the existing Apps Script deployment and its email triggers in service during staging. Never enable both old and new email senders for the same production event.
