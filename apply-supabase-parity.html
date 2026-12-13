@@ -192,6 +192,18 @@
   cursor:pointer;
 }
 
+/* Google-first onboarding: only business name + phone are requested after OAuth. */
+.tfc-google-details-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:clamp(12px,4vw,28px);background:rgba(18,13,10,.57);backdrop-filter:blur(5px);overflow-y:auto}
+.tfc-google-details-modal[hidden]{display:none!important}
+.tfc-google-details-card{width:min(440px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border:1px solid rgba(185,137,63,.3);border-radius:16px;padding:clamp(20px,5vw,30px);box-shadow:0 24px 80px rgba(0,0,0,.25);color:#17130f}
+.tfc-google-details-card h2{font-family:"Cormorant Garamond",Georgia,serif;text-align:center;font-size:clamp(27px,7vw,35px);line-height:1.12;font-weight:400;margin:0 0 10px}
+.tfc-google-details-card p{font-size:12px;line-height:1.6;color:#786f65;text-align:center;margin:0 0 15px}
+.tfc-google-details-card label{display:block;font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin:13px 0 6px}
+.tfc-google-details-card input{display:block;width:100%;padding:12px;border:1px solid #d4c8bb;border-radius:7px;background:#fbf7f0;color:#17130f;font:inherit;font-size:14px}
+.tfc-google-details-card button{width:100%;margin-top:19px;padding:13px;border:0;border-radius:999px;background:#17130f;color:#fff;font-size:11px;cursor:pointer}
+.tfc-google-details-card button:disabled{opacity:.55;cursor:wait}
+.tfc-google-details-error{min-height:16px;color:#a13f33;text-align:center;margin-top:10px;font-size:12px}
+@media(max-width:480px){.tfc-google-details-modal{align-items:center}.tfc-google-details-card{width:100%;border-radius:14px}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -279,6 +291,20 @@
         </div>
       </div>
 
+      <div id="tfcGoogleApplyDetails" class="tfc-google-details-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tfcGoogleApplyTitle">
+  <div class="tfc-google-details-card">
+    <h2 id="tfcGoogleApplyTitle">Business Details</h2>
+    <p>Your name and email have been received securely from Google. Please complete your business information to continue.</p>
+    <form id="tfcGoogleApplyForm">
+      <label for="tfcGoogleApplyBusiness">Business Name</label>
+      <input id="tfcGoogleApplyBusiness" autocomplete="organization" maxlength="200" required>
+      <label for="tfcGoogleApplyPhone">Phone Number</label>
+      <input id="tfcGoogleApplyPhone" autocomplete="tel" type="tel" inputmode="tel" maxlength="40" required>
+      <button type="submit" id="tfcGoogleApplySave">Save &amp; Continue</button>
+      <div id="tfcGoogleApplyError" class="tfc-google-details-error" role="alert"></div>
+    </form>
+  </div>
+</div>
       <div class="firebase-test-hidden" aria-hidden="true">
         <button id="refreshVerification" type="button"></button>
         <button id="submitTest" type="button"></button>
@@ -601,38 +627,59 @@ createButton.addEventListener("click",async()=>{
   }
 });
 
-async function completeGoogleCredential(credential,profile){
+function promptGoogleBusinessDetails(){
+  const overlay=document.getElementById('tfcGoogleApplyDetails');
+  const business=document.getElementById('tfcGoogleApplyBusiness');
+  const phone=document.getElementById('tfcGoogleApplyPhone');
+  const error=document.getElementById('tfcGoogleApplyError');
+  error.textContent='';
+  overlay.hidden=false;
+  business.focus();
+  return new Promise(resolve=>{
+    const form=document.getElementById('tfcGoogleApplyForm');
+    const submit=event=>{
+      event.preventDefault();
+      const value={business:business.value.trim(),phone:phone.value.trim()};
+      const digits=value.phone.replace(/[^0-9]/g,'');
+      if(value.business.length<2||value.business.length>200||digits.length<7||digits.length>15){
+        error.textContent='Enter a business name and a valid phone number.';
+        return;
+      }
+      form.removeEventListener('submit',submit);
+      overlay.hidden=true;
+      resolve(value);
+    };
+    form.addEventListener('submit',submit);
+  });
+}
+async function completeGoogleCredential(credential){
   showGoogleLoading();
   const user=credential.user;
-  const googleEmail=String(user.email||"").trim().toLowerCase();
-  if(!googleEmail) throw new Error("Google did not return an email address.");
-
-  if(!user.displayName&&profile.name) await updateProfile(user,{displayName:profile.name});
-  $("#email").value=googleEmail;
-
-  // Google is the source of truth for the client's personal display name.
-  const verifiedProfile={...profile,name:String(user.displayName||profile.name||"").trim()};
-  const synced=await syncUser(user,verifiedProfile);
+  const googleEmail=String(user.email||'').trim().toLowerCase();
+  const googleName=String(user.displayName||'').trim();
+  if(!googleEmail||!googleName)
+    throw new Error('Google did not return your name and email. Please choose a Google account with a name.');
+  const details=await promptGoogleBusinessDetails();
+  // Google identity, not form inputs, supplies the CRM personal name.
+  const synced=await syncUser(user,{name:googleName,business:details.business,phone:details.phone});
   savePortalSession(synced.data);
-  show("Account Created",successText(synced,googleEmail)+" Opening your client dashboard...","good");
+  show('Account Created',successText(synced,googleEmail)+' Opening your client application...','good');
   openClientDashboard();
 }
 
 googleButton.addEventListener("click",async()=>{
-  const profile=validateProfile();
-  if(!profile)return;
 
   busy(true);
   show("Google Sign-In","","");
   showGoogleLoading();
 
   try{
-    sessionStorage.setItem(GOOGLE_PENDING_KEY,JSON.stringify(profile));
+    sessionStorage.setItem(GOOGLE_PENDING_KEY,"google-oauth-pending");
 
     try{
       const credential=await signInWithPopup(auth,googleProvider);
       sessionStorage.removeItem(GOOGLE_PENDING_KEY);
-      await completeGoogleCredential(credential,profile);
+      await completeGoogleCredential(credential);
     }catch(error){
       const code=String(error?.code||"");
       if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"){
@@ -655,12 +702,10 @@ try{
   if(sessionStorage.getItem(GOOGLE_PENDING_KEY)) showGoogleLoading();
   const redirected=await getRedirectResult(auth);
   if(redirected){
-    const profile=JSON.parse(sessionStorage.getItem(GOOGLE_PENDING_KEY)||"null");
     sessionStorage.removeItem(GOOGLE_PENDING_KEY);
-    if(!profile) throw new Error("Your signup details expired. Enter your name and phone and try Google again.");
     busy(true);
     showGoogleLoading();
-    await completeGoogleCredential(redirected,profile);
+    await completeGoogleCredential(redirected);
     busy(false);
   }
 }catch(error){
