@@ -1847,6 +1847,12 @@ button,input{font:inherit}
   cursor:pointer;
 }
 .candidate-login-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-login-divider{display:flex;align-items:center;gap:12px;margin:17px 0 14px;color:#786f65;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.candidate-login-divider:before,.candidate-login-divider:after{content:"";height:1px;flex:1;background:#e7ded2}
+.candidate-google-button{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d4c8bb;border-radius:999px;padding:13px;background:#fff;color:#17130f;cursor:pointer;font:600 11px inherit;letter-spacing:.03em}
+.candidate-google-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-google-button svg{height:18px;width:18px;flex:none}
+.candidate-google-button:hover{background:#fbf7f0}
 .candidate-login-message{
   min-height:18px;
   margin-top:12px;
@@ -2502,6 +2508,16 @@ button,input{font:inherit}
         <input id="candidatePassword" type="password" autocomplete="current-password">
       </div>
       <button class="candidate-login-button" id="candidateLoginBtn" type="button">Log In</button>
+      <div class="candidate-login-divider">or</div>
+      <button class="candidate-google-button" id="candidateGoogleLoginBtn" type="button" aria-label="Continue with Google">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.6 9.2c0-.6-.05-1.2-.16-1.8H9v3.4h4.84a4.1 4.1 0 0 1-1.8 2.7v2.23h2.88c1.69-1.56 2.68-3.84 2.68-6.53Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.46-.8 5.94-2.18l-2.88-2.23c-.8.54-1.82.86-3.06.86-2.35 0-4.34-1.58-5.05-3.71H.98v2.3A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.95 10.74a5.4 5.4 0 0 1 0-3.48v-2.3H.98a9 9 0 0 0 0 8.08l2.97-2.3Z"/>
+          <path fill="#EA4335" d="M9 3.55c1.33 0 2.51.46 3.45 1.35l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .98 4.96l2.97 2.3C4.66 5.13 6.65 3.55 9 3.55Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
       <div class="candidate-login-message" id="candidateLoginMsg"></div>
     </div>
     <div class="candidate-login-foot">Toronto Finance Company · Secure business financing client access</div>
@@ -2863,6 +2879,7 @@ const candidateLogin=document.getElementById('candidateLogin');
 const candidateEmail=document.getElementById('candidateEmail');
 const candidatePassword=document.getElementById('candidatePassword');
 const candidateLoginBtn=document.getElementById('candidateLoginBtn');
+const candidateGoogleLoginBtn=document.getElementById('candidateGoogleLoginBtn');
 const candidateLoginMsg=document.getElementById('candidateLoginMsg');
 const candidateLogout=document.getElementById('candidateLogout');
 const portalModeHelper=document.getElementById('portalModeHelper');
@@ -4315,6 +4332,33 @@ async function candidateLoginSubmit(){
     candidateLoginBtn.textContent='Log In';
   }
 }
+async function candidateGoogleLoginSubmit(){
+  if(!crmHealthReady){
+    candidateLoginMsg.textContent='The secure portal is still connecting. Please try again.';
+    return;
+  }
+  candidateGoogleLoginBtn.disabled=true;
+  candidateLoginBtn.disabled=true;
+  candidateGoogleLoginBtn.querySelector('span').textContent='Connecting to Google...';
+  candidateLoginMsg.textContent='Signing in securely with Google...';
+  try{
+    const result=await window.TFC_STAGE_CLIENT.action('clientGoogleLogin');
+    if(!result?.ok)throw new Error(result?.error||'Google sign-in failed.');
+    if(result.redirecting)return;
+    if(!result.data)throw new Error('Google did not return your client application.');
+    writeCurrentClientSession(result.data);
+    candidatePassword.value='';
+    showCandidatePortal(result.data);
+    refreshCurrentClient(false).catch(()=>{});
+  }catch(error){
+    candidateLoginMsg.textContent=error?.message||'Google sign-in failed.';
+  }finally{
+    candidateGoogleLoginBtn.disabled=false;
+    candidateLoginBtn.disabled=false;
+    candidateGoogleLoginBtn.querySelector('span').textContent='Continue with Google';
+  }
+}
+candidateGoogleLoginBtn.addEventListener('click',candidateGoogleLoginSubmit);
 candidateLoginBtn.addEventListener('click',candidateLoginSubmit);
 candidatePassword.addEventListener('keydown',e=>{
   if(e.key==='Enter') candidateLoginSubmit();
@@ -4334,6 +4378,20 @@ async function verifyCurrentCrmHealth(){
 }
 
 async function initCurrentCrmBridge(){
+  // Recover Google redirect sign-in on mobile environments where popups are blocked.
+  try{
+    const redirected=await window.TFC_STAGE_CLIENT.action('clientGoogleRedirectResult');
+    if(redirected?.ok && redirected?.data){
+      writeCurrentClientSession(redirected.data);
+      showCandidatePortal(redirected.data);
+      refreshCurrentClient(false).catch(()=>{});
+      return;
+    }
+    if(redirected?.ok===false && !redirected?.no_redirect){
+      console.warn('Google redirect login could not be finalized.');
+    }
+  }catch(_){ }
+
   const forceFresh=new URLSearchParams(window.location.search).get('login')==='1';
   if(forceFresh){
     clearCurrentClientSession();
