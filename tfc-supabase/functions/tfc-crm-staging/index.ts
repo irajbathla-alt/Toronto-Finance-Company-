@@ -585,6 +585,48 @@ Deno.serve(async(req: Request) => {
         result.claimed++;
         const v=job.template_data||{};
         let subject="",body="";
+        let attachments: Array<{filename:string;content:string}>|undefined;
+        if(job.template_key==="lender_document_package"){
+          const submissionId=v.submission_id;
+          const {data:submission,error:subErr}=await db.from("tfc_lender_submissions")
+            .select("id,application_id,selected_document_ids")
+            .eq("id",submissionId).eq("application_id",job.application_id).maybeSingle();
+          if(subErr||!submission)throw new Error("Lender submission missing");
+          const ids=submission.selected_document_ids||[];
+          if(!Array.isArray(ids)||ids.length<1||ids.length>12)
+            throw new Error("Invalid lender document selection");
+          const {data:docs,error:docsErr}=await db.from("tfc_documents")
+            .select("id,application_id,category,storage_path,original_name,size_bytes")
+            .eq("application_id",submission.application_id).in("id",ids);
+          if(docsErr||!docs||docs.length!==ids.length)
+            throw new Error("A selected lender attachment is missing");
+          const lookup=new Map(docs.map(d=>[d.id,d]));
+          let total=0;attachments=[];
+          for(const [index,docId] of ids.entries()){
+            const file=lookup.get(docId);
+            if(!file)throw new Error("Lender package has an unavailable attachment");
+            const bucket=file.category==="Signed Applications"?
+              "tfc-signed-applications":"tfc-client-documents";
+            const {data:blob,error:fileErr}=await db.storage.from(bucket).download(file.storage_path);
+            if(fileErr||!blob)throw new Error("Selected lender attachment could not be downloaded");
+            const bytes=new Uint8Array(await blob.arrayBuffer());
+            total+=bytes.length;
+            if(bytes.length===0||total>15000000)
+              throw new Error("Lender attachment package is too large");
+            let base64="";
+            for(let i=0;i<bytes.length;i+=16384){
+              base64+=btoa(String.fromCharCode(...bytes.subarray(i,i+16384)));
+            }
+            // Base64 must encode the entire file, not separately padded chunks.
+            // Re-encode without padding breaks when a block is not multiple of 3.
+            let binary="";
+            for(let i=0;i<bytes.length;i+=16383)
+              binary+=String.fromCharCode(...bytes.subarray(i,i+16383));
+            const name=String(file.original_name||"document").replace(/[\\/\\\\]/g,"_").slice(0,160);
+            attachments.push({filename:String(index+1).padStart(2,"0")+"-"+name,
+              content:btoa(binary)});
+          }
+        }
         switch(job.template_key){
           case "admin_new_application":
             subject="New TFC application: "+String(v.application_ref||"");
@@ -615,6 +657,13 @@ Deno.serve(async(req: Request) => {
               "Reference: "+String(v.application_ref||"")+
               "\nSign in to the TFC Admin Portal and open Signed Applications to review the immutable PDF.";
             break;
+          case "lender_document_package":
+            subject="TFC Financing Submission — "+String(v.application_ref||"");
+            body="Please find attached the selected financing documents for your review.\n"+
+              "Application reference: "+String(v.application_ref||"")+
+              "\nDocuments attached: "+String(attachments?.length||0)+
+              "\n\nToronto Finance Company";
+            break;
           default:
             await db.from("tfc_email_outbox").update({status:"failed",
               last_error:"Unsupported email template",next_attempt_at:new Date(Date.now()+86400000).toISOString()})
@@ -628,7 +677,7 @@ Deno.serve(async(req: Request) => {
               "Authorization":"Bearer "+key,
               "Idempotency-Key":String(job.event_key).slice(0,256)},
             body:JSON.stringify({from:"Toronto Finance Company <"+from+">",
-              to:[job.recipient_email],subject,text:body})
+              to:[job.recipient_email],subject,text:body,attachments})
           });
           const providerData=await provider.json().catch(()=>({}));
           if(provider.ok && typeof providerData.id==="string"){
@@ -637,6 +686,11 @@ Deno.serve(async(req: Request) => {
               last_error:null,updated_at:new Date().toISOString()})
               .eq("id",job.id).eq("status","processing");
             if(saveErr)throw saveErr;
+            if(job.template_key==="lender_document_package"){
+              await db.from("tfc_lender_submissions")
+                .update({submission_status:"accepted",external_message_id:providerData.id})
+                .eq("id",v.submission_id).eq("application_id",job.application_id);
+            }
             result.accepted++;
           }else{
             const detail="Provider HTTP "+provider.status;
