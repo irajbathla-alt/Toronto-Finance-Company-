@@ -129,16 +129,21 @@ Deno.serve(async(req: Request) => {
         try {data=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
         if(typeof data.expected_status!=="string" || typeof data.new_status!=="string")
           return respond({ok:false,error:"Expected and new statuses required"},400);
-        const {data:result,error}=await db.rpc("tfc_staging_admin_set_status",{
+        const notify=data.send_email===true;
+        if(notify && (typeof data.idempotency_key!=="string"||!/^[A-Za-z0-9:_-]{8,128}$/.test(data.idempotency_key)))
+          return respond({ok:false,error:"Email notification requires a unique request ID"},400);
+        const {data:result,error}=await db.rpc(notify?"tfc_staging_admin_update_notify":"tfc_staging_admin_set_status",{
           p_id:id,p_expected_status:data.expected_status,
-          p_new_status:data.new_status,p_actor_uid:user.uid
+          p_new_status:data.new_status,p_actor_uid:user.uid,
+          ...(notify?{p_event_key:data.idempotency_key,p_message:typeof data.message==="string"?data.message.slice(0,6000):"",
+            p_send_email:true}:{})
         });
         if(error) {
           if(error.code==="22023") return respond({ok:false,error:"Invalid status"},400);
           throw error;
         }
         if(!result?.ok) return respond({ok:false,error:result?.reason||"Update failed",current_status:result?.current_status||null},result?.reason==="conflict"?409:404);
-        return respond({ok:true,changed:result.changed,status:result.status,previous_status:result.previous_status||null,email_sent:false});
+        return respond({ok:true,changed:result.changed,status:result.status,previous_status:result.previous_status||null,email_sent:false,email_queued:result.email_queued===true});
       }
       return respond({ok:false,error:"Invalid method"},405);
     }
@@ -458,6 +463,79 @@ Deno.serve(async(req: Request) => {
         .createSignedUrl(doc.storage_path,60,{download:doc.original_name});
       if(signErr)throw signErr;
       return respond({ok:true,signed_url:signed.signedUrl,expires_in_seconds:60});
+    }
+    // Optional outbound email dispatcher. Deliberately fail-closed until the
+    // verified sending domain, provider key and explicit enable flag exist as
+    // Supabase server secrets. Never sends staging_only=true email records.
+    if(url.pathname.endsWith("/admin/email/dispatch") && req.method==="POST"){
+      if(!admin)return respond({ok:false,error:"Administrator access required"},403);
+      const key=Deno.env.get("RESEND_API_KEY")||"";
+      const from=Deno.env.get("TFC_EMAIL_FROM")||"";
+      const enabled=Deno.env.get("TFC_EMAIL_ENABLED")==="true";
+      if(!enabled||!key||from.toLowerCase()!=="info@torontofinancecompany.com")
+        return respond({ok:false,error:"Verified transactional email provider not configured; no emails sent",email_sent:false},503);
+      const result={claimed:0,accepted:0,failed:0};
+      for(let i=0;i<5;i++){
+        const {data:job,error:claimErr}=await db.rpc("tfc_claim_next_email_for_dispatch");
+        if(claimErr)throw claimErr;
+        if(!job)break;
+        result.claimed++;
+        const v=job.template_data||{};
+        let subject="",body="";
+        switch(job.template_key){
+          case "admin_new_application":
+            subject="New TFC application: "+String(v.application_ref||"");
+            body="A new business financing application was submitted.\nBusiness: "+
+              String(v.business||"Not provided")+"\nClient: "+String(v.client_name||"")+"\nOpen your secure Toronto Finance Company admin portal for details.";
+            break;
+          case "client_status_update":
+            subject="Toronto Finance Company — Application update";
+            body="Your application has been updated.\nStatus: "+String(v.new_status||"")+
+              "\n\n"+String(v.message||"").slice(0,6000)+
+              "\n\nSign in to your TFC client dashboard for the latest information.";
+            break;
+          default:
+            await db.from("tfc_email_outbox").update({status:"failed",
+              last_error:"Unsupported email template",next_attempt_at:new Date(Date.now()+86400000).toISOString()})
+              .eq("id",job.id).eq("status","processing");
+            result.failed++;
+            continue;
+        }
+        try{
+          const provider=await fetch("https://api.resend.com/emails",{
+            method:"POST",headers:{"Content-Type":"application/json",
+              "Authorization":"Bearer "+key,
+              "Idempotency-Key":String(job.event_key).slice(0,256)},
+            body:JSON.stringify({from:"Toronto Finance Company <"+from+">",
+              to:[job.recipient_email],subject,text:body})
+          });
+          const providerData=await provider.json().catch(()=>({}));
+          if(provider.ok && typeof providerData.id==="string"){
+            const {error:saveErr}=await db.from("tfc_email_outbox").update({
+              status:"accepted",provider_message_id:providerData.id,
+              last_error:null,updated_at:new Date().toISOString()})
+              .eq("id",job.id).eq("status","processing");
+            if(saveErr)throw saveErr;
+            result.accepted++;
+          }else{
+            const detail="Provider HTTP "+provider.status;
+            await db.from("tfc_email_outbox").update({
+              status:"failed",last_error:detail,
+              next_attempt_at:new Date(Date.now()+60000).toISOString()})
+              .eq("id",job.id).eq("status","processing");
+            result.failed++;
+          }
+        }catch(e){
+          console.error("TFC mail dispatch failed",e instanceof Error?e.message:"unknown");
+          await db.from("tfc_email_outbox").update({
+            status:"failed",last_error:"Provider dispatch failure",
+            next_attempt_at:new Date(Date.now()+60000).toISOString()})
+            .eq("id",job.id).eq("status","processing");
+          result.failed++;
+        }
+      }
+      return respond({ok:true,...result,
+        note:"Accepted means delivery provider accepted the email, not confirmed inbox delivery"});
     }
     if (req.method === "POST" && url.pathname.endsWith("/profile")) {
       if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
