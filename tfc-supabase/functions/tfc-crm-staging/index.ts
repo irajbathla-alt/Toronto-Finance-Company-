@@ -187,6 +187,41 @@ Deno.serve(async(req: Request) => {
       if(error)throw error;
       return respond({ok:true,notifications:data||[]});
     }
+    // File history available only to the owner of this application or a
+    // verified administrator. Never returns private storage paths.
+    const historyMatch=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/history$", "i"));
+    if(historyMatch && req.method==="GET"){
+      const appId=historyMatch[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      const {data:application,error:appErr}=await db.from("tfc_applications")
+        .select("id,client_uid,created_at,status").eq("id",appId).maybeSingle();
+      if(appErr)throw appErr;
+      if(!application)return respond({ok:false,error:"Application not found"},404);
+      if(!admin && application.client_uid!==user.uid)
+        return respond({ok:false,error:"Application access denied"},403);
+      const [docs,msgs,events]=await Promise.all([
+        db.from("tfc_documents").select("id,category,original_name,document_label,document_note,uploaded_by_uid,size_bytes,created_at")
+          .eq("application_id",appId).order("created_at",{ascending:false}).limit(200),
+        db.from("tfc_messages").select("id,author_uid,sender_role,created_at")
+          .eq("application_id",appId).order("created_at",{ascending:false}).limit(100),
+        db.from("tfc_audit_logs").select("id,action,details,actor_uid,created_at")
+          .eq("application_id",appId).eq("action","staging_admin_status_update")
+          .order("created_at",{ascending:false}).limit(100)
+      ]);
+      if(docs.error||msgs.error||events.error)throw docs.error||msgs.error||events.error;
+      const entries=[
+        {type:"application_created",label:"Application created",at:application.created_at,id:"application:"+appId},
+        ...(docs.data||[]).map(d=>({id:d.id,type:"document_uploaded",label:d.document_label||d.original_name,
+          category:d.category,file_name:d.original_name,note:d.document_note||null,size_bytes:d.size_bytes,
+          uploaded_by:d.uploaded_by_uid===application.client_uid?"client":"admin",at:d.created_at})),
+        ...(msgs.data||[]).map(m=>({id:m.id,type:"message_sent",label:m.sender_role==="admin"?"Admin message":"Client message",
+          uploaded_by:m.sender_role,at:m.created_at})),
+        ...(events.data||[]).map(e=>({id:String(e.id),type:"status_changed",label:"Status changed",
+          previous_status:e.details?.before||null,new_status:e.details?.after||null,uploaded_by:"admin",at:e.created_at}))
+      ].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);
+      return respond({ok:true,events:entries,source:"supabase_staging"});
+    }
     // Server-gated upload intents for PRIVATE Supabase Storage. No browser
     // storage table privileges; all access is bound to the Firebase UID.
     const docRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/documents(?:/(intent|complete))?$","i"));
@@ -201,7 +236,7 @@ Deno.serve(async(req: Request) => {
       if(!admin && app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
       if(req.method==="GET" && operation==="list"){
         const {data,error}=await db.from("tfc_documents")
-          .select("id,category,original_name,mime_type,size_bytes,created_at")
+          .select("id,category,original_name,document_label,document_note,uploaded_by_uid,mime_type,size_bytes,created_at")
           .eq("application_id",appId).order("created_at",{ascending:false}).limit(200);
         if(error)throw error;
         return respond({ok:true,documents:data||[],bucket_private:true});
@@ -217,19 +252,21 @@ Deno.serve(async(req: Request) => {
           const category=typeof v.category==="string"?v.category.trim():"";
           const mime=typeof v.mime_type==="string"?v.mime_type.trim().toLowerCase():"";
           const size=Number(v.size_bytes);
+          const docLabel=typeof v.document_label==="string"?v.document_label.trim():"";
+          const docNote=typeof v.document_note==="string"?v.document_note.trim():"";
           const categories=new Set(["Bank Statements","Identification","Business Registration","Financial Statements",
             "Tax Documents","Property Documents","Applications","Other Documents"]);
           const extensions=new Map([["application/pdf",".pdf"],["image/jpeg",".jpg"],["image/png",".png"],
             ["image/heic",".heic"],["image/heif",".heif"],
             ["application/vnd.openxmlformats-officedocument.wordprocessingml.document",".docx"],
             ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",".xlsx"]]);
-          if(!categories.has(category)||!extensions.has(mime)||file.length<1||file.length>240
+          if(!categories.has(category)||!extensions.has(mime)||file.length<1||file.length>240 || docLabel.length<2 || docLabel.length>120 || docNote.length>500
              || !Number.isSafeInteger(size)||size<1||size>26214400)
             return respond({ok:false,error:"Invalid upload metadata"},400);
           const path=appId+"/"+crypto.randomUUID()+extensions.get(mime);
           const {data:intent,error:intentErr}=await db.from("tfc_upload_intents")
             .insert({application_id:appId,created_by_uid:user.uid,storage_path:path,
-              category,original_name:file,mime_type:mime,declared_size:size})
+              category,original_name:file,document_label:docLabel,document_note:docNote,mime_type:mime,declared_size:size})
             .select("id").single();
           if(intentErr)throw intentErr;
           const {data:signed,error:signErr}=await db.storage.from("tfc-client-documents")
@@ -263,7 +300,7 @@ Deno.serve(async(req: Request) => {
           return respond({ok:false,error:"Stored content type does not match upload request"},409);
         const {data:doc,error:docError}=await db.from("tfc_documents")
           .insert({application_id:appId,category:intent.category,storage_path:intent.storage_path,
-            original_name:intent.original_name,mime_type:intent.mime_type,
+            original_name:intent.original_name,document_label:intent.document_label,document_note:intent.document_note,mime_type:intent.mime_type,
             size_bytes:size,uploaded_by_uid:user.uid}).select("id").single();
         if(docError){
           if(docError.code!=="23505")throw docError;
