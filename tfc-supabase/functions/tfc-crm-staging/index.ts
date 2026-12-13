@@ -103,10 +103,24 @@ Deno.serve(async(req: Request) => {
     if (url.pathname.endsWith("/admin/applications") && req.method === "GET") {
       if (!admin) return respond({ok:false,error:"Administrator access required"},403);
       const {data,error}=await db.from("tfc_applications")
-        .select("id,application_ref,client_name,client_email,business_name,phone,requested_amount,status,created_at,updated_at")
+        .select("id,application_ref,client_uid,client_name,client_email,business_name,phone,requested_amount,status,application_data,created_at,updated_at")
         .order("updated_at",{ascending:false}).limit(200);
       if(error) throw error;
-      return respond({ok:true,applications:data||[],count:(data||[]).length,source:"supabase_staging"});
+      const appIds=(data||[]).map(x=>x.id);
+      const chat=new Map<string,unknown[]>();
+      if(appIds.length){
+        const {data:messages,error:messageErr}=await db.from("tfc_messages")
+          .select("id,application_id,sender_role,body,created_at")
+          .in("application_id",appIds).order("created_at",{ascending:true}).limit(1000);
+        if(messageErr) throw messageErr;
+        for(const m of messages||[]){
+          if(!chat.has(m.application_id))chat.set(m.application_id,[]);
+          chat.get(m.application_id)!.push({id:m.id,sender:m.sender_role==="client"?"CLIENT":"ADVISOR",
+            message:m.body,at:m.created_at});
+        }
+      }
+      const list=(data||[]).map(a=>({...a,chat_history:chat.get(a.id)||[]}));
+      return respond({ok:true,applications:list,count:list.length,source:"supabase_staging"});
     }
     const adminAppMatch=url.pathname.match(new RegExp("/admin/applications/([0-9a-f-]{36})(?:/status)?$", "i"));
     if (adminAppMatch && (req.method==="GET" || req.method==="PATCH")) {
