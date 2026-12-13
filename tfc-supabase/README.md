@@ -1,3 +1,24 @@
+# Phase 3 migration execution checkpoint — 2026-12-12
+
+**User-authorized goal:** Replace only Toronto Finance Company's backend, preserving the existing Admin Portal and Client Dashboard HTML/CSS/carousel/signature PDF layout. No actual client records exist; skip all historical migration. This is NOT the Vancouver Finance Company project.
+
+**Current deployment:** Canadian Supabase project rhevzapnzfceecfwvicp, Firebase project toronto-finance-company-auth, Edge Function tfc-crm-staging version 19 active (subject to later deployment). Main production admin.html/client-dashboard.html/portal.css were NOT modified. Original Apps Script continues to serve production.
+
+**Backend staged:** secure verified Firebase JWT + pinned admin UID; application list/client details; client form and admin field persistence; atomic status updates/audit; client offer responses; in-app messages; notifications and read status; shared client/admin document folder upload/labels/private download with client unable to see admin audit; server-verified signed PDF receipt SHA-256 and immutable signed-applications bucket; exact selected-file lender packages including duplicate filenames; email outbox with unique event IDs and server-only Resend dispatcher that FAILS CLOSED unless provider is configured. Staging outbox jobs are marked staging_only=true and cannot be sent by the dispatcher. No signed PDF, lender package, or mailer is considered proven end-to-end until browser/provider tests.
+
+**Schema snapshot:** apply schema/phase3-supporting-tables-and-triggers.sql first, then schema/phase3-function-snapshot.sql, then schema/phase3-triggers.sql, after baseline schema and earlier migrations. Beware the snapshot covers exact function definitions; future changes should refresh it.
+
+**Security/testing:** direct authenticated/anon RPC calls prohibited; all writes use Firebase-verified server gateway. Check get_issues and data readbacks. SQL rollback tests passed for signed PDF receipt, client/admin update, messaging, role denial and status collision. A lender SQL smoke test was blocked by tool safety checks; don't present it as a pass. Existing test application and one private test document are present. No real email has been accepted, and no signed PDF has been stored.
+
+**Remaining to release (blocking):**
+1. Implement and test a backend adapter **inside the ORIGINAL portal layouts**, not the standalone testing page, without altering HTML/CSS appearance. Preserve full iPhone login, carousel, PDF and admin UI.
+2. Confirm a verified transactional sender identity info@torontofinancecompany.com with secure RESEND_API_KEY, TFC_EMAIL_FROM, TFC_EMAIL_ENABLED secrets. Use non-staging queue items only after production QA. Configure webhook delivery/bounce reporting and scheduled retries before go-live.
+3. Run authenticated browser end-to-end on two unrelated Firebase clients and admin for uploads, names, documents, messages, lender packages, e-sign immutable PDFs and notifications. Confirm no cross-client data; ensure signed PDF audit evidence and email provider acceptance.
+4. QA exact desktop/mobile visual parity, then cutover with a rollback option and one-and-only-one live email sender. Purge fake staging records before production.
+
+**Do not claim production migration complete. No production API switch is authorized until the blockers pass.**
+
+---
 ## Document folder and history policy (2026-12-12)
 - Owner clarified: **only TFC admin sees the application activity history**. Clients must not see the admin's internal history, audit log, staff actions, or uploader UIDs.
 - Client and admin upload to the **same logical document folders** attached to the same `tfc_applications.id` in the shared private `tfc-client-documents` bucket; no duplication or cross-project storage. Folder/category is the document's `category` metadata, with a unique private storage object path per upload. Identical filenames remain distinct.
