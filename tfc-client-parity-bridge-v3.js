@@ -112,13 +112,29 @@ async function action(name,params={}){
      }
      throw error;
     }
-    return await authorizeCurrentClient();
+    const signedIn=await authorizeCurrentClient();
+    signedIn.needsBusinessProfile=!signedIn.data.business?.trim()||
+      String(signedIn.data.phone||"").replace(/[^0-9]/g,"").length<7;
+    return signedIn;
    }
    case "clientGoogleRedirectResult":{
     const {auth,lib}=await firebase();
     const result=await lib.getRedirectResult(auth);
-    if(result) return await authorizeCurrentClient();
+    if(result){
+      const signedIn=await authorizeCurrentClient();
+      signedIn.needsBusinessProfile=!signedIn.data.business?.trim()||
+        String(signedIn.data.phone||"").replace(/[^0-9]/g,"").length<7;
+      return signedIn;
+    }
     return {ok:true,redirecting:false,no_redirect:true};
+   }
+   case "completeBusinessProfile":{
+    const app=await findApplication(params.applicationId);
+    if(!app)throw Error("Your TFC application was not found.");
+    await request("/applications/"+app.id+"/business-profile","POST",{
+      business_name:String(params.business||"").trim(),phone:String(params.phone||"").trim()
+    });
+    return {ok:true,data:await getClient(app.id)};
    }
    case "getClient":
     return {ok:true,data:await getClient(params.applicationId)};
