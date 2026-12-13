@@ -287,6 +287,51 @@ Deno.serve(async(req: Request) => {
       if(!data?.ok)return respond({ok:false,error:data?.reason||"Lender package rejected"},409);
       return respond({ok:true,...data},data.duplicate?200:201);
     }
+    // Client-specific dashboard data is never resolved by a browser email
+    // string or guessed reference; only the verified Firebase owner can read.
+    const clientDetail=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/client-detail$","i"));
+    if(clientDetail && req.method==="GET"){
+      const {data:app,error}=await db.from("tfc_applications")
+        .select("id,application_ref,client_uid,client_name,client_email,business_name,phone,requested_amount,status,application_data,created_at,updated_at")
+        .eq("id",clientDetail[1]).maybeSingle();
+      if(error)throw error;
+      if(!app)return respond({ok:false,error:"Application not found"},404);
+      if(app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
+      const {count:documentsCount,error:countError}=await db.from("tfc_documents")
+        .select("id",{count:"exact",head:true}).eq("application_id",app.id);
+      if(countError)throw countError;
+      return respond({ok:true,application:app,documents_count:documentsCount||0});
+    }
+    const decisionRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/decision$","i"));
+    if(decisionRoute && req.method==="POST"){
+      if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+      const raw=await req.text();
+      if(raw.length>6000)return respond({ok:false,error:"Request too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      if(typeof v.decision!=="string"||typeof v.idempotency_key!=="string"||
+         !/^[A-Za-z0-9:_-]{8,128}$/.test(v.idempotency_key))
+        return respond({ok:false,error:"Invalid client decision"},400);
+      const {data:result,error}=await db.rpc("tfc_staging_client_decision",{
+        p_application_id:decisionRoute[1],p_client_uid:user.uid,
+        p_decision:v.decision,p_note:typeof v.note==="string"?v.note:"",
+        p_idempotency_key:v.idempotency_key
+      });
+      if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid decision"},400);throw error;}
+      if(!result?.ok)return respond({ok:false,error:result?.reason||"Decision rejected"},
+        result?.reason==="forbidden"?403:404);
+      return respond({ok:true,...result,email_sent:false},result.duplicate?200:201);
+    }
+    const readNotification=url.pathname.match(new RegExp("/notifications/([0-9a-f-]{36})/read$","i"));
+    if(readNotification && req.method==="POST"){
+      const id=readNotification[1];
+      const {data,error}=await db.from("tfc_notifications")
+        .update({is_read:true,read_at:new Date().toISOString()}).eq("id",id)
+        .eq("recipient_uid",user.uid).select("id").maybeSingle();
+      if(error)throw error;
+      if(!data)return respond({ok:false,error:"Notification not found"},404);
+      return respond({ok:true,notification_id:id});
+    }
     // Complete client/admin form persistence. The caller's Firebase UID is
     // verified above; every mutation is owned and auditable in Postgres.
     const formRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/(client-form|admin-update)$","i"));
@@ -646,6 +691,12 @@ Deno.serve(async(req: Request) => {
             body="A client has sent a message through the TFC portal.\n\n"+
               String(v.body||"").slice(0,6000)+
               "\n\nSign in to the TFC Admin Portal to reply.";
+            break;
+          case "admin_client_decision":
+            subject="Client financing response — "+String(v.application_ref||"");
+            body="A client has responded to their financing offer.\nDecision: "+
+              String(v.decision||"")+"\n\n"+String(v.note||"").slice(0,5000)+
+              "\n\nOpen the TFC Admin Portal for the client's current file.";
             break;
           case "admin_signed_application":
             subject="Signed application received: "+String(v.application_ref||"");
