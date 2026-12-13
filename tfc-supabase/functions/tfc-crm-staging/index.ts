@@ -29,6 +29,23 @@ function adminDb() {
   }
   return createClient(url, key, {auth:{persistSession:false,autoRefreshToken:false}});
 }
+// Storage uses virtual directories. A private marker initializes the
+// client-name/TFC-number prefix immediately, without creating public files.
+async function initializeClientFolders(db: ReturnType<typeof adminDb>,prefix:string):Promise<boolean>{
+  if(!prefix || prefix.length>260 || prefix.includes("..") || prefix.startsWith("/"))return false;
+  let complete=true;
+  for(const bucket of ["tfc-client-documents","tfc-signed-applications"]){
+    const marker=prefix+"/.folder";
+    const {error}=await db.storage.from(bucket).upload(marker,new Blob(["TFC private client folder\n"],{type:"text/plain"}),{
+      contentType:"text/plain",upsert:false
+    });
+    if(error && !(/already exists|duplicate|resourcealreadyexists/i).test(error.message||"")){
+      console.error("TFC staging folder initialization failed",bucket,error.message);
+      complete=false;
+    }
+  }
+  return complete;
+}
 async function firebaseUser(req: Request) {
   const header = req.headers.get("authorization") || "";
   if (!header.startsWith("Bearer ")) return null;
@@ -114,7 +131,14 @@ Deno.serve(async(req: Request) => {
       });
       if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid enrollment details"},400);throw error;}
       if(!data?.ok)return respond({ok:false,error:data?.reason||"Enrollment failed"},403);
-      return respond({ok:true,...data,email_sent:false});
+      let folderReady=true;
+      if(data.created){
+        const {data:application,error:folderErr}=await db.from("tfc_applications")
+          .select("client_folder_path").eq("id",data.application_id).single();
+        if(folderErr)throw folderErr;
+        folderReady=await initializeClientFolders(db,application.client_folder_path);
+      }
+      return respond({ok:true,...data,folders_initialized:folderReady,email_sent:false});
     }
     // Admin CRM staging endpoints are intentionally separate from the live
     // Apps Script admin portal and never send email or touch production records.
@@ -885,9 +909,10 @@ Deno.serve(async(req: Request) => {
         }
         throw error;
       }
+      const folderReady=await initializeClientFolders(db,data.client_folder_path);
       return respond({ok:true,application_id:data.id,
         application_ref:data.application_ref,client_folder:data.client_folder_path,
-        created:true,email_sent:false},201);
+        folders_initialized:folderReady,created:true,email_sent:false},201);
     }
     return respond({ok:false,error:"Unknown route"},404);
   } catch(error) {
