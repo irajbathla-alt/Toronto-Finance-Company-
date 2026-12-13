@@ -14,10 +14,10 @@ let bootPromise=null;const rawByRef=new Map();
 async function firebase(){
  if(!bootPromise)bootPromise=(async()=>{
   const [app,lib]=await Promise.all([
-   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js")
+   import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"),
+   import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js")
   ]);
-  const instance=app.initializeApp(FB,"tfc-admin-original-layout-stage");
+  const instance=app.initializeApp(FB);
   const auth=lib.getAuth(instance);
   await new Promise(resolve=>{const stop=lib.onAuthStateChanged(auth,()=>{stop();resolve()},()=>resolve())});
   return {auth,lib};
