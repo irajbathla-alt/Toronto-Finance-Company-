@@ -268,6 +268,38 @@ Deno.serve(async(req: Request) => {
       if(error)throw error;
       return respond({ok:true,lender_id:lender.id},201);
     }
+    const lenderItem=url.pathname.match(new RegExp("/admin/lenders/([0-9a-f-]{36})$","i"));
+    if(lenderItem && (req.method==="PATCH"||req.method==="DELETE")){
+      if(!admin)return respond({ok:false,error:"Administrator access required"},403);
+      const id=lenderItem[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        return respond({ok:false,error:"Invalid lender ID"},400);
+      if(req.method==="DELETE"){
+        // Soft-delete keeps all lender submission and audit references intact.
+        const {data,error}=await db.from("tfc_lenders")
+          .update({active:false}).eq("id",id).select("id").maybeSingle();
+        if(error)throw error;
+        if(!data)return respond({ok:false,error:"Lender not found"},404);
+        return respond({ok:true,id,active:false});
+      }
+      const raw=await req.text();
+      if(raw.length>10000)return respond({ok:false,error:"Request too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      const name=typeof v.name==="string"?v.name.trim():"";
+      const email=typeof v.submission_email==="string"?v.submission_email.trim().toLowerCase():"";
+      if(name.length<2||name.length>150||email.length>320||
+         (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))||
+         (v.guidelines!==undefined&&(typeof v.guidelines!=="object"||Array.isArray(v.guidelines))))
+        return respond({ok:false,error:"Invalid lender information"},400);
+      const patch:Record<string,unknown>={name,submission_email:email||null};
+      if(v.guidelines!==undefined)patch.guidelines=v.guidelines;
+      const {data,error}=await db.from("tfc_lenders")
+        .update(patch).eq("id",id).select("id").maybeSingle();
+      if(error)throw error;
+      if(!data)return respond({ok:false,error:"Lender not found"},404);
+      return respond({ok:true,lender_id:id});
+    }
     const lenderRoute=url.pathname.match(new RegExp("/admin/applications/([0-9a-f-]{36})/lender-submissions$","i"));
     if(lenderRoute&&(req.method==="GET"||req.method==="POST")){
       if(!admin)return respond({ok:false,error:"Administrator access required"},403);
