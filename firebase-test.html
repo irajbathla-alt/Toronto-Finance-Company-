@@ -5,13 +5,13 @@
 <style>
 :root{color-scheme:light;font-family:Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:#191919}main{width:min(650px,calc(100% - 32px));margin:40px auto;background:white;border:1px solid #ddd;border-radius:12px;padding:28px;box-shadow:0 6px 28px #0000000d}h1{font-size:24px;line-height:1.2}p{line-height:1.55;color:#555}label{display:block;margin-top:12px;font-weight:600;font-size:13px}input{display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #aaa;border-radius:6px;font:inherit}button{font:inherit;background:#181818;color:white;padding:11px 16px;border:none;border-radius:6px;margin:10px 7px 0 0;cursor:pointer}button.secondary{background:white;color:#191919;border:1px solid #888}button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f1f1;padding:16px;border-radius:6px;font-size:12px;min-height:80px}small{color:#777}#status{font-weight:600}hr{border:none;border-top:1px solid #ddd;margin:20px 0}
 </style></head><body><main><small>TORONTO FINANCE COMPANY • STAGING ONLY</small><h1>Firebase → Supabase authentication test</h1>
-<p>Independent Firebase + Supabase connection test. This does not replace the existing website login and does not send emails. Please use a test account only.</p>
+<p>Independent Firebase + Supabase connection test. This does not replace the existing website login and does not send emails. The admin-access test is read-only; it never grants administrator permissions.</p>
 <p id="status" role="status">Loading Firebase…</p>
 <section><label for="email">Test Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="test@example.com">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Existing Firebase test-account password">
 <div><button id="email-login" disabled>Sign in with email</button><button id="google-login" class="secondary" disabled>Sign in with Google</button><button id="reset-password" class="secondary" disabled>Reset Firebase password</button><button id="logout" class="secondary" disabled>Sign out</button></div></section>
 <hr><p><strong>Authentication diagnostics</strong></p>
-<div><button id="check" disabled>Check authenticated API</button><button id="enroll" class="secondary" disabled>Enroll test profile</button><button id="list" class="secondary" disabled>List my applications</button></div>
+<div><button id="check" disabled>Check authenticated API</button><button id="enroll" class="secondary" disabled>Enroll test profile</button><button id="list" class="secondary" disabled>List my applications</button><button id="admin-status" class="secondary" disabled>Check TFC admin access</button></div>
 <p><small>The password is sent only to Firebase Authentication. Supabase receives the Firebase ID token, which is never displayed. This page is separate from your live CRM.</small></p>
 <pre id="output" aria-live="polite">Waiting for sign-in…</pre>
 </main>
@@ -35,7 +35,7 @@ onAuthStateChanged(auth,user=>{
   current=user;
   $("status").textContent=user?"Signed in: "+(user.email||"Firebase UID "+user.uid):"Not signed in";
   for(const id of ["email-login","google-login","reset-password"]) $(id).disabled=false;
-  for(const id of ["logout","check","enroll","list"]) $(id).disabled=!user;
+  for(const id of ["logout","check","enroll","list","admin-status"]) $(id).disabled=!user;
   if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test your Firebase sign-in. No Cloud Functions role claim is needed for this server-side gateway."});
 });
 function authMessage(code) {
@@ -73,4 +73,5 @@ async function showSafeClaims(user){
 $("check").onclick=()=>request("/me").catch(e=>show({error:e.message}));
 $("enroll").onclick=()=>request("/profile","POST").catch(e=>show({error:e.message}));
 $("list").onclick=()=>request("/applications").catch(e=>show({error:e.message}));
+$("admin-status").onclick=()=>request("/admin/status").catch(e=>show({error:e.message}));
 </script></body></html>
