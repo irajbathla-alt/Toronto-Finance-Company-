@@ -13,18 +13,14 @@ const JWKS = createRemoteJWKSet(
 );
 const ALLOWED_ORIGINS = new Set([
   "https://torontofinancecompany.com",
+  "https://www.torontofinancecompany.com",
   "https://irajbathla-alt.github.io"
 ]);
 const CORS = {
-  "Access-Control-Allow-Origin": "https://irajbathla-alt.github.io",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   Vary: "Origin",
 };
-function respond(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {status, headers: {...CORS, "Content-Type":"application/json", "Cache-Control":"no-store"}});
-}
-function deny() { return respond({ok:false,error:"Unauthorized"},401); }
 function adminDb() {
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -57,12 +53,21 @@ function validAppRef(ref: unknown): ref is string {
 }
 Deno.serve(async(req: Request) => {
   const origin = req.headers.get("origin");
+  // CORS must reflect the *requesting* trusted origin, not the old GitHub Pages host.
+  // Do not store origin in mutable global state; Edge Function requests may overlap.
+  const headers = { ...CORS, "Access-Control-Allow-Origin": origin || "https://torontofinancecompany.com" };
+  const respond = (data: unknown, status = 200) => new Response(
+    JSON.stringify(data), {
+      status, headers: {...headers, "Content-Type":"application/json", "Cache-Control":"no-store"}
+    }
+  );
+  const deny = () => respond({ok:false,error:"Unauthorized"},401);
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return new Response(JSON.stringify({ok:false,error:"Origin not permitted"}), {
       status:403,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}
     });
   }
-  if (req.method === "OPTIONS") return new Response(null,{status:204,headers:{...CORS}});
+  if (req.method === "OPTIONS") return new Response(null,{status:204,headers});
 
   const url = new URL(req.url);
   if (req.method === "GET" && url.pathname.endsWith("/health")) {
