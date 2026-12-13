@@ -1,0 +1,23 @@
+// Private TFC migration preview only. Never calls Google Apps Script.
+window.TFC_CONFIG={
+ apiUrl:"",
+ minimumStatements:6,
+ demoMode:false,
+ requestTimeout:30000,
+ build:"supabase-parity-staging"
+};
+(function preserveMotionSystem(){
+ if(!document.querySelector('link[data-tfc-motion]')){
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href='motion.css?v=20260806-2';
+  link.dataset.tfcMotion='true';
+  document.head.appendChild(link);
+ }
+ if(!document.querySelector('script[data-tfc-motion]')){
+  const script=document.createElement('script');
+  script.src='motion.js?v=20260806-2';
+  script.defer=true;script.dataset.tfcMotion='true';
+  document.head.appendChild(script);
+ }
+})();
