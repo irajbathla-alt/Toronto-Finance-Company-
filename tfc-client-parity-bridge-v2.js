@@ -48,7 +48,12 @@ async function getClient(ref){
  const snapshot=await request("/applications/"+a.id+"/dashboard");
  const row=snapshot.application,meta=row.application_data||{};
  const messages=(snapshot.messages||[]).map(m=>({
-  id:m.id,sender:m.sender_role==="client"?"CLIENT":"ADVISOR",
+  // Match the optimistic outgoing bubble's request ID to the saved message.
+  // The database UUID remains canonical for admin/audit; the client's local
+  // request ID is only used to reconcile that client's pending message.
+  id:m.sender_role==="client"&&m.idempotency_key?m.idempotency_key:m.id,
+  serverId:m.id,
+  sender:m.sender_role==="client"?"CLIENT":"ADVISOR",
   message:m.body,at:m.created_at}));
  return {
   applicationId:row.application_ref,name:row.client_name,email:row.client_email,
