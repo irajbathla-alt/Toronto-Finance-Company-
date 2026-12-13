@@ -228,6 +228,50 @@ Deno.serve(async(req: Request) => {
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);
       return respond({ok:true,events:entries,source:"supabase_staging"});
     }
+    // Complete client/admin form persistence. The caller's Firebase UID is
+    // verified above; every mutation is owned and auditable in Postgres.
+    const formRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/(client-form|admin-update)$","i"));
+    if(formRoute && (req.method==="PATCH"||req.method==="POST")){
+      const id=formRoute[1],kind=formRoute[2];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+      if(kind==="admin-update"&&!admin)return respond({ok:false,error:"Administrator access required"},403);
+      const raw=await req.text();
+      if(raw.length>30000)return respond({ok:false,error:"Update too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      if(!v.fields||typeof v.fields!=="object"||Array.isArray(v.fields))
+        return respond({ok:false,error:"Update fields required"},400);
+      let response;
+      if(kind==="admin-update"){
+        const sendEmail=v.send_email===true;
+        if(sendEmail && (typeof v.idempotency_key!=="string"||
+          !/^[A-Za-z0-9:_-]{8,128}$/.test(v.idempotency_key)))
+          return respond({ok:false,error:"Unique email event ID required"},400);
+        if(typeof v.expected_updated_at!=="string")
+          return respond({ok:false,error:"Application version required"},400);
+        const {data,error}=await db.rpc("tfc_staging_save_admin_client_update",{
+          p_application_id:id,p_admin_uid:user.uid,
+          p_expected_updated_at:v.expected_updated_at,
+          p_fields:v.fields,p_send_email:sendEmail,
+          p_email_event_key:sendEmail?v.idempotency_key:null
+        });
+        if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid update fields"},400);throw error;}
+        response=data;
+      }else{
+        const {data,error}=await db.rpc("tfc_staging_save_client_form",{
+          p_application_id:id,p_client_uid:user.uid,
+          p_fields:v.fields,p_expected_updated_at:v.expected_updated_at||null
+        });
+        if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid client form fields"},400);throw error;}
+        response=data;
+      }
+      if(!response?.ok)return respond({ok:false,error:response?.reason||"Update rejected",
+        current_updated_at:response?.current_updated_at||null},
+        response?.reason==="conflict"?409:response?.reason==="forbidden"?403:404);
+      return respond({ok:true,...response,email_sent:false});
+    }
     // Signed PDF receipt API: the original client jsPDF generator remains unchanged.
     // Uploads are private, bound to a verified Firebase client UID and an
     // application, and confirmed only after server-side PDF integrity checks.
