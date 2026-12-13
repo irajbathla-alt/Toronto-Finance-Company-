@@ -4,7 +4,7 @@ window.TFC_CONFIG={
  minimumStatements:6,
  demoMode:false,
  requestTimeout:30000,
- build:"supabase-parity-staging"
+ build:"20261110-fb-debug-v8"
 };
 (function preserveMotionSystem(){
  if(!document.querySelector('link[data-tfc-motion]')){
