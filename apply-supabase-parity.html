@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Apply | Toronto Finance Company — Staging</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20260828-contact2">
+<link rel="stylesheet" href="typography.css">
+<style>
+.formwrap{position:relative;overflow:hidden}
+.firebase-test-hidden{display:none!important}
+.firebase-auth-divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:22px 0 14px;
+  color:#9a8f82;
+  font-size:9px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.firebase-auth-divider:before,
+.firebase-auth-divider:after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:rgba(21,19,16,.12);
+}
+.google-signup{
+  width:auto;
+  min-width:240px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:1px solid rgba(21,19,16,.16);
+  border-radius:999px;
+  padding:13px 18px;
+  background:#fff;
+  color:#17130f;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.google-signup:hover{background:#fbf7f0}
+.google-signup:disabled{opacity:.55;cursor:not-allowed}
+.account-method-note{
+  margin:18px 0 8px!important;
+  color:#8b8176!important;
+  font-size:10px!important;
+  line-height:1.55!important;
+  text-align:left;
+  letter-spacing:.02em;
+}
+.google-signup{
+  box-shadow:0 8px 24px rgba(20,16,10,.06);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.google-signup:hover{background:#fff;transform:translateY(-1px);box-shadow:0 12px 30px rgba(20,16,10,.09)}
+.google-logo{width:18px;height:18px;display:block}
+.email-method{margin-top:8px}
+.field.invalid label{color:#a13f33!important}
+.field.invalid input{
+  border-color:#a13f33!important;
+  box-shadow:0 1px 0 #a13f33!important;
+}
+.field-error{
+  display:none;
+  margin-top:5px;
+  color:#a13f33;
+  font-size:10px;
+  line-height:1.35;
+}
+.field.invalid .field-error{display:block}
+#status{font-size:12px;margin-top:14px;color:#786f65}
+#status.good{color:#2f855a}
+#status.bad{color:#a13f33}
+#status h2{display:none}
+#status p{margin:0;line-height:1.6}
+
+
+.google-inline-loading{
+  display:none;
+  width:100%;
+  margin-top:12px;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+}
+.google-inline-loading.show{display:flex}
+.google-inline-track{
+  position:relative;
+  width:min(240px,72vw);
+  height:4px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(64,107,138,.16);
+}
+.google-inline-track::after{
+  content:"";
+  position:absolute;
+  top:0;bottom:0;
+  width:42%;
+  border-radius:999px;
+  background:#406b8a;
+  animation:tfcGoogleInlineLoad 1.05s ease-in-out infinite;
+}
+.google-inline-label{
+  color:#6f665d;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+}
+@keyframes tfcGoogleInlineLoad{
+  0%{left:-42%}
+  55%{left:58%}
+  100%{left:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .google-inline-track::after{animation:none;left:29%}
+}
+
+.email-verify-modal{
+  position:absolute;
+  inset:0;
+  z-index:30;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  border-radius:inherit;
+  background:rgba(18,14,10,.42);
+  backdrop-filter:blur(5px);
+}
+.email-verify-modal.show{display:flex}
+.email-verify-card{
+  width:min(390px,92%);
+  border-radius:20px;
+  padding:28px 24px 22px;
+  background:#fffaf2;
+  border:1px solid rgba(185,137,63,.24);
+  box-shadow:0 28px 80px rgba(0,0,0,.24);
+  text-align:center;
+}
+.email-verify-card h2{
+  margin:0 0 10px;
+  font-family:"Cormorant Garamond",serif;
+  font-size:31px;
+  line-height:1.05;
+  font-weight:400;
+  color:#17130f;
+}
+.email-verify-card p{
+  margin:0 auto 8px;
+  max-width:320px;
+  color:#786f65;
+  font-size:12px;
+  line-height:1.6;
+}
+.email-verify-address{
+  display:block;
+  margin:12px auto 18px;
+  color:#17130f;
+  font-size:12px;
+  font-weight:600;
+  word-break:break-word;
+}
+.email-verify-ok{
+  width:min(210px,100%);
+  border:0;
+  border-radius:999px;
+  padding:12px 18px;
+  background:#17130f;
+  color:#fff;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+
+</style>
+<link rel="stylesheet" href="tap-highlight.css?v=20261126">
+</head>
+<body>
+<main id="app">
+  <section class="page">
+    <nav class="lightnav">
+      <span>TORONTO FINANCE COMPANY</span>
+      <div class="steps"><span class="step active">Create Account</span></div>
+      <button class="linkbtn" type="button" onclick="window.location.href='index.html'">Exit</button>
+    </nav>
+
+    <div class="formwrap">
+      <h2>Create Your Account</h2>
+      <p>Create your secure client account. After account creation, you will be guided through two steps: review and sign your application, then upload six bank statements.</p>
+
+      <div class="grid">
+        <div class="field full" id="nameField">
+          <label>Full Name</label>
+          <input id="name" autocomplete="name" placeholder="Your full legal name">
+          <div class="field-error">Please enter your full name.</div>
+        </div>
+        <div class="field full" id="phoneField">
+          <label>Phone Number</label>
+          <input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 416-555-0123" required>
+          <div class="field-error">Please enter a valid phone number.</div>
+        </div>
+      </div>
+
+      <div class="grid email-method">
+        <div class="field full" id="emailField">
+          <label>Email Address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="name@company.com">
+          <div class="field-error">Please enter a valid email address.</div>
+        </div>
+        <div class="field full" id="passwordField">
+          <label>Create Password</label>
+          <input id="password" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" minlength="8">
+          <div class="field-error">Password must contain at least 8 characters.</div>
+        </div>
+      </div>
+
+      <p style="font-size:12px;line-height:1.6;color:#786f65;margin-top:18px">
+        By creating an account, you agree to Toronto Finance Company’s <a href="terms.html">Terms & Conditions</a> and acknowledge its <a href="privacy.html">Privacy Policy</a>.
+      </p>
+
+      <div class="form-actions">
+        <button class="linkbtn" type="button" onclick="window.location.href='index.html'">Back Home</button>
+        <button class="darkbtn" id="createEmail" type="button">Create Account</button>
+      </div>
+
+      <div class="firebase-auth-divider"><span>or</span></div>
+
+      <div style="display:flex;justify-content:center;width:100%">
+      <button class="google-signup" id="googleLogin" type="button">
+        <svg class="google-logo" viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.91-2.258c-.806.54-1.835.859-3.046.859-2.344 0-4.328-1.584-5.037-3.711H.956v2.332A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.963 10.709A5.42 5.42 0 0 1 3.682 9c0-.593.102-1.169.281-1.709V4.959H.956A9 9 0 0 0 0 9c0 1.451.347 2.824.956 4.041l3.007-2.332Z"/>
+          <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .956 4.959l3.007 2.332C4.672 5.164 6.656 3.58 9 3.58Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      </div>
+
+      <div class="google-inline-loading" id="googleInlineLoading" role="status" aria-live="polite" aria-label="Loading">
+        <div class="google-inline-track"></div>
+        <div class="google-inline-label">Loading</div>
+      </div>
+
+      <div id="status" role="status" aria-live="polite"></div>
+
+      <div class="email-verify-modal" id="emailVerifyModal" role="dialog" aria-modal="true" aria-labelledby="emailVerifyTitle">
+        <div class="email-verify-card">
+          <h2 id="emailVerifyTitle">Please Verify Your Email</h2>
+          <p>A verification email has been sent to your registered email address.</p>
+          <span class="email-verify-address" id="emailVerifyAddress"></span>
+          <p>Click the verification link in your email to continue to your secure client dashboard.</p>
+          <button class="email-verify-ok" id="emailVerifyOk" type="button">Got It</button>
+        </div>
+      </div>
+
+      <div class="firebase-test-hidden" aria-hidden="true">
+        <button id="refreshVerification" type="button"></button>
+        <button id="submitTest" type="button"></button>
+        <button id="logout" type="button"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="tfc-stage-config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  sendEmailVerification,
+  reload,
+  signOut,
+  updateProfile,
+  setPersistence,
+  browserLocalPersistence
+} from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
+  authDomain:"toronto-finance-company-auth.firebaseapp.com",
+  projectId:"toronto-finance-company-auth",
+  storageBucket:"toronto-finance-company-auth.firebasestorage.app",
+  messagingSenderId:"494379883061",
+  appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c"
+};
+
+const EXPECTED_BUILD="20261110-fb-debug-v8";
+const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
+const GOOGLE_PENDING_KEY="tfc-stage-google-signup-profile";
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
+const EMAIL_VERIFY_PROFILE_KEY="tfc-stage-email-verification-profile";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+await setPersistence(auth,browserLocalPersistence);
+auth.useDeviceLanguage();
+
+const googleProvider=new GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+
+const $=s=>document.querySelector(s);
+const statusBox=$("#status");
+const createButton=$("#createEmail");
+const googleButton=$("#googleLogin");
+const emailVerifyModal=document.getElementById("emailVerifyModal");
+const emailVerifyAddress=document.getElementById("emailVerifyAddress");
+const emailVerifyOk=document.getElementById("emailVerifyOk");
+const allButtons=[...document.querySelectorAll("button")];
+
+const googleInlineLoading=document.getElementById("googleInlineLoading");
+function showGoogleLoading(){
+  if(googleInlineLoading) googleInlineLoading.classList.add("show");
+}
+function hideGoogleLoading(){
+  if(googleInlineLoading) googleInlineLoading.classList.remove("show");
+}
+
+function busy(value){
+  allButtons.forEach(button=>button.disabled=value);
+}
+function showEmailVerifyPopup(address){
+  if(emailVerifyAddress) emailVerifyAddress.textContent=String(address||"");
+  if(emailVerifyModal) emailVerifyModal.classList.add("show");
+}
+function hideEmailVerifyPopup(){
+  if(emailVerifyModal) emailVerifyModal.classList.remove("show");
+}
+emailVerifyOk?.addEventListener("click",hideEmailVerifyPopup);
+function show(title,message,type=""){
+  statusBox.className="status"+(type?" "+type:"");
+  statusBox.innerHTML="<h2></h2><p></p>";
+  statusBox.querySelector("h2").textContent=title;
+  statusBox.querySelector("p").textContent=message;
+}
+function clearFieldError(id){
+  const field=document.getElementById(id+"Field");
+  if(field) field.classList.remove("invalid");
+}
+function markFieldError(id){
+  const field=document.getElementById(id+"Field");
+  if(field) field.classList.add("invalid");
+}
+["name","phone","email","password"].forEach(id=>{
+  const el=$("#"+id);
+  if(el) el.addEventListener("input",()=>clearFieldError(id));
+});
+function friendlyError(error){
+  const code=String(error?.code||"");
+  const known={
+    "auth/email-already-in-use":"An account already exists for this email. Use Log In, or continue with the same sign-in method you originally used.",
+    "auth/account-exists-with-different-credential":"This email already has a Toronto Finance Company login. Sign in with your existing method first; the verified Google identity can then resolve to the same client file.",
+    "auth/invalid-email":"Please enter a valid email address.",
+    "auth/invalid-credential":"The email or password is incorrect.",
+    "auth/weak-password":"Please use at least 8 characters.",
+    "auth/operation-not-allowed":"This sign-in method is not enabled yet.",
+    "auth/popup-closed-by-user":"Google sign-in was closed before it finished.",
+    "auth/popup-blocked":"Your browser blocked the Google popup. Redirecting to Google sign-in.",
+    "auth/unauthorized-domain":"This domain is not authorized for Google sign-in in Firebase.",
+    "auth/network-request-failed":"The secure account service could not be reached."
+  };
+  return known[code]||error?.message||String(error)||"Account creation could not be completed.";
+}
+function details(){
+  return {
+    name:$("#name").value.trim(),
+    email:$("#email").value.trim().toLowerCase(),
+    phone:$("#phone").value.trim(),
+    password:$("#password").value
+  };
+}
+function validateProfile(){
+  const d=details();
+  let valid=true;
+  if(!d.name){markFieldError("name");valid=false}else clearFieldError("name");
+  if(d.phone.replace(/\D/g,"").length<7){markFieldError("phone");valid=false}else clearFieldError("phone");
+  if(!valid){
+    const first=document.querySelector(".field.invalid input");
+    if(first) first.focus();
+    show("Missing Information","Complete the highlighted field"+(document.querySelectorAll(".field.invalid").length>1?"s":"")+" to continue.","bad");
+    return null;
+  }
+  return {name:d.name,phone:d.phone};
+}
+function requestId(){
+  if(globalThis.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g,"");
+  const bytes=new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function preflight(){
+ const response=await fetch(API_URL+"/health",{cache:"no-store"});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw new Error("Secure application service is unavailable.");
+ return result;
+}
+async function bridge(action,payload={}){
+ if(action==="stageFirebaseSignupProfile")
+   return {ok:true,pending:true};
+ if(action!=="createAccountFirebaseTest")
+   throw new Error("Unsupported signup action");
+ const headers={"Authorization":"Bearer "+payload.firebaseIdToken,
+   "Content-Type":"application/json"};
+ const submit=async(path,method="GET",body)=>{
+   const response=await fetch(API_URL+path,{
+     method,cache:"no-store",headers,
+     body:body===undefined?undefined:JSON.stringify(body)});
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.error||"Account operation failed");
+   return result;
+ };
+ await submit("/profile","POST");
+ let current=await submit("/applications");
+ let file=current.applications?.[0];
+ if(!file){
+   const created=await submit("/applications","POST",{
+     application_ref:"TFC-"+crypto.randomUUID(),
+     client_name:String(payload.name||auth.currentUser?.displayName||"New Client").slice(0,200),
+     business_name:""
+   });
+   current=await submit("/applications");
+   file=current.applications?.find(a=>a.id===created.application_id)||current.applications?.[0];
+ }
+ if(!file)throw new Error("Could not confirm your new application.");
+ if(payload.phone){
+  await submit("/applications/"+file.id+"/client-form","POST",{
+    fields:{phone:String(payload.phone).slice(0,60)}
+  });
+ }
+ return {ok:true,data:{
+   applicationId:file.application_ref,email:auth.currentUser?.email||"",
+   name:file.client_name,business:file.business_name||"",
+   status:file.status||"Account Created",statements:0,signatureConfirmed:false
+ }};
+}
+async function syncUser(user,profile){
+  // Newly authenticated users already have a fresh token; Apps Script verifies it server-side.
+  const token=await user.getIdToken();
+  return bridge("createAccountFirebaseTest",{
+    firebaseIdToken:token,
+    name:profile.name,
+    phone:profile.phone
+  });
+}
+async function stageSignupProfile(user,profile){
+  const token=await user.getIdToken();
+  const staged=bridge("stageFirebaseSignupProfile",{
+    firebaseIdToken:token,
+    name:profile.name,
+    phone:profile.phone
+  });
+  return Promise.race([
+    staged,
+    new Promise(resolve=>setTimeout(()=>resolve({ok:false,pending:true}),4000))
+  ]);
+}
+function successText(result,email){
+  const id=result?.data?.applicationId||"";
+  return "Account created successfully"+(id?" · "+id:"")+". "+email+" has been added to your Toronto Finance Company file.";
+}
+function savePortalSession(data){
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify({
+    applicationId:data.applicationId,
+    email:data.email||"",
+    authenticatedAt:new Date().toISOString(),
+    authMode:"firebase-test"
+  }));
+  localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
+}
+function openClientDashboard(){
+  window.location.replace("client-supabase-parity.html");
+}
+
+createButton.addEventListener("click",async()=>{
+  const d=details();
+  const profile=validateProfile();
+  let valid=Boolean(profile);
+
+  if(!/^\S+@\S+\.\S+$/.test(d.email)){markFieldError("email");valid=false}else clearFieldError("email");
+  if(d.password.length<8){markFieldError("password");valid=false}else clearFieldError("password");
+
+  if(!valid){
+    const first=document.querySelector(".field.invalid input");
+    if(first) first.focus();
+    show("Missing Information","Complete the highlighted fields to continue.","bad");
+    return;
+  }
+
+  busy(true);
+  createButton.textContent="Creating Account...";
+  show("Creating Account","Connecting securely...");
+
+  try{
+    let credential;
+    let newlyCreated=false;
+
+    try{
+      credential=await createUserWithEmailAndPassword(auth,d.email,d.password);
+      newlyCreated=true;
+    }catch(error){
+      if(String(error?.code||"")==="auth/email-already-in-use"){
+        credential=await signInWithEmailAndPassword(auth,d.email,d.password);
+      }else{
+        throw error;
+      }
+    }
+
+    if(!credential.user.displayName) await updateProfile(credential.user,{displayName:d.name});
+
+    const current=credential.user||auth.currentUser;
+    if(!current) throw new Error("Your secure Firebase session ended. Please try again.");
+
+    if(!current.emailVerified){
+      // Save the pending profile before sending the email, so a fast click
+      // on the verification link cannot race the local profile write.
+      localStorage.setItem(EMAIL_VERIFY_PROFILE_KEY,JSON.stringify({
+        name:profile.name,
+        phone:profile.phone,
+        email:current.email||d.email
+      }));
+      const verificationSettings={
+        url:"https://torontofinancecompany.com/verify-email-supabase-parity.html",
+        handleCodeInApp:false
+      };
+      // Profile staging and Firebase email delivery are independent requests.
+      // Start both immediately; the popup still waits for the same stage
+      // result and an acknowledged email send as in the original flow.
+      const stagePromise=stageSignupProfile(current,profile);
+      const emailPromise=sendEmailVerification(current,verificationSettings)
+        .then(()=>({sent:true}),error=>({sent:false,error}));
+      const stageResult=await stagePromise;
+      if(stageResult?.pending) console.warn("TFC signup profile staging is still finishing in the background.");
+      const emailResult=await emailPromise;
+      if(newlyCreated&&!emailResult.sent) throw emailResult.error;
+
+      const verificationEmail=current.email||d.email;
+      show(
+        "Verify Your Email",
+        "Verification email sent.",
+        "good"
+      );
+      showEmailVerifyPopup(verificationEmail);
+      createButton.textContent="Verification Sent";
+      return;
+    }
+
+    const synced=await syncUser(current,profile);
+    const accountEmail=current.email||d.email;
+
+    savePortalSession(synced.data);
+    localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
+    $("#password").value="";
+    show(
+      "Account Ready",
+      successText(synced,accountEmail)+" Opening your client dashboard...",
+      "good"
+    );
+    openClientDashboard();
+  }catch(error){
+    show("Account Creation Failed",friendlyError(error),"bad");
+  }finally{
+    busy(false);
+    if(createButton.textContent!=="Verification Sent") createButton.textContent="Create Account";
+  }
+});
+
+async function completeGoogleCredential(credential,profile){
+  showGoogleLoading();
+  const user=credential.user;
+  const googleEmail=String(user.email||"").trim().toLowerCase();
+  if(!googleEmail) throw new Error("Google did not return an email address.");
+
+  if(!user.displayName&&profile.name) await updateProfile(user,{displayName:profile.name});
+  $("#email").value=googleEmail;
+
+  const synced=await syncUser(user,profile);
+  savePortalSession(synced.data);
+  show("Account Created",successText(synced,googleEmail)+" Opening your client dashboard...","good");
+  openClientDashboard();
+}
+
+googleButton.addEventListener("click",async()=>{
+  const profile=validateProfile();
+  if(!profile)return;
+
+  busy(true);
+  show("Google Sign-In","","");
+  showGoogleLoading();
+
+  try{
+    sessionStorage.setItem(GOOGLE_PENDING_KEY,JSON.stringify(profile));
+
+    try{
+      const credential=await signInWithPopup(auth,googleProvider);
+      sessionStorage.removeItem(GOOGLE_PENDING_KEY);
+      await completeGoogleCredential(credential,profile);
+    }catch(error){
+      const code=String(error?.code||"");
+      if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"){
+        showGoogleLoading();
+        await signInWithRedirect(auth,googleProvider);
+        return;
+      }
+      throw error;
+    }
+  }catch(error){
+    sessionStorage.removeItem(GOOGLE_PENDING_KEY);
+    hideGoogleLoading();
+    show("Google Sign-In Failed",friendlyError(error),"bad");
+  }finally{
+    busy(false);
+  }
+});
+
+try{
+  if(sessionStorage.getItem(GOOGLE_PENDING_KEY)) showGoogleLoading();
+  const redirected=await getRedirectResult(auth);
+  if(redirected){
+    const profile=JSON.parse(sessionStorage.getItem(GOOGLE_PENDING_KEY)||"null");
+    sessionStorage.removeItem(GOOGLE_PENDING_KEY);
+    if(!profile) throw new Error("Your signup details expired. Enter your name and phone and try Google again.");
+    busy(true);
+    showGoogleLoading();
+    await completeGoogleCredential(redirected,profile);
+    busy(false);
+  }
+}catch(error){
+  hideGoogleLoading();
+  try{if(auth.currentUser) await signOut(auth)}catch(_){}
+  show("Google Sign-In Failed",friendlyError(error),"bad");
+  busy(false);
+}
+</script>
+</body>
+</html>
