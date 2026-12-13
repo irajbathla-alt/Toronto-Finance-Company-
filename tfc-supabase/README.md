@@ -1,3 +1,14 @@
+## Zero-history migration update (2026-12-12)
+- User confirmed no actual historical TFC clients to migrate; only test records. Do not import prior Sheets/Drive data. See ZERO-DATA-CUTOVER-ACCEPTANCE.md.
+- Existing production Admin Portal and Client Dashboard visual/layout assets **must remain exactly unchanged**. New standalone diagnostics are not intended as replacements.
+- Supabase Edge Function version 10 ACTIVE with Firebase-signed JWT checks, manually approved TFC admin UID, application list/detail/status, authenticated in-app messaging + notifications, and staging-only private document intent/upload verification/short-lived download authorization.
+- The standalone admin-supabase-test.html on main now has UI controls for staging messages and private test document upload/preview. Do not upload real confidential documents into the test fixtures.
+- Messaging uses a server-only, idempotent transactional RPC in schema/staging-messaging.sql (migration applied). Browser-direct SQL function invocation prohibited; SQL transaction smoke tested and rolled back.
+- Server-only private upload intent table applied. Browser anon/authenticated cannot directly read intents; file upload/preview has not yet passed a real browser end-to-end test.
+- **NOT completed:** production email provider setup and webhook delivery; signup/client update/message email sending; server-signature PDF receipt/evidence; lender package email; original frontend backend-adapter switch; full mobile/desktop regression. Absolutely no production cutover.
+- Existing signed PDF is built using jsPDF in client-dashboard.html, contains signature method, consent statement and audit-trail section, and uses the old Apps Script submitSignedApplication endpoint. Retain this exact PDF layout and consent wording during replacement. The current old send uses a no-cors POST and status polling, which must be replaced by a positive authenticated server acknowledgment.
+- Synthetic demo staging application exists solely to test CRUD. Remove all test data before production activation. Staging email sending remains disabled.
+
 ## Phase 3 admin CRM slice (2026-12-12)
 - Live-site GitHub `main` now contains a **separate** `admin-supabase-test.html` at `https://torontofinancecompany.com/admin-supabase-test.html`. Existing `admin.html`, `admin.js`, Apps Script, signup emails and client portal were not modified.
 - Standalone admin view authenticates via Firebase project `toronto-finance-company-auth`, confirms the server-only TFC allowlist, and reads Canadian Supabase application list, individual details and updates a staging status with an audit trail.
