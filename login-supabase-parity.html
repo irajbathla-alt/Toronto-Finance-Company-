@@ -511,15 +511,33 @@ async function preflight(){
   throw lastError||new Error("Secure application service is temporarily unavailable.");
 }
 async function bridgeLogin(firebaseIdToken,profile=null){
-  const response=await fetch(API_URL+"/applications",{
-    method:"GET",headers:{"Authorization":"Bearer "+firebaseIdToken},
-    cache:"no-store"
-  });
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||"Could not verify your account.");
-  const app=result.applications?.[0];
-  if(!app)throw new Error("Your verified account is not linked to a TFC financing application.");
-  return {ok:true,data:{
+  const headers={"Authorization":"Bearer "+firebaseIdToken};
+  const gate=await fetch(API_URL+"/admin/status",{headers,cache:"no-store"});
+  const check=await gate.json();
+  if(!gate.ok||!check.ok)throw new Error(check.error||"Could not verify the secure TFC account.");
+  if(check.admin===true)return {ok:true,admin:true};
+  const list=async()=>{
+    const response=await fetch(API_URL+"/applications",{headers,cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.ok)
+      throw new Error(result.error||"Could not load the TFC client account.");
+    return result.applications||[];
+  };
+  let apps=await list();
+  if(!apps.length){
+    const response=await fetch(API_URL+"/session/ensure-client",{
+      method:"POST",cache:"no-store",
+      headers:{...headers,"Content-Type":"application/json"},
+      body:JSON.stringify({display_name:profile?.name||auth.currentUser?.displayName||""})
+    });
+    const created=await response.json();
+    if(!response.ok||!created.ok)
+      throw new Error(created.error||"Could not initialize your TFC client account.");
+    apps=await list();
+  }
+  const app=apps[0];
+  if(!app)throw new Error("Your secure client account could not be opened.");
+  return {ok:true,admin:false,data:{
     applicationId:app.application_ref,
     name:app.client_name,email:auth.currentUser?.email||"",
     business:app.business_name||"",status:app.status||"Account Created",
@@ -564,12 +582,18 @@ async function completeLogin(user){
       throw firstError;
     }
   }
+  if(result.admin===true)return result;
   savePortalSession(result.data);
   localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
   return result;
 }
 async function finishAndOpen(user,providerLabel){
   const result=await completeLogin(user);
+  if(result.admin===true){
+    setMessage("Administrator verified. Opening your TFC Admin Portal...",true);
+    window.location.replace("admin-supabase-parity.html");
+    return result;
+  }
   setMessage(providerLabel+" successful. Opening your secure client portal...",true);
   window.location.replace("client-supabase-parity.html");
   return result;
