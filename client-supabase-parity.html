@@ -4279,11 +4279,10 @@ function showCandidateLogin(message=''){
   candidateLoginMsg.className='candidate-login-message';
 }
 function showCandidatePortal(data){
-  portalBoot.hidden=true;
+  // Render the entire updated dashboard before revealing any of it.
+  // Prevent the approval tab/card popping into place on mobile.
   crmClient=data;
   saveCurrentClient(data);
-  candidateLogin.hidden=true;
-  portalShell.hidden=false;
   portalModeBadge.textContent='Secure Client Portal';
   portalModeHelper.textContent='Your portal is up to date.';
   statementModeNote.hidden=true;
@@ -4291,6 +4290,9 @@ function showCandidatePortal(data){
   renderPortalState(data);
   renderPortalConversation();
   refreshTfcFlowState();
+  candidateLogin.hidden=true;
+  portalShell.hidden=false;
+  portalBoot.hidden=true;
   startCurrentClientRefresh();
 }
 async function candidateLoginSubmit(){
@@ -4323,7 +4325,7 @@ async function candidateLoginSubmit(){
 
     // Authentication succeeded. A temporary refresh issue should not throw
     // the client back to the login screen.
-    refreshCurrentClient(false).catch(()=>{});
+    // Fresh dashboard snapshot already includes the current approval state.
   }catch(error){
     clearCurrentClientSession();
     showCandidateLogin(error.message||'Login failed.');
@@ -4349,7 +4351,7 @@ async function candidateGoogleLoginSubmit(){
     writeCurrentClientSession(result.data);
     candidatePassword.value='';
     showCandidatePortal(result.data);
-    refreshCurrentClient(false).catch(()=>{});
+    // Fresh dashboard snapshot already includes the current approval state.
   }catch(error){
     candidateLoginMsg.textContent=error?.message||'Google sign-in failed.';
   }finally{
@@ -4384,7 +4386,7 @@ async function initCurrentCrmBridge(){
     if(redirected?.ok && redirected?.data){
       writeCurrentClientSession(redirected.data);
       showCandidatePortal(redirected.data);
-      refreshCurrentClient(false).catch(()=>{});
+      // Fresh dashboard snapshot already includes the current approval state.
       return;
     }
     if(redirected?.ok===false && !redirected?.no_redirect){
@@ -4402,17 +4404,23 @@ async function initCurrentCrmBridge(){
 
   const session=readCurrentClientSession();
   if(session){
-    crmClient={...session.stored,applicationId:session.auth.applicationId,email:session.auth.email||session.stored.email||''};
-    showCandidatePortal(crmClient);
-
+    // Keep the neutral boot screen while fetching the actual latest approval,
+    // preventing old cached status/cards from flashing before the update.
+    crmClient={...session.stored,applicationId:session.auth.applicationId,
+      email:session.auth.email||session.stored.email||''};
     try{
-      // The client was already securely resolved before this dashboard opened.
-      // Render immediately from the saved session and refresh the latest Sheet data directly.
-      await refreshCurrentClient(true);
+      const latest=await crmApi(CURRENT_CRM_ACTIONS.getClient,{
+        applicationId:session.auth.applicationId,email:crmClient.email
+      });
+      if(!latest?.ok)throw new Error(latest?.error||'Unable to open your client file.');
       crmHealthReady=true;
-    }catch(_){
-      // Keep the cached portal visible during a temporary CRM/network issue.
-      portalModeHelper.textContent='Showing your saved portal. Reconnecting to the latest updates…';
+      showCandidatePortal(latest.data);
+    }catch(error){
+      // A stored client reference is not proof of current Firebase ownership:
+      // never show cached confidential approval data after a failed check.
+      clearCurrentClientSession();
+      showCandidateLogin('Please sign in to open your latest client dashboard.');
+      crmHealthReady=true;
     }
     return;
   }
