@@ -742,7 +742,7 @@
   $('#close').onclick = closeDrawer;
   $('#backdrop').onclick = closeDrawer;
   $('#websiteLink').onclick = () => location.href = 'index.html';
-  $('#portalLink').onclick = () => location.href = 'client-dashboard.html?login=1';
+  $('#portalLink').onclick = () => location.href = 'login-supabase-parity.html';
   $('#logoutBtn').onclick = async () => {
     try { await window.TFC_STAGE_SIGNOUT(); } catch(_) {}
     sessionStorage.removeItem('tfc-admin-stage-token');
