@@ -612,7 +612,7 @@ async function finishAndOpen(user,providerLabel){
   const result=await completeLogin(user);
   if(result.admin===true){
     setMessage("Administrator verified. Opening your TFC Admin Portal...",true);
-    window.location.replace("admin-supabase-parity.html");
+    window.location.replace("admin-supabase-parity-v2.html");
     return result;
   }
   if(/google/i.test(providerLabel)){
