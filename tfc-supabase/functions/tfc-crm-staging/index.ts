@@ -108,7 +108,7 @@ Deno.serve(async(req: Request) => {
       if(error) throw error;
       return respond({ok:true,applications:data||[],count:(data||[]).length,source:"supabase_staging"});
     }
-    const adminAppMatch=url.pathname.match(/\\/admin\\/applications\\/([0-9a-f-]{36})(?:\\/status)?$/i);
+    const adminAppMatch=url.pathname.match(new RegExp("/admin/applications/([0-9a-f-]{36})(?:/status)?$", "i"));
     if (adminAppMatch && (req.method==="GET" || req.method==="PATCH")) {
       if (!admin) return respond({ok:false,error:"Administrator access required"},403);
       const id=adminAppMatch[1];
