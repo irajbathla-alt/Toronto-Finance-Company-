@@ -504,7 +504,7 @@ function savePortalSession(data){
   localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
 }
 function openClientDashboard(){
-  window.location.replace("client-supabase-parity-v5.html");
+  window.location.replace("client-supabase-parity-v5.html?apply=1");
 }
 
 createButton.addEventListener("click",async()=>{
@@ -610,7 +610,9 @@ async function completeGoogleCredential(credential,profile){
   if(!user.displayName&&profile.name) await updateProfile(user,{displayName:profile.name});
   $("#email").value=googleEmail;
 
-  const synced=await syncUser(user,profile);
+  // Google is the source of truth for the client's personal display name.
+  const verifiedProfile={...profile,name:String(user.displayName||profile.name||"").trim()};
+  const synced=await syncUser(user,verifiedProfile);
   savePortalSession(synced.data);
   show("Account Created",successText(synced,googleEmail)+" Opening your client dashboard...","good");
   openClientDashboard();
