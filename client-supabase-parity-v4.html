@@ -4380,6 +4380,14 @@ function showCandidatePortal(data){
         if(cycle!==portalEntryCycle)return;
         portalBoot.hidden=true;
         portalBoot.classList.remove('portal-leaving');
+        // Apply/Apply Now entry: open the existing full electronic
+        // application after the prepared dashboard has appeared.
+        if(new URLSearchParams(location.search).get('apply')==='1'){
+          const clean=new URL(location.href);
+          clean.searchParams.delete('apply');
+          history.replaceState(null,'',clean.pathname+clean.search+clean.hash);
+          openApplicationFlow();
+        }
       };
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
       else setTimeout(finish,390);
