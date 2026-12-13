@@ -22,7 +22,7 @@
       applicationId: applicationId(),
       message: messageBody,
       messageId,
-      adminToken: String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+      adminToken: String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
     };
 
     if (!update.applicationId) {
@@ -68,7 +68,7 @@
 
       if (!result?.ok) throw new Error(result?.error || 'The message could not be sent.');
 
-      if (update.adminToken === String(sessionStorage.getItem('tfc-admin-token') || '').trim()) {
+      if (update.adminToken === String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()) {
         document.dispatchEvent(new Event('tfc:admin-message-saved'));
       }
       if (applicationId() !== update.applicationId) return;
@@ -232,7 +232,7 @@
     try {
       const result = await jsonp('getDocuments', {
         applicationId:requestApplicationId,
-        adminToken:String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+        adminToken:String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
       });
       if (!result?.ok) throw new Error(result?.error || 'Drive documents could not be loaded.');
       if (currentApplicationId !== requestApplicationId) return;
@@ -464,7 +464,7 @@
     try {
       const result = await jsonp('adminGetAudit', {
         applicationId:requestApplicationId,
-        adminToken:String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+        adminToken:String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
       });
       if (!result?.ok) throw new Error(result?.error || 'Audit history could not be loaded.');
       if (currentApplicationId !== requestApplicationId) return;
@@ -579,7 +579,7 @@
   let lendersLoadInFlight = null;
 
   function adminToken() {
-    return String(sessionStorage.getItem('tfc-admin-token') || '').trim();
+    return String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
   }
 
   function jsonp(action,payload={}) {
