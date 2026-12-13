@@ -191,6 +191,7 @@ Deno.serve(async(req: Request) => {
     // verified administrator. Never returns private storage paths.
     const historyMatch=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/history$", "i"));
     if(historyMatch && req.method==="GET"){
+      if(!admin)return respond({ok:false,error:"Administrator access required"},403);
       const appId=historyMatch[1];
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
         return respond({ok:false,error:"Invalid application ID"},400);
@@ -239,7 +240,12 @@ Deno.serve(async(req: Request) => {
           .select("id,category,original_name,document_label,document_note,uploaded_by_uid,mime_type,size_bytes,created_at")
           .eq("application_id",appId).order("created_at",{ascending:false}).limit(200);
         if(error)throw error;
-        return respond({ok:true,documents:data||[],bucket_private:true});
+        const documents=admin?(data||[]):(data||[]).map(d=>({
+          id:d.id,category:d.category,original_name:d.original_name,
+          document_label:d.document_label,document_note:d.document_note,
+          mime_type:d.mime_type,size_bytes:d.size_bytes,created_at:d.created_at
+        }));
+        return respond({ok:true,documents,bucket_private:true,shared_application_folders:true});
       }
       if(req.method==="POST" && (operation==="intent"||operation==="complete")){
         if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
