@@ -1886,6 +1886,37 @@ button,input{font:inherit}
   text-transform:uppercase;
   cursor:pointer;
 }
+/* One coordinated login → dashboard transition. Only the shell fades/moves
+   on first entry; lender deck swipe animation remains completely untouched. */
+#portalShell.portal-entering{
+  opacity:0;
+  transform:translate3d(0,12px,0) scale(.994);
+  pointer-events:none;
+}
+#portalShell.portal-entered{
+  opacity:1;
+  transform:none;
+  transition:opacity .42s cubic-bezier(.2,.7,.2,1),
+    transform .52s cubic-bezier(.2,.7,.2,1);
+}
+#portalBoot.portal-leaving{
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+#portalBoot .portal-boot-inner{
+  animation:tfcBootArrival .42s ease both;
+}
+@keyframes tfcBootArrival{
+  from{opacity:.55;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #portalShell.portal-entered,#portalBoot.portal-leaving{
+   transition:none!important;
+ }
+ #portalBoot .portal-boot-inner{animation:none}
+}
 /* Stabilize first render. Keep approval and lender swipe animations unchanged once loaded. */
 #portalShell.portal-initializing .approval-side,
 #portalShell.portal-initializing .route,
@@ -4271,6 +4302,9 @@ function writeCurrentClientSession(data){
   localStorage.setItem(CRM_LEGACY_KEY,JSON.stringify(data));
 }
 function showCandidateLogin(message=''){
+  ++portalEntryCycle;
+  portalShell.classList.remove('portal-initializing','portal-entered','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
   portalBoot.hidden=true;
   if(crmRefreshTimer){
     clearTimeout(crmRefreshTimer);
@@ -4286,28 +4320,43 @@ function showCandidateLogin(message=''){
   candidateLoginMsg.textContent=message;
   candidateLoginMsg.className='candidate-login-message';
 }
+let portalEntryCycle=0;
 function showCandidatePortal(data){
-  // Render the entire updated dashboard before revealing any of it.
-  // Prevent the approval tab/card popping into place on mobile.
+  // Prepare the real approval + document state before any part of the dashboard
+  // is visible. Animate the WHOLE dashboard, never individual lender cards.
+  const cycle=++portalEntryCycle;
   crmClient=data;
   saveCurrentClient(data);
   portalModeBadge.textContent='Secure Client Portal';
   portalModeHelper.textContent='Your portal is up to date.';
   statementModeNote.hidden=true;
   statementModeNote.textContent='';
-  portalShell.classList.add('portal-initializing');
+  portalShell.classList.remove('portal-entered');
+  portalShell.classList.add('portal-initializing','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
+  portalBoot.hidden=false;
   renderPortalState(data);
   renderPortalConversation();
   refreshTfcFlowState();
   candidateLogin.hidden=true;
   portalShell.hidden=false;
-  // Retain the boot overlay until the approval snapshot has its final mobile
-  // position. The carousel's normal swipe transitions resume afterwards.
   requestAnimationFrame(()=>{
+    if(cycle!==portalEntryCycle)return;
     syncApprovalCardTop();
     requestAnimationFrame(()=>{
+      if(cycle!==portalEntryCycle)return;
       portalShell.classList.remove('portal-initializing');
-      portalBoot.hidden=true;
+      // Transition the single prepared shell with an overlapping branded fade.
+      portalShell.classList.add('portal-entered');
+      portalShell.classList.remove('portal-entering');
+      portalBoot.classList.add('portal-leaving');
+      const finish=()=>{
+        if(cycle!==portalEntryCycle)return;
+        portalBoot.hidden=true;
+        portalBoot.classList.remove('portal-leaving');
+      };
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+      else setTimeout(finish,390);
     });
   });
   startCurrentClientRefresh();
