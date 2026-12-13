@@ -82,8 +82,14 @@ async function action(name,params={}){
     const {auth,lib}=await firebase();
     await lib.signInWithEmailAndPassword(auth,String(params.email||""),String(params.password||""));
     if(!auth.currentUser?.emailVerified)throw Error("Please verify your Firebase email to use the portal.");
-    const r=await request("/applications");
-    if(!(r.applications||[]).length)throw Error("No financing application is linked to this account.");
+    const status=await request("/admin/status");
+    if(status.admin)throw Error("This account belongs to the TFC Admin Portal. Use the administrator login.");
+    let r=await request("/applications");
+    if(!(r.applications||[]).length){
+      await request("/session/ensure-client","POST",{display_name:auth.currentUser?.displayName||""});
+      r=await request("/applications");
+    }
+    if(!(r.applications||[]).length)throw Error("Unable to initialize your secure client application.");
     return {ok:true,data:await getClient(r.applications[0].id)};
    }
    case "getClient":
