@@ -98,6 +98,24 @@ Deno.serve(async(req: Request) => {
         needs_manual_grant:!admin
       });
     }
+    // First verified client login: enrollment and exactly one initial
+    // application happen transactionally on the server. Admins are never
+    // silently enrolled as clients.
+    if(url.pathname.endsWith("/session/ensure-client") && req.method==="POST"){
+      if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+      if(admin)return respond({ok:false,error:"Administrator account: use the Admin Portal",admin:true},403);
+      const raw=await req.text();
+      if(raw.length>2000)return respond({ok:false,error:"Request too large"},413);
+      let value:Record<string,unknown>={};
+      if(raw.trim()){try{value=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}}
+      const display=typeof value.display_name==="string"?value.display_name.trim().slice(0,200):"";
+      const {data,error}=await db.rpc("tfc_staging_ensure_first_application",{
+        p_firebase_uid:user.uid,p_verified_email:user.email,p_client_name:display
+      });
+      if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid enrollment details"},400);throw error;}
+      if(!data?.ok)return respond({ok:false,error:data?.reason||"Enrollment failed"},403);
+      return respond({ok:true,...data,email_sent:false});
+    }
     // Admin CRM staging endpoints are intentionally separate from the live
     // Apps Script admin portal and never send email or touch production records.
     if (url.pathname.endsWith("/admin/applications") && req.method === "GET") {
