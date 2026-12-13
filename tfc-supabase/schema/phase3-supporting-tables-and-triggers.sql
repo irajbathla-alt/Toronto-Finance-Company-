@@ -52,16 +52,5 @@ alter table public.tfc_email_outbox add column if not exists processing_started_
 create index if not exists tfc_email_dispatch_due_idx on public.tfc_email_outbox(next_attempt_at,created_at)
  where status in ('queued','failed');
 
--- Functions are defined in phase3-function-snapshot.sql. Register triggers afterwards.
-drop trigger if exists tfc_queue_new_application_email on public.tfc_applications;
-create trigger tfc_queue_new_application_email after insert on public.tfc_applications
- for each row execute function public.tfc_queue_signup_notification();
-drop trigger if exists tfc_queue_message_email on public.tfc_messages;
-create trigger tfc_queue_message_email after insert on public.tfc_messages
- for each row execute function public.tfc_queue_message_email();
-drop trigger if exists tfc_queue_signed_pdf_email on public.tfc_signature_events;
-create trigger tfc_queue_signed_pdf_email after insert on public.tfc_signature_events
- for each row execute function public.tfc_queue_signed_pdf_email();
-
--- Buckets remain private and provisioned separately by baseline schema.
--- Staging jobs must remain staging_only=true; dispatcher intentionally ignores them.
+-- Install phase3-function-snapshot.sql next, then phase3-triggers.sql.
+-- Buckets remain private; email dispatch remains disabled without verified provider.
