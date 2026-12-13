@@ -61,7 +61,7 @@ a{display:inline-block;margin-top:20px;color:var(--blue);font-size:12px;text-dec
   <h1 id="title">Verifying your email</h1>
   <p id="message">Please keep this page open while we securely finish your account.</p>
   <div class="loader" id="loader"></div>
-  <a id="fallback" href="login-supabase-parity.html" aria-disabled="true" class="waiting-link">Please wait…</a>
+  <a id="fallback" href="client-login-supabase-v2.html" aria-disabled="true" class="waiting-link">Please wait…</a>
 </div>
 
 <script src="tfc-stage-config.js"></script>
@@ -134,9 +134,16 @@ async function bridge(action,payload){
    account=list.applications?.[0];
  }
  if(!account)throw new Error("Unable to prepare the verified TFC client application.");
+ // The email-verified signup details belong to the SAME Supabase file.
+ if(payload.business&&payload.phone){
+   await call("/applications/"+account.id+"/business-profile","POST",{
+     business_name:String(payload.business).trim().slice(0,200),
+     phone:String(payload.phone).trim().slice(0,40)
+   });
+ }
  return {ok:true,data:{
   applicationId:account.application_ref,name:account.client_name,
-  business:account.business_name||"",status:account.status||"Account Created",
+  business:payload.business||account.business_name||"",phone:payload.phone||account.phone||"",status:account.status||"Account Created",
   statements:0,signatureConfirmed:false,created:account.created_at
  }};
 }
@@ -221,7 +228,7 @@ try{
     fallback.textContent="Please wait…";
     fallback.classList.remove("ready");
     fallback.setAttribute("aria-disabled","true");
-    setTimeout(()=>window.location.replace("login-supabase-parity.html"),2500);
+    setTimeout(()=>window.location.replace("client-login-supabase-v2.html"),2500);
   }else{
     await reload(user);
     const current=auth.currentUser;
@@ -235,6 +242,7 @@ try{
         synced=await bridge("createAccountFirebaseTest",{
           firebaseIdToken:token,
           name:String(profile.name||current.displayName||""),
+          business:String(profile.business||""),
           phone:String(profile.phone||"")
         });
       }else{
@@ -256,7 +264,7 @@ try{
       localStorage.removeItem(PROFILE_KEY);
       title.textContent="Account ready";
       message.textContent="Opening your secure client dashboard…";
-      window.location.replace("client-supabase-parity.html");
+      window.location.replace("client-supabase-parity-v5.html");
     }
   }
 }catch(error){
