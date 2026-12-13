@@ -18,7 +18,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const CORS = {
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
   Vary: "Origin",
 };
 function adminDb() {
