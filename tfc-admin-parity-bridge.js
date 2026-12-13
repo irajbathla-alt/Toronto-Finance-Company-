@@ -101,6 +101,13 @@ async function call(action,payload={}){
       {attempted:true,sent:false,error:"Email is queued but provider delivery has not been enabled"}:
       {attempted:false,sent:false}};
    }
+   case "adminGetDocumentLink":{
+    const id=String(payload.documentId||"");
+    if(!/^[0-9a-f-]{36}$/i.test(id))
+      throw Error("Select a valid document.");
+    const r=await request("/documents/"+encodeURIComponent(id)+"/download");
+    return {ok:true,url:r.signed_url,expires_in_seconds:r.expires_in_seconds};
+   }
    case "getDocuments":
    case "adminGetSubmissionDocuments":{
     const r=await request("/applications/"+idFor(payload.applicationId)+"/documents");
