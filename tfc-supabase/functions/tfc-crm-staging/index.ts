@@ -187,6 +187,112 @@ Deno.serve(async(req: Request) => {
       if(error)throw error;
       return respond({ok:true,notifications:data||[]});
     }
+    // Server-gated upload intents for PRIVATE Supabase Storage. No browser
+    // storage table privileges; all access is bound to the Firebase UID.
+    const docRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/documents(?:/(intent|complete))?$","i"));
+    if(docRoute) {
+      const appId=docRoute[1],operation=docRoute[2]||"list";
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      const {data:app,error:appError}=await db.from("tfc_applications")
+        .select("id,client_uid").eq("id",appId).maybeSingle();
+      if(appError)throw appError;
+      if(!app)return respond({ok:false,error:"Application not found"},404);
+      if(!admin && app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
+      if(req.method==="GET" && operation==="list"){
+        const {data,error}=await db.from("tfc_documents")
+          .select("id,category,original_name,mime_type,size_bytes,created_at")
+          .eq("application_id",appId).order("created_at",{ascending:false}).limit(200);
+        if(error)throw error;
+        return respond({ok:true,documents:data||[],bucket_private:true});
+      }
+      if(req.method==="POST" && (operation==="intent"||operation==="complete")){
+        if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+        const raw=await req.text();
+        if(raw.length>2048)return respond({ok:false,error:"Request too large"},413);
+        let v:Record<string,unknown>;
+        try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+        if(operation==="intent"){
+          const file=typeof v.name==="string"?v.name.trim():"";
+          const category=typeof v.category==="string"?v.category.trim():"";
+          const mime=typeof v.mime_type==="string"?v.mime_type.trim().toLowerCase():"";
+          const size=Number(v.size_bytes);
+          const categories=new Set(["Bank Statements","Identification","Business Registration","Financial Statements",
+            "Tax Documents","Property Documents","Applications","Other Documents"]);
+          const extensions=new Map([["application/pdf",".pdf"],["image/jpeg",".jpg"],["image/png",".png"],
+            ["image/heic",".heic"],["image/heif",".heif"],
+            ["application/vnd.openxmlformats-officedocument.wordprocessingml.document",".docx"],
+            ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",".xlsx"]]);
+          if(!categories.has(category)||!extensions.has(mime)||file.length<1||file.length>240
+             || !Number.isSafeInteger(size)||size<1||size>26214400)
+            return respond({ok:false,error:"Invalid upload metadata"},400);
+          const path=appId+"/"+crypto.randomUUID()+extensions.get(mime);
+          const {data:intent,error:intentErr}=await db.from("tfc_upload_intents")
+            .insert({application_id:appId,created_by_uid:user.uid,storage_path:path,
+              category,original_name:file,mime_type:mime,declared_size:size})
+            .select("id").single();
+          if(intentErr)throw intentErr;
+          const {data:signed,error:signErr}=await db.storage.from("tfc-client-documents")
+            .createSignedUploadUrl(path,{upsert:false});
+          if(signErr)throw signErr;
+          return respond({ok:true,intent_id:intent.id,path,token:signed.token,
+            signed_url:signed.signedUrl,expires_in_minutes:30},201);
+        }
+        if(typeof v.intent_id!=="string"||
+           !/^[0-9a-f-]{36}$/i.test(v.intent_id))
+          return respond({ok:false,error:"Invalid upload intent"},400);
+        const {data:intent,error:intentErr}=await db.from("tfc_upload_intents")
+          .select("*").eq("id",v.intent_id).eq("application_id",appId)
+          .eq("created_by_uid",user.uid).maybeSingle();
+        if(intentErr)throw intentErr;
+        if(!intent)return respond({ok:false,error:"Upload intent not found"},404);
+        if(intent.completed_at){
+          const {data:existing}=await db.from("tfc_documents")
+            .select("id").eq("storage_path",intent.storage_path).maybeSingle();
+          return respond({ok:true,document_id:existing?.id||null,already_completed:true});
+        }
+        if(new Date(intent.expires_at).getTime()<Date.now())
+          return respond({ok:false,error:"Upload intent expired"},410);
+        const {data:meta,error:metaError}=await db.storage.from("tfc-client-documents")
+          .info(intent.storage_path);
+        if(metaError||!meta)return respond({ok:false,error:"Uploaded file not found"},409);
+        const size=Number(meta.size);
+        if(!Number.isSafeInteger(size)||size<1||size>intent.declared_size||size>26214400)
+          return respond({ok:false,error:"Stored file size does not match allowed size"},409);
+        if(String(meta.contentType||"").split(";")[0].toLowerCase()!==intent.mime_type)
+          return respond({ok:false,error:"Stored content type does not match upload request"},409);
+        const {data:doc,error:docError}=await db.from("tfc_documents")
+          .insert({application_id:appId,category:intent.category,storage_path:intent.storage_path,
+            original_name:intent.original_name,mime_type:intent.mime_type,
+            size_bytes:size,uploaded_by_uid:user.uid}).select("id").single();
+        if(docError){
+          if(docError.code!=="23505")throw docError;
+          const {data:existing}=await db.from("tfc_documents")
+            .select("id").eq("storage_path",intent.storage_path).single();
+          if(!existing)return respond({ok:false,error:"Unable to reconcile upload"},500);
+          await db.from("tfc_upload_intents").update({completed_at:new Date().toISOString()}).eq("id",intent.id);
+          return respond({ok:true,document_id:existing.id,already_completed:true});
+        }
+        await db.from("tfc_upload_intents").update({completed_at:new Date().toISOString()}).eq("id",intent.id);
+        return respond({ok:true,document_id:doc.id,already_completed:false,email_sent:false},201);
+      }
+      return respond({ok:false,error:"Unsupported document operation"},405);
+    }
+    const signedDoc=url.pathname.match(new RegExp("/documents/([0-9a-f-]{36})/download$", "i"));
+    if(signedDoc && req.method==="GET") {
+      const {data:doc,error:docErr}=await db.from("tfc_documents")
+        .select("id,application_id,storage_path,original_name").eq("id",signedDoc[1]).maybeSingle();
+      if(docErr)throw docErr;
+      if(!doc)return respond({ok:false,error:"Document not found"},404);
+      const {data:app,error:appErr}=await db.from("tfc_applications")
+        .select("client_uid").eq("id",doc.application_id).single();
+      if(appErr)throw appErr;
+      if(!admin&&app.client_uid!==user.uid)return respond({ok:false,error:"Document access denied"},403);
+      const {data:signed,error:signErr}=await db.storage.from("tfc-client-documents")
+        .createSignedUrl(doc.storage_path,60,{download:doc.original_name});
+      if(signErr)throw signErr;
+      return respond({ok:true,signed_url:signed.signedUrl,expires_in_seconds:60});
+    }
     if (req.method === "POST" && url.pathname.endsWith("/profile")) {
       if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
       const {data: existing,error:readError} = await db.from("tfc_profiles").select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
