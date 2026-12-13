@@ -561,7 +561,7 @@ async function bridgeLogin(firebaseIdToken,profile=null){
   return {ok:true,admin:false,data:{
     applicationId:app.application_ref,
     name:app.client_name,email:auth.currentUser?.email||"",
-    business:app.business_name||"",status:app.status||"Account Created",
+    business:app.business_name||"",phone:app.phone||"",status:app.status||"Account Created",
     created:app.created_at,requested:app.requested_amount||0,
     statements:0,signatureConfirmed:false
   }};
@@ -615,6 +615,12 @@ async function finishAndOpen(user,providerLabel){
     window.location.replace("admin-supabase-parity.html");
     return result;
   }
+  if(/google/i.test(providerLabel)){
+    if(!result.data?.business?.trim()||
+      String(result.data?.phone||"").replace(/[^0-9]/g,"").length<7){
+      sessionStorage.setItem('tfc-stage-google-profile-required',result.data.applicationId);
+    }else sessionStorage.removeItem('tfc-stage-google-profile-required');
+  }else sessionStorage.removeItem('tfc-stage-google-profile-required');
   setMessage(providerLabel+" successful. Opening your secure client portal...",true);
   const handoff=document.getElementById("tfcLoginHandoff");
   handoff.setAttribute("aria-hidden","false");
