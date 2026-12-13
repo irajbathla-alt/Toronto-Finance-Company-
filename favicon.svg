@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-labelledby="title">
-<title>Toronto Finance Company</title>
-<rect width="192" height="192" rx="36" fill="#211a14"/>
-<rect x="10" y="10" width="172" height="172" rx="28" fill="none" stroke="#c6964e" stroke-width="3"/>
-<text x="96" y="113" fill="#fffaf2" font-family="Georgia,'Times New Roman',serif" font-size="66" font-weight="bold" letter-spacing="-7" text-anchor="middle">TFC</text>
-<path d="M47 132H145" stroke="#c6964e" stroke-width="3"/>
-</svg>
