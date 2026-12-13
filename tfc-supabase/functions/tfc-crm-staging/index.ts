@@ -187,7 +187,7 @@ Deno.serve(async(req: Request) => {
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
         return respond({ok:false,error:"Invalid application ID"},400);
       const {data:application,error:accessError}=await db.from("tfc_applications")
-        .select("id,client_uid").eq("id",appId).maybeSingle();
+        .select("id,client_uid,client_folder_path,application_ref").eq("id",appId).maybeSingle();
       if(accessError) throw accessError;
       if(!application) return respond({ok:false,error:"Application not found"},404);
       if(!admin && application.client_uid!==user.uid)
@@ -449,7 +449,7 @@ Deno.serve(async(req: Request) => {
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
         return respond({ok:false,error:"Invalid application ID"},400);
       const {data:app,error:appError}=await db.from("tfc_applications")
-        .select("id,client_uid").eq("id",appId).maybeSingle();
+        .select("id,client_uid,client_folder_path,application_ref").eq("id",appId).maybeSingle();
       if(appError)throw appError;
       if(!app)return respond({ok:false,error:"Application not found"},404);
       if(!admin&&app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
@@ -488,7 +488,7 @@ Deno.serve(async(req: Request) => {
             if(previous.completed_at)return respond({ok:true,already_submitted:true,document_id:previous.signed_document_id});
             return respond({ok:false,error:"A signed PDF submission with this document ID is already pending. Check its status before retrying."},409);
           }
-          const storagePath=appId+"/"+crypto.randomUUID()+".pdf";
+          const storagePath=app.client_folder_path+"/Signed Applications/"+crypto.randomUUID()+".pdf";
           const {data:intent,error:intentErr}=await db.from("tfc_signature_upload_intents")
             .insert({application_id:appId,signer_uid:user.uid,
               document_id:docId,storage_path:storagePath,
@@ -571,7 +571,7 @@ Deno.serve(async(req: Request) => {
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
         return respond({ok:false,error:"Invalid application ID"},400);
       const {data:app,error:appError}=await db.from("tfc_applications")
-        .select("id,client_uid").eq("id",appId).maybeSingle();
+        .select("id,client_uid,client_folder_path,application_ref").eq("id",appId).maybeSingle();
       if(appError)throw appError;
       if(!app)return respond({ok:false,error:"Application not found"},404);
       if(!admin && app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
@@ -609,7 +609,7 @@ Deno.serve(async(req: Request) => {
           if(!categories.has(category)||!extensions.has(mime)||file.length<1||file.length>240 || docLabel.length<2 || docLabel.length>120 || docNote.length>500
              || !Number.isSafeInteger(size)||size<1||size>26214400)
             return respond({ok:false,error:"Invalid upload metadata"},400);
-          const path=appId+"/"+crypto.randomUUID()+extensions.get(mime);
+          const path=app.client_folder_path+"/"+category+"/"+crypto.randomUUID()+extensions.get(mime);
           const {data:intent,error:intentErr}=await db.from("tfc_upload_intents")
             .insert({application_id:appId,created_by_uid:user.uid,storage_path:path,
               category,original_name:file,document_label:docLabel,document_note:docNote,mime_type:mime,declared_size:size})
@@ -861,23 +861,33 @@ Deno.serve(async(req: Request) => {
         .select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
       if(profileError) throw profileError;
       if(!profile) return respond({ok:false,error:"Profile enrollment required"},409);
+      // Browser UUID is an idempotency key, not the displayed application ID.
+      const submissionKey=String(value.application_ref);
       const {data:existing,error:existingError}=await db.from("tfc_applications")
-        .select("id,client_uid").eq("application_ref",value.application_ref).maybeSingle();
+        .select("id,application_ref").eq("client_uid",user.uid)
+        .eq("client_submission_key",submissionKey).maybeSingle();
       if(existingError) throw existingError;
-      if(existing) {
-        if(existing.client_uid!==user.uid) return respond({ok:false,error:"Reference unavailable"},409);
-        return respond({ok:true,application_id:existing.id,created:false});
-      }
+      if(existing)return respond({ok:true,application_id:existing.id,
+        application_ref:existing.application_ref,created:false});
       const {data,error} = await db.from("tfc_applications")
-        .insert({application_ref:value.application_ref,client_uid:user.uid,client_name:clientName,
-          client_email:user.email,business_name:businessName||null,requested_amount:amount})
-        .select("id").single();
+        .insert({client_uid:user.uid,client_name:clientName,
+          client_email:user.email,business_name:businessName||null,requested_amount:amount,
+          client_submission_key:submissionKey})
+        .select("id,application_ref,client_folder_path").single();
       if(error) {
-        if(error.code==="23505") return respond({ok:false,error:"Retry request"},409);
+        if(error.code==="23505"){
+          const {data:recovered}=await db.from("tfc_applications")
+            .select("id,application_ref").eq("client_uid",user.uid)
+            .eq("client_submission_key",submissionKey).maybeSingle();
+          if(recovered)return respond({ok:true,application_id:recovered.id,
+            application_ref:recovered.application_ref,created:false});
+          return respond({ok:false,error:"Retry request"},409);
+        }
         throw error;
       }
-      // Staging intentionally does not send email or enqueue live email events.
-      return respond({ok:true,application_id:data.id,created:true,email_sent:false},201);
+      return respond({ok:true,application_id:data.id,
+        application_ref:data.application_ref,client_folder:data.client_folder_path,
+        created:true,email_sent:false},201);
     }
     return respond({ok:false,error:"Unknown route"},404);
   } catch(error) {
