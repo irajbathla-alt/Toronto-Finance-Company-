@@ -111,7 +111,21 @@ async function call(action,payload={}){
    }
    case "adminGetAudit":{
     const r=await request("/applications/"+idFor(payload.applicationId)+"/history");
-    return {ok:true,data:r.events};
+    const kinds={document_uploaded:"DOCUMENT_UPLOADED",status_changed:"STATUS_CHANGED",
+      application_created:"APPLICATION_CREATED",message_sent:"MESSAGE_SENT"};
+    return {ok:true,data:(r.events||[]).map(e=>({
+      id:e.id,action:kinds[e.type]||String(e.type||"ACTIVITY").toUpperCase(),
+      summary:e.type==="document_uploaded"?
+        "Document uploaded: "+String(e.label||"File"):e.type==="status_changed"?
+        "Application status changed":String(e.label||"Activity"),
+      actorType:e.uploaded_by==="client"?"CLIENT":e.uploaded_by==="admin"?"ADMIN":"SYSTEM",
+      actorId:"",created:e.at,at:e.at,field:e.type==="status_changed"?"status":
+        e.type==="document_uploaded"?"document":"",
+      oldValue:e.previous_status||"",
+      newValue:e.type==="document_uploaded"?
+        ((e.category||"Documents")+" • "+(e.file_name||"File")):
+        (e.new_status||"")
+    }))};
    }
    case "adminChatSend":{
     const ref=String(payload.applicationId||"");
