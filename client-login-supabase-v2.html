@@ -304,12 +304,31 @@ html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
 .no-account-primary{border:0;background:#17130f;color:#fff}
 .no-account-secondary{border:1px solid rgba(23,19,15,.14);background:#fff;color:#17130f}
 
+/* Transition the successful login into the original branded portal loader. */
+.tfc-login-handoff{
+ position:fixed;inset:0;z-index:1000;
+ display:grid;place-items:center;
+ background:radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+ linear-gradient(180deg,#f8f1e7,#f4eadc);
+ opacity:0;pointer-events:none;
+ transition:opacity .26s ease;
+}
+.tfc-login-handoff.show{opacity:1;pointer-events:all}
+.tfc-login-handoff .inner{text-align:center;padding:24px;transform:translateY(6px);transition:transform .32s ease}
+.tfc-login-handoff.show .inner{transform:translateY(0)}
+.tfc-login-handoff .brand{font:300 29px/1.1 "Cormorant Garamond",Georgia,serif;text-transform:uppercase;color:#17130f}
+.tfc-login-handoff .message{font:600 10px/1.7 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#786f65;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.tfc-login-handoff,.tfc-login-handoff .inner{transition:none}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta name="tfc-build" content="client-auto-enrollment-v2-20261212">
 </head>
 <body>
+<div class="tfc-login-handoff" id="tfcLoginHandoff" aria-live="polite" aria-hidden="true">
+ <div class="inner"><div class="brand">Toronto Finance Company</div>
+ <div class="message">Opening your secure client portal…</div></div>
+</div>
 <section class="candidate-login-screen" id="candidateLogin">
   <header class="candidate-login-top">
     <div>
@@ -597,7 +616,15 @@ async function finishAndOpen(user,providerLabel){
     return result;
   }
   setMessage(providerLabel+" successful. Opening your secure client portal...",true);
-  window.location.replace("client-supabase-parity-v2.html");
+  const handoff=document.getElementById("tfcLoginHandoff");
+  handoff.setAttribute("aria-hidden","false");
+  handoff.classList.add("show");
+  // Keep the handoff brief and visually continuous with the next page's
+  // identical branded loader. No extra client fetch or login step.
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    await new Promise(resolve=>setTimeout(resolve,180));
+  }
+  window.location.replace("client-supabase-parity-v3.html");
   return result;
 }
 
