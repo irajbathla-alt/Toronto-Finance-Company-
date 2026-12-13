@@ -45,7 +45,7 @@ async function firebaseUser(req: Request) {
     // still requires the role claim and is intentionally not enabled.
     const email = payload.email;
     if (typeof email !== "string" || email.length > 320 || !email.includes("@")) return null;
-    return {uid:payload.sub,email,admin:payload.tfc_role === "admin",emailVerified:payload.email_verified === true};
+    return {uid:payload.sub,email,emailVerified:payload.email_verified === true};
   } catch (_) { return null; }
 }
 function validAppRef(ref: unknown): ref is string {
@@ -75,11 +75,29 @@ Deno.serve(async(req: Request) => {
   }
   const user = await firebaseUser(req);
   if (!user) return deny();
-  if (req.method === "GET" && url.pathname.endsWith("/me")) {
-    return respond({ok:true,uid:user.uid,email:user.email,admin:user.admin,verified:user.emailVerified});
-  }
   try {
     const db = adminDb();
+    // Never infer admin authorization from email strings or browser-supplied
+    // Firebase custom claims. A trusted operator must first pin the verified
+    // admin Firebase UID to the server-only allowlist in Supabase.
+    let admin = false;
+    if (user.emailVerified && user.email.toLowerCase() === "info@torontofinancecompany.com") {
+      const {data:grant,error:grantError} = await db.from("tfc_admin_access")
+        .select("firebase_uid").eq("firebase_uid",user.uid)
+        .eq("email","info@torontofinancecompany.com").eq("enabled",true).maybeSingle();
+      if(grantError) throw grantError;
+      admin = !!grant;
+    }
+    if (req.method === "GET" && url.pathname.endsWith("/me")) {
+      return respond({ok:true,uid:user.uid,email:user.email,admin,verified:user.emailVerified});
+    }
+    if (req.method === "GET" && url.pathname.endsWith("/admin/status")) {
+      return respond({
+        ok:true,admin,verified:user.emailVerified,
+        eligible_email:user.emailVerified && user.email.toLowerCase()==="info@torontofinancecompany.com",
+        needs_manual_grant:!admin
+      });
+    }
     if (req.method === "POST" && url.pathname.endsWith("/profile")) {
       if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
       const {data: existing,error:readError} = await db.from("tfc_profiles").select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
@@ -94,7 +112,7 @@ Deno.serve(async(req: Request) => {
       const query = db.from("tfc_applications")
         .select("id,application_ref,client_name,business_name,requested_amount,status,created_at")
         .order("created_at",{ascending:false}).limit(100);
-      const {data,error} = user.admin ? await query : await query.eq("client_uid",user.uid);
+      const {data,error} = admin ? await query : await query.eq("client_uid",user.uid);
       if (error) throw error;
       return respond({ok:true,applications:data});
     }
