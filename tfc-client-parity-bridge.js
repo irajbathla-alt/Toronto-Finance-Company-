@@ -119,6 +119,8 @@ async function uploadDocument(file,type,ref){
  const extension=String(file.name).toLowerCase().split(".").pop();
  const mime=MIME[extension];if(!mime)throw Error("This file type is not supported.");
  if(file.size<1||file.size>20*1024*1024)throw Error("File must be smaller than 20 MB.");
+ if(type==="statement"&&mime!=="application/pdf")
+  throw Error("Bank statements must be PDF files.");
  const category=type==="statement"?"Bank Statements":"Other Documents";
  const intent=await request("/applications/"+app.id+"/documents/intent","POST",{
    name:file.name,document_label:category==="Bank Statements"?
@@ -134,8 +136,19 @@ async function uploadDocument(file,type,ref){
  });
  return done;
 }
-async function submitSignedPDF(pdf,ref){
+async function submitSignedPDF(pdf,ref,formFields={}){
  const app=await findApplication(ref);if(!app)throw Error("Application not found");
+ // Preserve the original signed form data in the same application record.
+ const allowed=["legalName","nature","employees","revenue","businessAddress",
+   "registrationYear","bank","ownerName","dob","phone","ownerAddress"];
+ const fields={};
+ for(const key of allowed){
+  if(formFields[key]!==undefined&&formFields[key]!==null)
+   fields[key]=String(formFields[key]).slice(0,2800);
+ }
+ if(Object.keys(fields).length){
+  await request("/applications/"+app.id+"/client-form","POST",{fields});
+ }
  const blob=pdf.blob;
  if(!(blob instanceof Blob))throw Error("Signed PDF is missing");
  const audit=pdf.audit||{};
