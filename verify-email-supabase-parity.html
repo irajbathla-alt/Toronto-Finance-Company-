@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Verifying Email | Toronto Finance Company</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<style>
+:root{--ink:#17130f;--cream:#fbf7f0;--gold:#b8893f;--blue:#406b8a;--muted:#786f65}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;
+  min-height:100dvh;display:grid;place-items:center;padding:24px;background:#fbf7f0;color:var(--ink);font-family:Arial,sans-serif}
+.card{width:min(440px,92vw);padding:38px 30px;border:1px solid rgba(185,137,63,.22);border-radius:20px;background:#fff;box-shadow:0 18px 52px rgba(40,28,18,.09);text-align:center}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.02em}
+.tag{margin-top:7px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#9b763f}
+h1{margin:30px 0 10px;font-family:Georgia,serif;font-size:32px;font-weight:400}
+p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.loader{width:min(250px,72vw);height:4px;margin:24px auto 0;overflow:hidden;border-radius:999px;background:rgba(64,107,138,.16)}
+.loader:after{content:"";display:block;width:42%;height:100%;border-radius:999px;background:var(--blue);animation:load 1.05s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(240%)}}
+a{display:inline-block;margin-top:20px;color:var(--blue);font-size:12px;text-decoration:none}
+
+.waiting-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  padding:8px 16px;
+  border-radius:999px;
+  background:rgba(64,107,138,.10);
+  color:var(--blue);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.02em;
+  pointer-events:none;
+  opacity:.62;
+  text-decoration:none;
+  transition:background .18s ease,color .18s ease,transform .18s ease,opacity .18s ease;
+}
+.waiting-link.ready{
+  pointer-events:auto;
+  opacity:1;
+  background:var(--blue);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(64,107,138,.18);
+}
+.waiting-link.ready:active{
+  transform:scale(.98);
+}
+</style>
+<link rel="stylesheet" href="tap-highlight.css?v=20261126">
+</head>
+<body>
+<div class="card">
+  <div class="brand">Toronto Finance Company</div>
+  <div class="tag">Secure Client Portal</div>
+  <h1 id="title">Verifying your email</h1>
+  <p id="message">Please keep this page open while we securely finish your account.</p>
+  <div class="loader" id="loader"></div>
+  <a id="fallback" href="login-supabase-parity.html" aria-disabled="true" class="waiting-link">Please wait…</a>
+</div>
+
+<script src="tfc-stage-config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
+import {
+  getAuth,
+  applyActionCode,
+  reload,
+  signOut,
+  setPersistence,
+  browserLocalPersistence,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
+  authDomain:"toronto-finance-company-auth.firebaseapp.com",
+  projectId:"toronto-finance-company-auth",
+  storageBucket:"toronto-finance-company-auth.firebasestorage.app",
+  messagingSenderId:"494379883061",
+  appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c"
+};
+
+const EXPECTED_BUILD="20261110-fb-debug-v8";
+const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
+const PROFILE_KEY="tfc-stage-email-verification-profile";
+
+const title=document.getElementById("title");
+const message=document.getElementById("message");
+const loader=document.getElementById("loader");
+const fallback=document.getElementById("fallback");
+
+function showError(text){
+  title.textContent="Email verified";
+  message.textContent=text;
+  loader.hidden=true;
+  fallback.textContent="Continue to Client Login";
+  fallback.classList.add("ready");
+  fallback.removeAttribute("aria-disabled");
+}
+function requestId(){
+  if(globalThis.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g,"");
+  const bytes=new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function bridge(action,payload){
+ const token=String(payload.firebaseIdToken||"");
+ if(!token)throw new Error("Firebase identity is missing.");
+ const call=async(path,method="GET",data)=>{
+  const response=await fetch(API_URL+path,{method,cache:"no-store",headers:{
+   "Authorization":"Bearer "+token,...(data===undefined?{}:{"Content-Type":"application/json"})},
+   body:data===undefined?undefined:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"Unable to finish your verified account.");
+  return result;
+ };
+ let list=await call("/applications");
+ let account=list.applications?.[0];
+ if(!account && action==="createAccountFirebaseTest"){
+  await call("/profile","POST");
+  const created=await call("/applications","POST",{
+   application_ref:"TFC-"+crypto.randomUUID(),
+   client_name:String(payload.name||"New Client").slice(0,200),
+   business_name:""
+  });
+  if(payload.phone){
+   await call("/applications/"+created.application_id+"/client-form","POST",{
+    fields:{phone:String(payload.phone).slice(0,60)}
+   });
+  }
+  list=await call("/applications");
+  account=list.applications?.find(x=>x.id===created.application_id)||list.applications?.[0];
+ }
+ if(!account)throw new Error("No financing application is linked to this verified account.");
+ return {ok:true,data:{
+  applicationId:account.application_ref,name:account.client_name,
+  business:account.business_name||"",status:account.status||"Account Created",
+  statements:0,signatureConfirmed:false,created:account.created_at
+ }};
+}
+function waitForUser(auth){
+  return new Promise(resolve=>{
+    let settled=false;
+    const timer=setTimeout(()=>{if(!settled){settled=true;unsub();resolve(auth.currentUser||null)}},2500);
+    const unsub=onAuthStateChanged(auth,user=>{
+      if(!settled){
+        settled=true;
+        clearTimeout(timer);
+        unsub();
+        resolve(user||null);
+      }
+    });
+  });
+}
+function savePortalSession(data){
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify({
+    applicationId:data.applicationId,
+    email:data.email||"",
+    authenticatedAt:new Date().toISOString(),
+    authMode:"firebase-test"
+  }));
+  localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
+}
+
+window.addEventListener("pageshow",event=>{
+  if(event.persisted&&fallback){
+    fallback.textContent="Continue to Client Login";
+    fallback.classList.add("ready");
+    fallback.removeAttribute("aria-disabled");
+  }
+});
+
+const params=new URLSearchParams(location.search);
+const mode=params.get("mode");
+const code=params.get("oobCode");
+
+try{
+  const app=initializeApp(firebaseConfig);
+  const auth=getAuth(app);
+  await setPersistence(auth,browserLocalPersistence);
+
+  // Two valid paths:
+  // 1) A custom Firebase action link gives us mode + oobCode, so verify here.
+  // 2) Firebase's built-in action page verifies first, then its Continue button
+  //    returns here without those params. In that case, recover the persisted
+  //    verified user and finish the TFC sync automatically.
+  if(mode&&mode!=="verifyEmail"){
+    const firebaseHandler="https://toronto-finance-company-auth.firebaseapp.com/__/auth/action";
+    window.location.replace(firebaseHandler+"?"+params.toString());
+    throw new Error("Redirecting to Firebase.");
+  }
+
+  if(mode==="verifyEmail"&&code){
+    await applyActionCode(auth,code);
+  }
+
+  title.textContent="Email verified";
+  message.textContent="Finishing your secure Toronto Finance Company account…";
+  fallback.textContent="Please wait…";
+  fallback.classList.remove("ready");
+  fallback.setAttribute("aria-disabled","true");
+  const fallbackTimer=setTimeout(()=>{
+    if(!fallback.classList.contains("ready")){
+      fallback.textContent="Continue to Client Login";
+      fallback.classList.add("ready");
+      fallback.removeAttribute("aria-disabled");
+    }
+  },8000);
+
+  const user=await waitForUser(auth);
+  const stored=localStorage.getItem(PROFILE_KEY);
+  let profile=null;
+  try{profile=stored?JSON.parse(stored):null}catch(_){}
+
+  if(!user){
+    title.textContent="Email verified";
+    message.textContent="Finishing your secure Toronto Finance Company account…";
+    loader.hidden=false;
+    fallback.textContent="Please wait…";
+    fallback.classList.remove("ready");
+    fallback.setAttribute("aria-disabled","true");
+    setTimeout(()=>window.location.replace("login-supabase-parity.html"),2500);
+  }else{
+    await reload(user);
+    const current=auth.currentUser;
+
+    if(!current?.emailVerified){
+      showError("Your email verification is not complete yet. Please reopen the verification email and try again.");
+    }else{
+      const token=await current.getIdToken(true);
+      let synced;
+      if(profile){
+        synced=await bridge("createAccountFirebaseTest",{
+          firebaseIdToken:token,
+          name:String(profile.name||current.displayName||""),
+          phone:String(profile.phone||"")
+        });
+      }else{
+        synced=await bridge("clientLoginFirebaseTest",{
+          firebaseIdToken:token
+        });
+      }
+
+      clearTimeout(fallbackTimer);
+      synced.data.email=current.email||"";
+      savePortalSession(synced.data);
+      localStorage.removeItem(PROFILE_KEY);
+      title.textContent="Account ready";
+      message.textContent="Opening your secure client dashboard…";
+      window.location.replace("client-supabase-parity.html");
+    }
+  }
+}catch(error){
+  console.error(error);
+  showError("We could not finish opening your account automatically. Your email may already be verified — please continue to Client Login.");
+}
+</script>
+</body>
+</html>
