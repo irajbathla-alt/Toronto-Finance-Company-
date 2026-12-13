@@ -494,6 +494,24 @@ Deno.serve(async(req: Request) => {
               "\n\n"+String(v.message||"").slice(0,6000)+
               "\n\nSign in to your TFC client dashboard for the latest information.";
             break;
+          case "client_new_message":
+            subject="New message from Toronto Finance Company";
+            body="You have received a new message regarding your financing application.\n\n"+
+              String(v.body||"").slice(0,6000)+
+              "\n\nLog in to the secure TFC client dashboard.";
+            break;
+          case "admin_new_message":
+            subject="New client message — Toronto Finance Company";
+            body="A client has sent a message through the TFC portal.\n\n"+
+              String(v.body||"").slice(0,6000)+
+              "\n\nSign in to the TFC Admin Portal to reply.";
+            break;
+          case "admin_signed_application":
+            subject="Signed application received: "+String(v.application_ref||"");
+            body="A client has signed and submitted a financing application.\n"+
+              "Reference: "+String(v.application_ref||"")+
+              "\nSign in to the TFC Admin Portal and open Signed Applications to review the immutable PDF.";
+            break;
           default:
             await db.from("tfc_email_outbox").update({status:"failed",
               last_error:"Unsupported email template",next_attempt_at:new Date(Date.now()+86400000).toISOString()})
