@@ -1,0 +1,4591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Client Dashboard | Toronto Finance Company — Chat v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17130f;--deep:#211a14;--paper:#f5ecdf;--cream:#fbf7f0;--white:#fff;
+  --gold:#b8893f;--gold2:#cfa968;--muted:#786f65;--line:rgba(61,46,31,.14);
+  --green:#2f855a;--blue:#406b8a;--red:#a13f33;
+}
+*{box-sizing:border-box}
+html{
+  scroll-behavior:smooth;
+  overflow-x:hidden;
+}
+body{overflow-x:hidden}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:"DM Sans",sans-serif;
+  background:
+    radial-gradient(circle at 78% 5%,rgba(188,142,76,.14),transparent 26%),
+    radial-gradient(circle at 10% 88%,rgba(120,83,43,.08),transparent 28%),
+    linear-gradient(140deg,#15120f 0%,#211a14 58%,#100d0b 100%);
+}
+button,input{font:inherit}
+.shell{
+  width:min(1180px,94vw);margin:28px auto 60px;min-height:calc(100vh - 88px);
+  background:linear-gradient(180deg,rgba(252,249,244,.995),rgba(246,239,229,.995));
+  border:1px solid rgba(198,150,78,.16);border-radius:22px;
+  box-shadow:0 34px 100px rgba(0,0,0,.38);overflow:hidden;
+}
+.top{
+  padding:26px 30px 22px;display:flex;justify-content:space-between;gap:20px;align-items:center;
+  border-bottom:1px solid rgba(185,137,63,.18);
+}
+.brand{font-family:"Cormorant Garamond",serif;font-size:27px;line-height:1;text-transform:uppercase;font-weight:300;white-space:nowrap}
+.tag{font-size:8px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#987344;margin-top:9px}
+.sample{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:#8f806f;border:1px solid var(--line);padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.62)}
+.content{padding:38px 34px 42px}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#9b763f;margin-bottom:11px}
+.hero{max-width:760px;margin-bottom:30px}
+.hero h1{font-family:"Cormorant Garamond",serif;font-size:clamp(34px,4.8vw,52px);line-height:.95;font-weight:400;margin:0 0 11px;letter-spacing:-.02em}
+.hero p{font-size:11.5px;line-height:1.62;color:var(--muted);margin:0;max-width:720px}
+.welcome-swipe{
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  /* Match the available deck width instead of viewport width on tablets. */
+  width:min(460px,100%);
+  max-width:100%;
+  box-sizing:border-box;
+  margin:0 auto 12px;
+  text-align:center;
+  position:relative;
+  z-index:7;
+}
+.welcome-swipe-track{
+  position:relative;
+  width:74px;
+  height:34px;
+  margin-bottom:1px;
+}
+.welcome-swipe-track::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:2px;
+  width:42px;
+  height:3px;
+  border-radius:999px;
+  background:rgba(176,138,87,.14);
+  transform:translateX(-50%);
+  filter:blur(1px);
+}
+.welcome-swipe-line{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:34px;
+  height:24px;
+  border-radius:7px;
+  background:linear-gradient(145deg,#fffaf2,#f3e5cf);
+  border:1px solid rgba(185,137,63,.38);
+  box-shadow:0 5px 12px rgba(40,28,18,.10);
+  transform:translate(-50%,-50%);
+}
+.welcome-swipe-line::before{
+  content:"";
+  position:absolute;
+  left:6px;
+  right:6px;
+  top:7px;
+  height:2px;
+  border-radius:999px;
+  background:rgba(159,116,52,.35);
+  box-shadow:0 5px 0 rgba(159,116,52,.18);
+}
+.welcome-swipe-hand{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:34px;
+  height:24px;
+  border-radius:7px;
+  background:linear-gradient(145deg,#fffdf9,#f5e9d7);
+  border:1px solid rgba(185,137,63,.48);
+  box-shadow:0 7px 16px rgba(40,28,18,.14);
+  transform:translate(-50%,-50%);
+  transform-origin:70% 85%;
+  animation:tfcTinderSwipeLeft 2.2s cubic-bezier(.22,.72,.24,1) infinite;
+}
+.welcome-swipe-hand::before{
+  content:"";
+  position:absolute;
+  left:7px;
+  right:7px;
+  top:7px;
+  height:2px;
+  border-radius:999px;
+  background:rgba(159,116,52,.55);
+  box-shadow:0 5px 0 rgba(159,116,52,.25);
+}
+.welcome-swipe-hand::after{
+  content:"←";
+  position:absolute;
+  left:50%;
+  bottom:-16px;
+  transform:translateX(-50%);
+  color:#9f7434;
+  font-size:12px;
+  font-weight:700;
+  opacity:0;
+  animation:tfcSwipeArrowLeft 2.2s ease-in-out infinite;
+}
+@keyframes tfcTinderSwipeLeft{
+  0%,18%{
+    transform:translate(-50%,-50%) rotate(0deg);
+    opacity:1;
+  }
+  55%{
+    transform:translate(calc(-50% - 34px),calc(-50% + 2px)) rotate(-10deg);
+    opacity:1;
+  }
+  72%{
+    transform:translate(calc(-50% - 52px),calc(-50% + 4px)) rotate(-15deg);
+    opacity:0;
+  }
+  73%{
+    transform:translate(-50%,-50%) rotate(0deg);
+    opacity:0;
+  }
+  86%,100%{
+    transform:translate(-50%,-50%) rotate(0deg);
+    opacity:1;
+  }
+}
+@keyframes tfcSwipeArrowLeft{
+  0%,18%{opacity:0;transform:translateX(-50%) translateX(8px)}
+  30%,55%{opacity:1;transform:translateX(-50%) translateX(-4px)}
+  72%,100%{opacity:0;transform:translateX(-50%) translateX(-12px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .welcome-swipe-hand{animation:none}
+  .welcome-swipe-hand::after{animation:none;opacity:.8}
+}
+.welcome-swipe-text{
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:#6f6256;
+}
+.welcome-swipe-subtext{
+  position:relative;
+  padding-bottom:8px;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:#9a8977;
+}
+.welcome-swipe-subtext::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:72px;
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(176,138,87,.45),transparent);
+}
+.deck-wrap{max-width:560px;margin:6px auto 0;position:relative}
+.route-grid{
+  position:relative;height:560px;overflow:visible;margin:0 auto;
+  touch-action:pan-y;user-select:none
+}
+.route{
+  position:absolute;inset:0;margin:auto;width:min(460px,82vw);height:520px;padding:24px 22px;
+  text-decoration:none;color:var(--ink);text-align:left;border:1px solid rgba(98,78,57,.18);
+  border-radius:20px;box-shadow:0 18px 48px rgba(40,28,18,.11);
+  display:flex;flex-direction:column;justify-content:space-between;
+  overflow:hidden;transform-origin:50% 88%;
+  transition:transform .22s cubic-bezier(.22,.75,.24,1),opacity .18s ease,filter .18s ease,box-shadow .18s ease;
+  cursor:grab
+}
+.route.dragging{transition:none!important;cursor:grabbing}
+.route[data-pos="0"]{z-index:5;transform:translateY(0) scale(1);opacity:1;filter:none;box-shadow:0 20px 50px rgba(40,28,18,.10)}
+.route[data-pos="1"]{z-index:4;transform:translateY(10px) scale(.975);opacity:1;filter:none;box-shadow:0 14px 34px rgba(40,28,18,.08)}
+.route[data-pos="2"]{z-index:3;transform:translateY(18px) scale(.952);opacity:1;filter:none;box-shadow:0 10px 28px rgba(40,28,18,.06)}
+.route[data-pos="3"]{z-index:2;transform:translateY(25px) scale(.93);opacity:1;filter:none;box-shadow:0 8px 22px rgba(40,28,18,.045)}
+.route[data-pos="hidden"]{z-index:1;transform:translateY(38px) scale(.91);opacity:0;pointer-events:none}
+.route.swipe-left{transform:translate(-112%,12px) rotate(-6deg)!important;opacity:1}
+.route.swipe-right{transform:translate(112%,12px) rotate(6deg)!important;opacity:1}
+.route .route-kicker{font-size:7px;letter-spacing:.17em;text-transform:uppercase;font-weight:700;opacity:.62}
+.route h2{
+  font-family:"Cormorant Garamond",serif;font-weight:400;
+  font-size:clamp(28px,3.4vw,38px);line-height:.98;margin:10px 0 8px;text-transform:uppercase
+}
+.route p{font-size:clamp(10px,1vw,11.5px);line-height:1.58;margin:0;max-width:360px;opacity:.76}
+.route .arrow{
+  position:absolute;right:18px;bottom:18px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;background:#fff;border:1px solid rgba(23,19,15,.12);font-size:16px
+}
+.route-logo{display:flex;align-items:center;gap:6px;margin-bottom:18px}
+.route-logo img{width:44px;height:44px;border-radius:11px;object-fit:contain;background:#fff;padding:6px;border:1px solid rgba(23,19,15,.08)}
+.route-logo strong{font-size:9px;letter-spacing:.07em;text-transform:uppercase}
+.route.journey{background:#f8f2ef;border-color:rgba(41,55,105,.18)}
+.route.journey .route-logo strong{color:#253466}
+.route.merchant{background:linear-gradient(145deg,#f2fbff,#eef9f4);border-color:rgba(8,115,167,.2)}
+.route.merchant .route-logo strong{color:#0873a7}
+.route.xuper{background:linear-gradient(145deg,#fff8f3,#fff0e8);border-color:rgba(227,67,47,.2)}
+.route.xuper .route-logo strong{color:#d9402d}
+.route.driven{background:linear-gradient(145deg,#f5fbf8,#edf7f3);border-color:rgba(32,116,88,.20)}
+.route.driven .route-logo strong{color:#246b56}
+.route.afn{background:linear-gradient(145deg,#f5f9fc,#edf3f8);border-color:rgba(46,93,125,.20)}
+.route.afn .route-logo strong{color:#305c79}
+.route.nexus{background:linear-gradient(145deg,#f9f7f2,#ede8dd);border-color:rgba(145,113,72,.28)}
+.route.nexus .route-logo strong{color:#76583a}
+.route.afn h2{letter-spacing:-.025em;white-space:normal;max-width:100%;overflow-wrap:break-word}
+.route.tfc{background:linear-gradient(145deg,#fffaf2,#f3e5cf);border-color:rgba(185,137,63,.42)}
+
+.route.tfc .route-logo strong{color:#9b7137}
+
+.card-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+  margin:12px 0 10px;
+}
+.card-action{
+  width:min(190px,72%);
+  border:0;
+  border-radius:999px;
+  padding:10px 18px;
+  font-size:8px;
+  line-height:1;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+  touch-action:manipulation;
+  box-shadow:0 4px 12px rgba(23,19,15,.07);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+@media (hover:hover) and (pointer:fine){
+  .card-action:hover{
+    transform:translateY(-1px);
+    box-shadow:0 7px 16px rgba(23,19,15,.11);
+  }
+}
+.card-action.apply{background:#6F89A8;color:#fff}
+.card-action.more{background:#B08A57;color:#fff}
+.route-requirement{
+  width:100%;
+  margin:1px auto 8px!important;
+  text-align:center;
+  font-size:7px!important;
+  line-height:1.35!important;
+  color:#8a7967!important;
+  opacity:1!important;
+  letter-spacing:.02em;
+}
+
+.criteria-modal{
+  position:fixed;
+  inset:0;
+  z-index:300;
+  display:block;
+  padding:20px;
+  background:rgba(18,14,10,.56);
+  backdrop-filter:blur(5px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .18s ease,visibility .18s ease;
+}
+.criteria-modal.show{opacity:1;visibility:visible}
+.criteria-card{
+  width:min(430px,92vw);
+  max-height:min(620px,86vh);
+  overflow:auto;
+  border-radius:22px;
+  background:linear-gradient(180deg,#fffaf2,#f4e7d5);
+  border:1px solid rgba(185,137,63,.28);
+  box-shadow:0 28px 80px rgba(0,0,0,.32);
+  padding:24px 22px 20px;
+  position:fixed;
+  left:var(--criteria-center-x,50vw);
+  top:var(--criteria-center-y,50vh);
+  transform:translate(-50%,-50%);
+}
+.criteria-close{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid rgba(23,19,15,.10);
+  background:#fff;
+  color:#17130f;
+  font-size:17px;
+  cursor:pointer;
+}
+.criteria-kicker{
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#9b763f;
+  margin-bottom:7px;
+}
+.criteria-card h3{
+  font-family:"Cormorant Garamond",serif;
+  font-size:31px;
+  line-height:1;
+  font-weight:400;
+  margin:0 42px 12px 0;
+}
+.criteria-card p{
+  margin:0 0 14px;
+  font-size:12px;
+  line-height:1.6;
+  color:#5f554c;
+}
+.criteria-highlights{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:2px 0 16px;
+}
+.criteria-highlight{
+  padding:11px 9px;
+  border-radius:12px;
+  background:#17130f;
+  color:#fff;
+  text-align:center;
+}
+.criteria-highlight strong{
+  display:block;
+  font-family:"Cormorant Garamond",serif;
+  font-size:20px;
+  line-height:1;
+  font-weight:500;
+}
+.criteria-highlight span{
+  display:block;
+  margin-top:4px;
+  font-size:6.5px;
+  line-height:1.25;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#d8c3a5;
+}
+.criteria-section-title{
+  margin:15px 0 8px;
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:#9b763f;
+}
+.criteria-network{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.criteria-network span{
+  display:inline-flex;
+  align-items:center;
+  padding:8px 10px;
+  border-radius:999px;
+  background:rgba(176,138,87,.10);
+  border:1px solid rgba(176,138,87,.20);
+  color:#5f4931;
+  font-size:8.5px;
+  line-height:1;
+  font-weight:600;
+}
+
+.criteria-products{
+  display:grid;
+  gap:8px;
+}
+.criteria-product{
+  padding:11px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.66);
+  border:1px solid rgba(23,19,15,.07);
+}
+.criteria-product strong{
+  display:block;
+  font-size:10.5px;
+  color:#28211b;
+  margin-bottom:4px;
+}
+.criteria-product span{
+  display:block;
+  font-size:9.5px;
+  line-height:1.48;
+  color:#6d6258;
+}
+
+.criteria-list{
+  display:grid;
+  gap:9px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.criteria-list li{
+  padding:11px 12px;
+  border-radius:11px;
+  background:rgba(255,255,255,.68);
+  border:1px solid rgba(23,19,15,.07);
+  font-size:10.5px;
+  line-height:1.5;
+  color:#302821;
+}
+.nexus-referral-step{margin:14px 0;padding:14px;border:1px solid rgba(164,119,62,.38);border-radius:12px;background:#fff4df;color:#332619;font-size:11px;line-height:1.6}
+.nexus-referral-step[hidden]{display:none!important}
+.nexus-referral-step strong{display:block;color:#80551f;font-size:12px;margin-bottom:5px}
+.nexus-referral-step span{display:block}
+.criteria-note{
+  margin-top:14px!important;
+  font-size:9.5px!important;
+  line-height:1.5!important;
+  color:#847568!important;
+}
+
+/* Journey profile: intentionally larger for easier reading */
+.criteria-card.journey-profile{
+  width:min(470px,94vw);
+}
+.criteria-card.journey-profile h3{
+  font-size:36px;
+  margin-bottom:14px;
+}
+.criteria-card.journey-profile #criteriaIntro{
+  font-size:13px;
+  line-height:1.62;
+}
+.criteria-card.journey-profile .criteria-highlight strong{
+  font-size:23px;
+}
+.criteria-card.journey-profile .criteria-highlight span{
+  font-size:7.5px;
+  line-height:1.3;
+}
+.criteria-card.journey-profile .criteria-section-title{
+  font-size:8.5px;
+  margin-top:18px;
+  margin-bottom:10px;
+}
+.criteria-card.journey-profile .criteria-list li{
+  font-size:11.5px;
+  line-height:1.5;
+  padding:12px 13px;
+}
+.criteria-card.journey-profile .criteria-product{
+  padding:13px 14px;
+}
+.criteria-card.journey-profile .criteria-product strong{
+  font-size:11.5px;
+  margin-bottom:5px;
+}
+.criteria-card.journey-profile .criteria-product span{
+  font-size:10.5px;
+  line-height:1.52;
+}
+.criteria-card.journey-profile .criteria-note{
+  font-size:10.5px!important;
+  line-height:1.55!important;
+}
+@media(max-width:760px){
+  .card-actions{gap:7px;margin:10px 0 9px}
+  .card-action{width:min(176px,76%);padding:9px 14px;font-size:7px}
+  .criteria-card{padding:22px 18px 18px}
+  .criteria-card h3{font-size:28px}
+  .criteria-highlights{gap:6px;margin-bottom:13px}
+  .criteria-highlight{padding:9px 6px}
+  .criteria-highlight strong{font-size:17px}
+  .criteria-highlight span{font-size:5.8px}
+  .criteria-list li{font-size:9.4px}
+  .criteria-product strong{font-size:9.5px}
+  .criteria-product span{font-size:8.8px}
+  .criteria-card.journey-profile h3{font-size:31px}
+  .criteria-card.journey-profile #criteriaIntro{font-size:11.5px}
+  .criteria-card.journey-profile .criteria-highlight strong{font-size:20px}
+  .criteria-card.journey-profile .criteria-highlight span{font-size:6.6px}
+  .criteria-card.journey-profile .criteria-section-title{font-size:7.5px}
+  .criteria-card.journey-profile .criteria-list li{font-size:10.5px}
+  .criteria-card.journey-profile .criteria-product strong{font-size:10.5px}
+  .criteria-card.journey-profile .criteria-product span{font-size:9.5px}
+  .criteria-card.journey-profile .criteria-note{font-size:9.5px!important}
+}
+
+.carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.carousel-arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:16px}
+.carousel-dots{display:flex;gap:7px}.carousel-dot{width:7px;height:7px;border:0;padding:0;border-radius:50%;background:#cfc4b7;cursor:pointer}
+.carousel-dot.active{width:22px;border-radius:999px;background:#9f7434}
+.swipe-hint{text-align:center;margin-top:10px;font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:#9c8e7e}
+.deck-status{text-align:center;margin-top:4px;font-size:9px;color:#9b8d7d}
+.helper{margin:17px 2px 0;font-size:10px;line-height:1.6;color:#9b8d7d}
+.funding-row{
+  display:grid;
+  grid-template-columns:minmax(560px,1fr) minmax(460px,460px);
+  gap:10px;
+  align-items:start;
+  max-width:1045px;
+  margin:6px auto 0;
+}
+.funding-row .deck-wrap{
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+}
+.approval-side{
+  display:none;
+  position:relative;
+  width:min(460px,82vw);
+  height:520px;
+  margin:20px auto 0;
+  border-radius:20px;
+  padding:24px 22px;
+  background:linear-gradient(145deg,#17130f,#241c16);
+  color:#fff;
+  border:1px solid rgba(185,137,63,.34);
+  box-shadow:0 18px 48px rgba(40,28,18,.12);
+  overflow:hidden;
+  flex-direction:column;
+  cursor:default;
+  transition:transform .34s cubic-bezier(.22,.75,.24,1),box-shadow .28s ease,border-color .28s ease;
+  z-index:6;
+}
+.approval-side.visible{display:flex}
+.approval-workspace.visible{display:block}
+.requested-docs-list.visible{display:block}
+.approval-card-open-zone{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  border:0;
+  padding:0;
+  margin:0;
+  background:transparent;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.approval-card-open-zone:focus-visible{
+  outline:2px solid rgba(222,196,138,.65);
+  outline-offset:-3px;
+  border-radius:inherit;
+}
+.approval-card-actions,
+.approval-focus-close{
+  position:relative;
+  z-index:3;
+}
+.approval-side:hover{
+  box-shadow:0 24px 58px rgba(40,28,18,.18);
+  border-color:rgba(198,150,78,.52);
+}
+.approval-side .approval-kicker{
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#d3a75f;
+}
+.approval-side-status{
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  margin-top:11px;
+  padding:7px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  color:#eadbc4;
+  font-size:7px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+.approval-side h3{
+  margin:20px 0 4px;
+  font-family:"Cormorant Garamond",serif;
+  font-size:36px;
+  line-height:.98;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.approval-side-amount{
+  font-family:"Cormorant Garamond",serif;
+  font-size:48px;
+  line-height:1;
+  color:#dec48a;
+  margin:6px 0 20px;
+}
+.approval-side-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:12px;
+  overflow:hidden;
+}
+.approval-side-grid div{
+  padding:13px 11px;
+  background:rgba(255,255,255,.045);
+  min-width:0;
+}
+.approval-side-grid small{
+  display:block;
+  font-size:6px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#bdb2a5;
+  margin-bottom:5px;
+  white-space:normal;
+}
+.approval-side-grid strong{
+  display:block;
+  min-width:0;
+  max-width:100%;
+  font-size:clamp(7.5px,.78vw,9px);
+  line-height:1.3;
+  font-weight:600;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.approval-doc-state{
+  margin-top:15px;
+  padding:13px;
+  border-radius:11px;
+  background:rgba(222,196,138,.10);
+  border:1px solid rgba(222,196,138,.18);
+  color:#eadbc4;
+  font-size:9px;
+  line-height:1.5;
+}
+.approval-doc-state strong{
+  display:block;
+  margin-bottom:5px;
+  color:#dec48a;
+  font-size:6.5px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+.approval-card-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  margin-top:auto;
+  padding-top:16px;
+}
+.approval-card-actions button{
+  width:min(220px,78%);
+  border:0;
+  border-radius:999px;
+  padding:11px 18px;
+  font-size:8px;
+  line-height:1;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.10);
+}
+.approval-card-actions .approval-proceed{background:#6F89A8;color:#fff}
+.approval-card-actions .approval-more{background:#B08A57;color:#fff}
+.approval-side-note{
+  margin-top:10px;
+  font-size:7px;
+  line-height:1.45;
+  color:#9c8e81;
+  text-align:center;
+}
+.approval-focus-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:490;
+  background:rgba(18,14,10,.48);
+  backdrop-filter:blur(5px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .22s ease,visibility .22s ease;
+}
+.approval-focus-backdrop.show{
+  opacity:1;
+  visibility:visible;
+}
+.approval-side.focused .approval-card-open-zone{
+  pointer-events:none;
+}
+.approval-side.focused{
+  position:fixed;
+  left:50%;
+  top:50%;
+  margin:0;
+  transform:translate(-50%,-50%) scale(1.015);
+  z-index:500;
+  box-shadow:0 34px 90px rgba(0,0,0,.40);
+  border-color:rgba(222,196,138,.55);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.approval-side.focused:hover{
+  transform:translate(-50%,-50%) scale(1.015);
+  box-shadow:0 34px 90px rgba(0,0,0,.40);
+}
+.approval-focus-close{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  font-size:17px;
+  cursor:pointer;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .18s ease;
+}
+.approval-side.focused .approval-focus-close{
+  opacity:1;
+  pointer-events:auto;
+}
+.approval-action-status{
+  min-height:17px;
+  margin-top:8px;
+  text-align:center;
+  font-size:8px;
+  color:#dec48a;
+}
+.approval-workspace{
+  display:none;
+  margin-top:24px;
+  padding-top:26px;
+  border-top:1px solid rgba(23,19,15,.08);
+}
+.approval-workspace-head{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin-bottom:16px;
+  text-align:center;
+}
+.approval-workspace-head>div{width:100%;text-align:center}
+.approval-workspace-head .eyebrow{text-align:center}
+.approval-workspace-head h2{
+  margin:4px auto 0;
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(24px,3.2vw,32px);
+  line-height:1.05;
+  font-weight:400;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.approval-workspace-head p{
+  margin:0 auto;
+  max-width:680px;
+  font-size:10px;
+  line-height:1.55;
+  color:var(--muted);
+  text-align:center;
+}
+.advisor-chat{
+  background:#fff;
+  border:1px solid rgba(23,19,15,.08);
+  border-radius:15px;
+  padding:18px;
+  box-shadow:0 10px 28px rgba(40,28,18,.04);
+}
+.chat-history{
+  display:grid;
+  gap:8px;
+  margin-bottom:14px;
+}
+.chat-bubble{
+  width:fit-content;
+  max-width:78%;
+  padding:10px 12px;
+  border-radius:12px;
+  font-size:9px;
+  line-height:1.5;
+}
+.chat-bubble.advisor{
+  background:#17130f;
+  color:#fff;
+  border-bottom-left-radius:4px;
+}
+.chat-bubble.client{
+  margin-left:auto;
+  background:#17130f;
+  color:#fff;
+  border-bottom-right-radius:4px;
+}
+/* Only newly composed chat bubbles receive transient delivery feedback. */
+.chat-bubble.chat-outgoing{animation:tfcChatArrive .2s ease-out both}
+@keyframes tfcChatArrive{
+  from{opacity:.5;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.chat-delivery{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  margin-top:5px;
+  font-size:8px;
+  color:rgba(255,255,255,.75);
+}
+.chat-delivery.sending::before{
+  content:'';
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+  animation:tfcChatPulse .9s ease-in-out infinite;
+}
+@keyframes tfcChatPulse{
+  50%{opacity:.35;transform:scale(.65)}
+}
+.chat-delivery.failed{color:#ffd9cc}
+.chat-delivery button{
+  border:0;
+  padding:0;
+  background:transparent;
+  color:#fff;
+  font:inherit;
+  text-decoration:underline;
+  cursor:pointer;
+}
+@media(prefers-reduced-motion:reduce){
+  .chat-bubble.chat-outgoing,.chat-delivery.sending::before{animation:none}
+}
+.chat-compose{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:9px;
+  padding:7px;
+  border:1px solid rgba(23,19,15,.10);
+  border-radius:999px;
+  background:#fbf7f0;
+}
+.chat-compose input{
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  padding:8px 10px;
+  font-size:10px;
+  color:#17130f;
+}
+.chat-compose button{
+  border:0;
+  border-radius:999px;
+  padding:9px 16px;
+  background:#17130f;
+  color:#fff;
+  font-size:7px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.requested-docs-list{
+  display:none;
+  margin-top:14px;
+  background:#fff;
+  border:1px solid rgba(185,137,63,.20);
+  border-radius:15px;
+  padding:18px;
+}
+.requested-docs-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:11px;
+}
+.requested-docs-top h3{
+  margin:0;
+  font-family:"Cormorant Garamond",serif;
+  font-size:25px;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.requested-count{
+  padding:6px 9px;
+  border-radius:999px;
+  background:#fff5e5;
+  color:#9b7137;
+  font-size:6.5px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.requested-doc-item{
+  display:grid;
+  grid-template-columns:28px 1fr auto;
+  align-items:center;
+  gap:11px;
+  padding:11px 0;
+  border-top:1px solid rgba(23,19,15,.07);
+}
+.requested-doc-item:first-of-type{border-top:0}
+.requested-doc-icon{
+  width:28px;
+  height:28px;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  background:#f4eadc;
+  color:#9b7137;
+  font-size:12px;
+}
+.requested-doc-copy strong{
+  display:block;
+  font-size:9px;
+  font-weight:600;
+  margin-bottom:3px;
+}
+.requested-doc-copy span{
+  display:block;
+  font-size:7.5px;
+  line-height:1.4;
+  color:var(--muted);
+}
+.requested-doc-upload{
+  border:1px solid rgba(23,19,15,.10);
+  background:#fffaf3;
+  color:#17130f;
+  border-radius:999px;
+  padding:8px 12px;
+  font-size:6.5px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+.requested-doc-upload.selected{
+  background:#edf6f0;
+  color:#2f855a;
+  border-color:rgba(47,133,90,.22);
+}
+.internal{display:none;margin-top:28px;border-top:1px solid rgba(23,19,15,.08);padding-top:30px}
+.internal.show{display:block;animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.internal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.internal-head>div:first-child{flex:1;text-align:center}
+.internal-head h2{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:38px;text-transform:uppercase;margin:3px 0}
+.internal-head p{font-size:12px;color:#17130f;margin:5px auto 0;line-height:1.55;font-weight:600;max-width:680px}
+.close{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 auto 18px;max-width:940px}
+.task,.task-confirm{
+  min-height:116px;
+  padding:16px 14px;
+  border:1px solid rgba(98,78,57,.16);
+  background:#fff;
+  border-radius:13px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  text-align:center;
+  transition:.16s ease;
+}
+.task{cursor:pointer}
+.task:hover,.task.active{border-color:#b78a49;background:#fffaf3;box-shadow:0 0 0 3px rgba(185,137,63,.06)}
+.task-confirm{border-color:rgba(183,138,73,.42);background:#fffaf3}
+.task-confirm.complete{border-color:rgba(47,133,90,.30);background:#f3faf5}
+#taskUpload{
+  border-color:rgba(24,119,242,.18);
+  background:#f2f6fc;
+}
+#taskUpload:hover,
+#taskUpload.active{
+  border-color:rgba(24,119,242,.34);
+  background:#eaf2fd;
+  box-shadow:none;
+}
+#taskUpload small{color:#4f78a8}
+#taskUpload strong{color:#17130f}
+#taskUpload:disabled{
+  opacity:.60;
+  background:#f3f6fa;
+}
+.task small,.task-confirm small{display:block;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#9b763f;margin-bottom:4px;font-weight:700}
+.task strong,.task-confirm strong{font-family:"DM Sans",sans-serif;font-size:15px;line-height:1.25;font-weight:700;text-transform:none;color:#17130f}
+.task-confirm .crm-primary-action{
+  width:min(190px,100%);
+  margin:8px auto 0;
+  padding:10px 13px;
+  background:#17130f;
+  font-size:7.5px;
+}
+.task-confirm.complete .crm-primary-action{background:#2f855a;opacity:1}
+.task-confirm #signatureActionMsg{margin-top:4px;min-height:0;font-size:7px}
+.task:disabled{opacity:.48;cursor:not-allowed}
+.sign-next-note{
+  margin:12px auto 0;
+  padding:11px 14px;
+  max-width:560px;
+  border-radius:10px;
+  background:#fbf7f0;
+  color:#17130f;
+  text-align:center;
+  font-size:9px;
+  line-height:1.5;
+  font-weight:600;
+}
+.panel{display:none;background:#fff;border:1px solid rgba(23,19,15,.08);border-radius:14px;padding:20px}
+.panel.show{display:block}
+.panel h3{font-family:"Cormorant Garamond",serif;font-size:29px;font-weight:400;text-transform:uppercase;margin:0 0 8px}
+.panel>p{font-size:11px;line-height:1.65;color:var(--muted);margin:0 0 16px}
+.adobe{height:920px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.adobe iframe{display:block;width:100%;height:100%;min-width:0!important;border:0}
+#uploadPanel{
+  text-align:center;
+}
+#uploadPanel>h3{
+  text-align:center;
+  margin-left:auto;
+  margin-right:auto;
+}
+#uploadPanel>p{
+  max-width:720px;
+  margin-left:auto;
+  margin-right:auto;
+  text-align:center;
+}
+.upload-zone{
+  width:min(850px,100%);
+  margin:0 auto;
+  border:1px dashed rgba(145,111,69,.42);
+  border-radius:12px;
+  padding:32px 28px 28px;
+  text-align:center;
+  background:#fbf8f3;
+}
+.upload-zone strong{
+  display:block;
+  font-family:"Cormorant Garamond",serif;
+  font-size:26px;
+  font-weight:400;
+  text-transform:uppercase;
+  margin:0 auto 7px;
+  text-align:center;
+}
+.upload-zone p{
+  max-width:620px;
+  margin:0 auto;
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+  text-align:center;
+}
+.upload-zone input[type="file"]{
+  display:block;
+  width:min(430px,100%);
+  margin:18px auto 0;
+  padding:7px;
+  border:1px solid rgba(23,19,15,.10);
+  border-radius:9px;
+  background:#fff;
+  color:#4b4138;
+  font-size:11px;
+}
+.upload-zone input[type="file"]::file-selector-button{
+  margin-right:10px;
+  border:0;
+  border-radius:7px;
+  padding:9px 13px;
+  background:#17130f;
+  color:#fff;
+  font:inherit;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.04em;
+  cursor:pointer;
+}
+#statementUploadBtn{
+  margin-left:auto;
+  margin-right:auto;
+}
+#statementUploadMsg{
+  max-width:620px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.file-list{
+  width:min(720px,100%);
+  margin:16px auto 0;
+  text-align:left;
+}
+.file-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(23,19,15,.07);font-size:11px}
+.file-item:last-child{border-bottom:0}
+.progress{
+  width:min(720px,94%);
+  height:7px;
+  border-radius:999px;
+  background:#e9e2d8;
+  margin:18px auto 0;
+  overflow:hidden;
+}
+.progress i{display:block;height:100%;width:0;background:#6f89a8;transition:.25s ease}
+.local-note{
+  max-width:760px;
+  margin:13px auto 0;
+  text-align:center;
+  font-size:9px;
+  line-height:1.6;
+  color:#9b8d7d;
+}
+@media(min-width:761px){
+  .route{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform}
+  .route.dragging{cursor:grabbing}
+  .route img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+}
+
+
+/* Final mobile composition: compact side-by-side preview, full details on focus */
+
+
+
+
+
+/* Mobile alignment + TFC application-step fix */
+
+
+
+
+
+/* Portal stabilization */
+
+/* Canonical mobile layout — keep all core mobile behavior in this block. */
+@media(max-width:760px){
+  html,
+  body{
+    width:100%;
+    max-width:100%;
+    overflow-x:hidden;
+    background:#f6efe5;
+  }
+  html{overscroll-behavior-x:none}
+  body{
+    min-height:100dvh;
+    overflow-y:auto;
+    overscroll-behavior-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .shell{
+    width:100%;
+    margin:0;
+    min-height:100dvh;
+    border-radius:0;
+    border-left:0;
+    border-right:0;
+    box-shadow:none;
+    overflow:visible;
+  }
+  .top{
+    padding:16px 18px 14px;
+    align-items:flex-start;
+    min-height:auto;
+  }
+  .brand{
+    font-size:clamp(17px,4.9vw,22px)!important;
+    line-height:1!important;
+    max-width:none;
+    white-space:nowrap;
+    letter-spacing:-.01em;
+  }
+  .tag{
+    margin-top:7px!important;
+    font-size:6.5px!important;
+    letter-spacing:.18em!important;
+  }
+  .sample{
+    font-size:6.5px;
+    letter-spacing:.10em;
+    padding:7px 9px;
+    white-space:nowrap;
+  }
+  .criteria-modal,
+  .approval-focus-backdrop{
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+
+  .content{padding:20px 12px 30px}
+  .hero{margin-bottom:18px;max-width:none}
+  .eyebrow{
+    font-size:6.8px;
+    letter-spacing:.18em;
+    margin-bottom:8px;
+  }
+  .hero h1{
+    font-size:clamp(25px,7.1vw,34px)!important;
+    line-height:1!important;
+    margin:0 0 9px!important;
+    max-width:none;
+    white-space:nowrap;
+    letter-spacing:-.025em;
+  }
+  .hero p{
+    font-size:10px!important;
+    line-height:1.5!important;
+    max-width:95%;
+  }
+
+  .funding-row{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    align-items:start;
+    overflow:hidden;
+  }
+  .funding-row .deck-wrap{
+    width:100%;
+    min-width:0;
+    max-width:none;
+    margin:0;
+    touch-action:pan-y pinch-zoom;
+  }
+  .funding-row .route-grid{
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:318px;
+    margin:0;
+    touch-action:pan-y pinch-zoom;
+    overscroll-behavior-x:none;
+  }
+  .funding-row .route{
+    top:9px;
+    right:0;
+    bottom:auto;
+    left:0;
+    width:100%;
+    max-width:100%;
+    height:300px;
+    min-height:0!important;
+    margin:0;
+    padding:14px 12px;
+    border-radius:17px;
+    touch-action:pan-y pinch-zoom;
+  }
+  .funding-row .route-logo{
+    gap:7px;
+    margin-bottom:9px;
+    min-width:0;
+  }
+  .funding-row .route-logo>div,
+  .funding-row .route-logo img{
+    width:31px!important;
+    height:31px!important;
+    min-width:31px!important;
+    flex:0 0 31px;
+    border-radius:9px!important;
+  }
+  .funding-row .route-logo>div{
+    padding:0!important;
+    font-size:12px!important;
+    line-height:1!important;
+  }
+  .funding-row .route-logo img{padding:4px!important}
+  .funding-row .route-logo strong{
+    min-width:0;
+    font-size:6.3px;
+    line-height:1.15;
+    letter-spacing:.02em;
+    white-space:normal;
+    overflow-wrap:normal;
+  }
+  .funding-row .route.tfc .route-logo strong{
+    font-size:5.6px;
+    letter-spacing:.02em;
+  }
+  .funding-row .route .route-kicker{
+    font-size:5px;
+    letter-spacing:.10em;
+  }
+  .funding-row .route h2{
+    font-size:20px!important;
+    line-height:1!important;
+    margin:7px 0 5px;
+  }
+  .funding-row .route p{
+    font-size:7.5px!important;
+    line-height:1.35!important;
+    max-width:100%;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .funding-row .card-actions{
+    gap:6px;
+    margin:8px 0;
+  }
+  .funding-row .card-action{
+    width:94%;
+    padding:8px 6px;
+    font-size:6.4px;
+  }
+  .funding-row .route .arrow{display:none}
+
+  .route.swipe-left{transform:translate(-58%,6px) rotate(-3deg)!important}
+  .route.swipe-right{transform:translate(58%,6px) rotate(3deg)!important}
+  .route[data-pos="1"]{transform:translateY(10px) scale(.97)}
+  .route[data-pos="2"]{transform:translateY(18px) scale(.94)}
+  .route[data-pos="3"]{transform:translateY(25px) scale(.91)}
+  .route[data-pos="hidden"]{transform:translateY(34px) scale(.89)}
+
+  .carousel-controls{margin-top:0;gap:10px}
+  .carousel-arrow{width:32px;height:32px;font-size:14px}
+  .carousel-dot{width:6px;height:6px}
+  .carousel-dot.active{width:18px}
+  .swipe-hint{
+    margin-top:7px;
+    font-size:5.8px;
+    letter-spacing:.10em;
+  }
+  .deck-status{
+    margin-top:3px;
+    font-size:7px;
+  }
+
+  .approval-side{
+    width:100%;
+    height:300px;
+    padding:14px 12px;
+    border-radius:17px;
+  }
+  .approval-side.visible:not(.focused){margin:9px 0 0}
+  .approval-side .approval-kicker{
+    font-size:5.4px;
+    letter-spacing:.12em;
+    flex:0 0 auto;
+  }
+  .approval-side-status{
+    margin-top:6px;
+    padding:5px 7px;
+    font-size:5.1px;
+    letter-spacing:.06em;
+    flex:0 0 auto;
+  }
+  .approval-side h3{
+    font-size:19px;
+    line-height:1;
+    margin:10px 0 3px;
+    flex:0 0 auto;
+  }
+  .approval-side-amount{
+    font-size:29px;
+    line-height:1;
+    margin:3px 0 7px;
+    flex:0 0 auto;
+  }
+  .approval-side:not(.focused) .approval-side-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:1px;
+    flex:0 0 auto;
+    border-radius:8px;
+  }
+  .approval-side:not(.focused) .approval-side-grid div{
+    min-height:27px;
+    padding:4px 5px;
+  }
+  .approval-side:not(.focused) .approval-side-grid small{
+    font-size:3.7px;
+    line-height:1.05;
+    margin-bottom:2px;
+    letter-spacing:.06em;
+  }
+  .approval-side:not(.focused) .approval-side-grid strong{
+    font-size:5.8px;
+    line-height:1.1;
+    overflow-wrap:normal;
+    word-break:normal;
+  }
+  .approval-side:not(.focused) .approval-doc-state{
+    flex:0 0 auto;
+    margin-top:4px;
+    padding:5px 6px;
+    font-size:5.5px;
+    line-height:1.2;
+  }
+  .approval-side:not(.focused) .approval-doc-state strong{
+    font-size:4.8px;
+    margin-bottom:2px;
+  }
+  .approval-side:not(.focused) .approval-doc-state #approvalDocsSummary{
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  }
+  .approval-side:not(.focused) .approval-card-actions{
+    flex:0 0 auto;
+    gap:4px;
+    padding-top:5px;
+    margin-top:auto;
+  }
+  .approval-side:not(.focused) .approval-card-actions button{
+    width:96%;
+    padding:7px 6px;
+    font-size:5.9px;
+  }
+  .approval-action-status{display:none}
+  .approval-side-note{display:none}
+
+  .approval-side.focused{
+    width:min(90vw,390px);
+    height:min(84vh,520px);
+    margin:0;
+    padding:20px 18px;
+  }
+  .approval-side.focused .approval-side-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  .approval-side.focused h3{font-size:31px}
+  .approval-side.focused .approval-side-amount{
+    font-size:40px;
+    margin-bottom:14px;
+  }
+  .approval-side.focused .approval-side-grid div{
+    min-height:48px;
+    padding:10px 9px;
+  }
+  .approval-side.focused .approval-side-grid small{font-size:5.5px}
+  .approval-side.focused .approval-side-grid strong{
+    font-size:8.5px;
+    line-height:1.25;
+  }
+  .approval-side.focused .approval-doc-state{
+    margin-top:10px;
+    padding:10px;
+    font-size:8px;
+  }
+  .approval-side.focused .approval-doc-state #approvalDocsSummary{
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+  }
+  .approval-side.focused .approval-card-actions{
+    gap:7px;
+    padding-top:10px;
+  }
+  .approval-side.focused .approval-card-actions button{
+    width:min(210px,82%);
+    padding:10px 14px;
+    font-size:7px;
+  }
+  .approval-side.focused .approval-action-status{
+    display:block;
+    min-height:10px;
+    margin-top:4px;
+    font-size:5.5px;
+  }
+
+  .approval-workspace-head{
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:6px;
+    text-align:center;
+  }
+  .approval-workspace-head h2{
+    width:100%;
+    max-width:100%;
+    font-size:clamp(18px,5.1vw,25px);
+    white-space:nowrap;
+    letter-spacing:-.02em;
+    text-wrap:balance;
+  }
+  .approval-workspace-head p{
+    max-width:92%;
+    text-align:center;
+  }
+  .chat-compose{grid-template-columns:minmax(0,1fr) auto}
+  .requested-doc-item{
+    grid-template-columns:24px minmax(0,1fr);
+  }
+  .requested-doc-upload{
+    grid-column:2;
+    justify-self:start;
+    min-width:92px;
+    text-align:center;
+  }
+  .approval-workspace.visible .requested-docs-list.visible{
+    display:block!important;
+    visibility:visible;
+  }
+
+  .helper{
+    margin-top:13px!important;
+    font-size:7.5px!important;
+    line-height:1.45!important;
+  }
+
+  .internal-head{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .task-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+    align-items:stretch;
+  }
+  .task-grid .task,
+  .task-grid .task-confirm{
+    width:100%;
+    min-height:78px;
+    min-width:0;
+    margin:0;
+    padding:12px 14px;
+    gap:4px;
+    align-items:center;
+  }
+  .task-grid .task small,
+  .task-grid .task-confirm small{
+    font-size:6.5px;
+    letter-spacing:.11em;
+    margin-bottom:3px;
+  }
+  .task-grid .task strong,
+  .task-grid .task-confirm strong{
+    display:block;
+    font-size:14px;
+    line-height:1.15;
+    white-space:normal;
+  }
+  .task-confirm .crm-primary-action{
+    width:min(220px,100%);
+    margin-top:7px;
+    font-size:7px;
+  }
+
+  .panel{padding:14px!important}
+  #uploadPanel.show{
+    display:block!important;
+    visibility:visible;
+    opacity:1;
+  }
+  #uploadPanel .upload-zone{
+    display:block;
+    width:100%;
+    padding:20px 14px;
+    border-radius:12px;
+  }
+  #uploadPanel .upload-zone strong{font-size:22px}
+  #uploadPanel .upload-zone p{
+    font-size:9px;
+    line-height:1.5;
+  }
+  #uploadPanel .upload-zone input{
+    width:100%;
+    margin-top:14px;
+  }
+
+  .adobe{
+    width:100%;
+    height:980px;
+    overflow:hidden;
+    border-radius:10px;
+  }
+  .adobe iframe{
+    display:block;
+    width:100%!important;
+    min-width:0!important;
+    height:100%!important;
+    border:0;
+  }
+}
+
+@media(max-width:390px){
+  .approval-workspace-head h2{
+    font-size:clamp(17px,4.8vw,21px)!important;
+    white-space:normal;
+    line-height:1.08;
+    max-width:94vw;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .brand{font-size:16px!important}
+  .sample{font-size:5.8px;padding:6px 7px}
+  .hero h1{
+    font-size:24px!important;
+    white-space:normal;
+    max-width:100%;
+  }
+  .funding-row{gap:6px}
+  .funding-row .route,
+  .approval-side{height:292px}
+  .funding-row .route-grid{height:310px}
+  .funding-row .route h2{font-size:18px!important}
+  .approval-side h3{font-size:17px}
+  .approval-side-amount{font-size:28px}
+  .task-grid .task{
+    height:68px;
+    min-height:68px;
+    padding:10px 8px;
+  }
+  .task-grid .task strong{font-size:13px}
+  .task-grid .task span{font-size:12px}
+}
+
+.crm-primary-action{
+  display:block;
+  width:min(280px,100%);
+  margin:14px auto 0;
+  border:0;
+  border-radius:999px;
+  padding:11px 16px;
+  background:#6F89A8;
+  color:#fff;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.crm-primary-action:disabled{opacity:.55;cursor:not-allowed}
+.crm-action-msg{
+  min-height:16px;
+  margin-top:8px;
+  text-align:center;
+  font-size:8px;
+  line-height:1.45;
+  color:#7a6d60;
+}
+.crm-action-msg.success{color:#2f855a}
+.crm-action-msg.error{color:#a13f33}
+@media(max-width:760px){
+  .crm-primary-action{
+    width:100%;
+    padding:10px 12px;
+    font-size:7px;
+  }
+  .crm-action-msg{font-size:7px}
+}
+
+
+
+
+
+.approval-side.focused{
+  left:var(--approval-focus-center-x,50%);
+  top:var(--approval-focus-center-y,50%);
+  transform:translate(-50%,-50%) scale(1.015);
+}
+.approval-side.focused:hover{
+  transform:translate(-50%,-50%) scale(1.015);
+}
+
+/* Keep action feedback visible even before the Snapshot is opened. */
+.approval-side:not(.focused) .approval-action-status{
+  display:block;
+  min-height:14px;
+  margin-top:5px;
+  font-size:7px;
+  line-height:1.25;
+  color:#dec48a;
+}
+
+@media(max-width:760px){
+  .approval-side:not(.focused) .approval-action-status{
+    display:block;
+    min-height:10px;
+    margin-top:3px;
+    font-size:5px;
+    line-height:1.15;
+  }
+}
+
+
+.candidate-login-screen{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  min-height:100vh;
+  overflow:auto;
+  background:
+    radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+    linear-gradient(180deg,#f8f1e7 0%,#f4eadc 100%);
+  color:#17130f;
+}
+.candidate-login-top{
+  height:68px;
+  padding:0 5vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  border-bottom:1px solid rgba(23,19,15,.13);
+  background:rgba(248,241,231,.96);
+  backdrop-filter:blur(8px);
+}
+.candidate-login-brand{
+  font-family:"Cormorant Garamond",serif;
+  font-weight:300;
+  text-transform:uppercase;
+  font-size:24px;
+  line-height:1;
+}
+.candidate-login-tag{
+  margin-top:5px;
+  color:#9b763f;
+  font-size:7px;
+  font-weight:600;
+  letter-spacing:.20em;
+  text-transform:uppercase;
+}
+.candidate-login-secure{
+  padding:8px 12px;
+  border:1px solid rgba(23,19,15,.12);
+  border-radius:999px;
+  background:rgba(255,255,255,.48);
+  color:#786f65;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.candidate-login-stage{
+  width:min(440px,92vw);
+  margin:72px auto 48px;
+}
+.candidate-login{
+  padding:30px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid rgba(23,19,15,.06);
+  box-shadow:0 22px 60px rgba(0,0,0,.12);
+}
+.candidate-login-eyebrow{
+  margin-bottom:9px;
+  color:#c6964e;
+  text-align:center;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+}
+.candidate-login h1{
+  margin:0 0 8px;
+  text-align:center;
+  font-family:"Cormorant Garamond",serif;
+  font-size:38px;
+  line-height:1;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.candidate-login>p{
+  margin:0;
+  text-align:center;
+  color:#786f65;
+  font-size:13px;
+  line-height:1.6;
+}
+.candidate-field{margin-top:16px}
+.candidate-field label{
+  display:block;
+  margin-bottom:7px;
+  font-size:10px;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.candidate-field input{
+  width:100%;
+  padding:13px;
+  border:1px solid #d4c8bb;
+  border-radius:7px;
+  background:#fbf7f0;
+  color:#17130f;
+  outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.candidate-field input:focus{
+  border-color:#c6964e;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(198,150,78,.10);
+}
+.candidate-login-button{
+  width:100%;
+  margin-top:20px;
+  border:0;
+  border-radius:999px;
+  padding:14px;
+  background:#17130f;
+  color:#fff;
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.12em;
+  cursor:pointer;
+}
+.candidate-login-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-login-divider{display:flex;align-items:center;gap:12px;margin:17px 0 14px;color:#786f65;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.candidate-login-divider:before,.candidate-login-divider:after{content:"";height:1px;flex:1;background:#e7ded2}
+.candidate-google-button{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d4c8bb;border-radius:999px;padding:13px;background:#fff;color:#17130f;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em}
+.candidate-google-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-google-button svg{height:18px;width:18px;flex:none}
+.candidate-google-button:hover{background:#fbf7f0}
+.candidate-login-message{
+  min-height:18px;
+  margin-top:12px;
+  color:#a13f33;
+  font-size:12px;
+  line-height:1.6;
+  text-align:center;
+}
+.candidate-login-message.success{color:#2f855a}
+.candidate-login-foot{
+  margin-top:16px;
+  text-align:center;
+  color:#8b8176;
+  font-size:9px;
+  line-height:1.6;
+}
+.candidate-top-actions{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.candidate-logout{
+  border:1px solid rgba(23,19,15,.12);
+  border-radius:999px;
+  padding:8px 11px;
+  background:#fff;
+  color:#17130f;
+  font-size:7px;
+  font-weight:600;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+/* One coordinated login → dashboard transition. Only the shell fades/moves
+   on first entry; lender deck swipe animation remains completely untouched. */
+#portalShell.portal-entering{
+  opacity:0;
+  transform:translate3d(0,12px,0) scale(.994);
+  pointer-events:none;
+}
+#portalShell.portal-entered{
+  opacity:1;
+  transform:none;
+  transition:opacity .42s cubic-bezier(.2,.7,.2,1),
+    transform .52s cubic-bezier(.2,.7,.2,1);
+}
+#portalBoot.portal-leaving{
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+#portalBoot .portal-boot-inner{
+  animation:tfcBootArrival .42s ease both;
+}
+@keyframes tfcBootArrival{
+  from{opacity:.55;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #portalShell.portal-entered,#portalBoot.portal-leaving{
+   transition:none!important;
+ }
+ #portalBoot .portal-boot-inner{animation:none}
+}
+/* Stabilize first render. Keep approval and lender swipe animations unchanged once loaded. */
+#portalShell.portal-initializing .approval-side,
+#portalShell.portal-initializing .route,
+#portalShell.portal-initializing .funding-row,
+#portalShell.portal-initializing .deck-wrap{
+  transition:none!important;
+  animation:none!important;
+}
+#candidateLogin[hidden],
+#portalShell[hidden],
+#portalBoot[hidden]{display:none!important}
+.portal-boot{
+  position:fixed;
+  inset:0;
+  z-index:600;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+    linear-gradient(180deg,#f8f1e7 0%,#f4eadc 100%);
+}
+.portal-boot-inner{text-align:center;padding:28px}
+.portal-boot-brand{
+  font-family:"Cormorant Garamond",serif;
+  font-size:28px;
+  font-weight:300;
+  text-transform:uppercase;
+}
+.portal-boot-text{
+  margin-top:9px;
+  color:#786f65;
+  font-size:9px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+@media(max-width:760px){
+  .candidate-login-top{height:62px;padding:0 18px}
+  .candidate-login-brand{font-size:19px}
+  .candidate-login-tag{font-size:5.8px;letter-spacing:.16em}
+  .candidate-login-secure{font-size:6px;padding:7px 8px}
+  .candidate-login-stage{margin:34px auto 30px}
+  .candidate-login{padding:24px 20px}
+  .candidate-login h1{font-size:31px}
+  .candidate-top-actions{gap:6px}
+  .candidate-logout{font-size:5.8px;padding:7px 8px}
+}
+
+
+/* Current live-portal requested-document pattern */
+.current-requested-layout{
+  padding:24px;
+  background:#fff;
+  border:1px solid rgba(23,19,15,.08);
+  border-radius:14px;
+}
+.current-requested-layout .requested-kicker{
+  margin-bottom:7px;
+  color:#c6964e;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.current-requested-layout h3{
+  margin:0 0 14px;
+  font-family:"Cormorant Garamond",serif;
+  font-size:28px;
+  line-height:1;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.requested-request-box{
+  margin:0 0 14px;
+  padding:14px 16px;
+  border-left:3px solid #c6964e;
+  background:#fbf7f0;
+  color:#4f473f;
+  font-size:11px;
+  line-height:1.6;
+  white-space:pre-wrap;
+}
+.requested-upload-row{
+  display:grid;
+  grid-template-columns:180px minmax(0,1fr);
+  gap:10px;
+}
+.requested-upload-row select,
+.requested-upload-row input{
+  width:100%;
+  min-width:0;
+  padding:11px;
+  border:1px solid rgba(23,19,15,.13);
+  border-radius:9px;
+  background:#fff;
+  color:#17130f;
+  font-size:10px;
+}
+.requested-upload-main{
+  width:100%;
+  margin-top:12px;
+  border:0;
+  border-radius:999px;
+  padding:12px 14px;
+  background:#17130f;
+  color:#fff;
+  font-size:7px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.requested-upload-main:disabled{opacity:.55;cursor:not-allowed}
+.requested-upload-msg{
+  min-height:16px;
+  margin-top:9px;
+  color:#786f65;
+  font-size:9px;
+  line-height:1.45;
+}
+@media(max-width:760px){
+  .current-requested-layout{padding:18px 14px}
+  .current-requested-layout h3{font-size:24px}
+  .requested-upload-row{grid-template-columns:1fr}
+  .requested-request-box{font-size:9px}
+}
+
+
+/* Responsive split-screen desktop/tablet layout.
+   Keeps lender + approval side-by-side while allowing both cards to shrink. */
+@media (min-width:761px) and (max-width:1120px){
+  .shell{
+    width:calc(100vw - 20px);
+    margin:10px auto 28px;
+    min-height:calc(100vh - 38px);
+    border-radius:18px;
+  }
+
+  .top{
+    padding:20px 22px 18px;
+    gap:12px;
+  }
+  .brand{font-size:clamp(20px,2.8vw,26px)}
+  .tag{font-size:7px}
+  .candidate-top-actions{gap:7px}
+  .sample{font-size:7px;padding:7px 9px}
+  .candidate-logout{font-size:6px;padding:7px 9px}
+
+  .content{
+    padding:28px 22px 34px;
+  }
+  .hero{
+    max-width:680px;
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(34px,5vw,46px);
+  }
+  .hero p{
+    font-size:10.5px;
+  }
+
+  .funding-row{
+    width:100%;
+    max-width:100%;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:14px;
+    align-items:start;
+    overflow:visible;
+  }
+
+  .funding-row .deck-wrap{
+    width:100%;
+    max-width:none;
+    min-width:0;
+    margin:0;
+  }
+
+  .funding-row .route-grid{
+    width:100%;
+    height:472px;
+    min-width:0;
+  }
+
+  .funding-row .route{
+    width:100%;
+    max-width:100%;
+    height:442px;
+    padding:20px 18px;
+  }
+
+  .funding-row .route-logo{
+    margin-bottom:12px;
+  }
+  .funding-row .route-logo>div,
+  .funding-row .route-logo img{
+    width:48px!important;
+    height:48px!important;
+    min-width:48px!important;
+    flex:0 0 48px;
+  }
+  .funding-row .route-logo strong{
+    font-size:7.5px;
+    line-height:1.2;
+    min-width:0;
+    white-space:normal;
+  }
+  .funding-row .route h2{
+    font-size:clamp(25px,3.5vw,33px);
+  }
+  .funding-row .route p{
+    font-size:9.5px;
+    line-height:1.45;
+  }
+  .funding-row .card-actions{
+    gap:7px;
+    margin:9px 0 8px;
+  }
+  .funding-row .card-action{
+    width:min(190px,82%);
+    padding:9px 12px;
+    font-size:7px;
+  }
+
+  .approval-side{
+    width:100%;
+    max-width:100%;
+    height:442px;
+    margin:0;
+    padding:20px 18px;
+    min-width:0;
+  }
+  .approval-side h3{
+    margin-top:14px;
+    font-size:clamp(26px,3.5vw,34px);
+  }
+  .approval-side-amount{
+    font-size:clamp(37px,4.8vw,46px);
+    margin:5px 0 14px;
+  }
+  .approval-side-grid div{
+    padding:10px 9px;
+  }
+  .approval-doc-state{
+    margin-top:10px;
+    padding:10px;
+  }
+  .approval-card-actions{
+    gap:7px;
+    padding-top:10px;
+  }
+  .approval-card-actions button{
+    width:min(210px,86%);
+    padding:9px 14px;
+    font-size:7px;
+  }
+
+  .carousel-controls{margin-top:0}
+  .swipe-hint{margin-top:7px}
+  .helper{font-size:9px}
+
+  .approval-workspace{
+    margin-top:20px;
+    padding-top:22px;
+  }
+}
+
+/* Very narrow split-screen desktop: still two columns, but compact. */
+@media (min-width:761px) and (max-width:900px){
+  .content{padding-left:16px;padding-right:16px}
+  .funding-row{gap:10px}
+  .funding-row .route-grid{height:420px}
+  .funding-row .route,
+  .approval-side{
+    height:392px;
+    padding:16px 14px;
+  }
+  .funding-row .route-logo>div,
+  .funding-row .route-logo img{
+    width:40px!important;
+    height:40px!important;
+    min-width:40px!important;
+    flex-basis:40px;
+  }
+  .funding-row .route-logo strong{font-size:6.5px}
+  .funding-row .route .route-kicker{font-size:5.8px}
+  .funding-row .route h2{font-size:25px}
+  .funding-row .route p{font-size:8.5px}
+  .funding-row .card-action{font-size:6.3px;padding:8px 10px}
+
+  .approval-side .approval-kicker{font-size:6px}
+  .approval-side-status{font-size:5.8px;padding:6px 8px}
+  .approval-side h3{font-size:27px}
+  .approval-side-amount{font-size:37px;margin-bottom:10px}
+  .approval-side-grid small{font-size:5px}
+  .approval-side-grid strong{font-size:7px}
+  .approval-doc-state{font-size:7px;line-height:1.35}
+  .approval-card-actions button{font-size:6.2px;padding:8px 10px}
+  .approval-side-note{font-size:6px}
+
+  .current-requested-layout{
+    padding:20px;
+  }
+  .requested-upload-row{
+    grid-template-columns:150px minmax(0,1fr);
+  }
+}
+
+
+/* CRM-driven funding layout:
+   before approval = centered lender deck;
+   after approval = lender deck + Approval Snapshot. */
+.funding-row.no-approval{
+  grid-template-columns:minmax(0,560px)!important;
+  justify-content:center;
+  max-width:560px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.funding-row.no-approval .deck-wrap{
+  width:100%;
+  max-width:560px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.funding-row.has-approval{
+  justify-content:stretch;
+}
+
+@media(max-width:760px){
+  .funding-row.no-approval{
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%;
+    max-width:100%;
+    justify-content:center;
+    overflow:visible;
+  }
+  .funding-row.no-approval .deck-wrap{
+    width:min(100%,390px);
+    max-width:390px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+}
+
+
+/* Final state-specific card sizing/alignment.
+   No approval: retain the original portrait-card proportion.
+   Approval: align Snapshot top edge with the active lender card. */
+.funding-row.no-approval{
+  grid-template-columns:minmax(0,500px)!important;
+  max-width:500px;
+}
+.funding-row.no-approval .deck-wrap,
+.funding-row.no-approval .route-grid{
+  width:100%;
+  max-width:500px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.funding-row.no-approval .route{
+  width:min(460px,100%);
+  max-width:460px;
+  left:50%;
+  right:auto;
+  transform-origin:50% 88%;
+}
+.funding-row.no-approval .route[data-pos="0"]{
+  transform:translateX(-50%) translateY(0) scale(1);
+}
+.funding-row.no-approval .route[data-pos="1"]{
+  transform:translateX(-50%) translateY(10px) scale(.975);
+}
+.funding-row.no-approval .route[data-pos="2"]{
+  transform:translateX(-50%) translateY(18px) scale(.952);
+}
+.funding-row.no-approval .route[data-pos="3"]{
+  transform:translateX(-50%) translateY(25px) scale(.93);
+}
+.funding-row.no-approval .route[data-pos="hidden"]{
+  transform:translateX(-50%) translateY(38px) scale(.91);
+}
+
+@media (min-width:1121px){
+  .funding-row.has-approval .approval-side.visible:not(.focused){
+    margin-top:20px;
+  }
+}
+
+@media (min-width:901px) and (max-width:1120px){
+  .funding-row.has-approval .approval-side.visible:not(.focused){
+    margin-top:15px;
+  }
+}
+
+@media (min-width:761px) and (max-width:900px){
+  .funding-row.has-approval .approval-side.visible:not(.focused){
+    margin-top:14px;
+  }
+}
+
+@media(max-width:760px){
+  .funding-row.no-approval{
+    grid-template-columns:minmax(0,1fr)!important;
+    max-width:100%;
+  }
+  .funding-row.no-approval .deck-wrap,
+  .funding-row.no-approval .route-grid{
+    width:min(100%,390px);
+    max-width:390px;
+  }
+  .funding-row.no-approval .route{
+    width:100%;
+    max-width:100%;
+    left:0;
+    right:0;
+  }
+  .funding-row.no-approval .route[data-pos="0"]{
+    transform:translateY(0) scale(1);
+  }
+  .funding-row.no-approval .route[data-pos="1"]{
+    transform:translateY(10px) scale(.97);
+  }
+  .funding-row.no-approval .route[data-pos="2"]{
+    transform:translateY(18px) scale(.94);
+  }
+  .funding-row.no-approval .route[data-pos="3"]{
+    transform:translateY(25px) scale(.91);
+  }
+  .funding-row.no-approval .route[data-pos="hidden"]{
+    transform:translateY(34px) scale(.89);
+  }
+  .funding-row.has-approval .approval-side.visible:not(.focused){
+    margin-top:9px;
+  }
+}
+
+
+/* Restore native swipe geometry for centered no-approval deck.
+   Center with left/right + auto margins, not translateX, so drag/swipe transforms stay normal. */
+@media(min-width:761px){
+  .funding-row.no-approval .route{
+    width:min(460px,100%);
+    max-width:460px;
+    left:0;
+    right:0;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .funding-row.no-approval .route[data-pos="0"]{
+    transform:translateY(0) scale(1);
+  }
+  .funding-row.no-approval .route[data-pos="1"]{
+    transform:translateY(10px) scale(.975);
+  }
+  .funding-row.no-approval .route[data-pos="2"]{
+    transform:translateY(18px) scale(.952);
+  }
+  .funding-row.no-approval .route[data-pos="3"]{
+    transform:translateY(25px) scale(.93);
+  }
+  .funding-row.no-approval .route[data-pos="hidden"]{
+    transform:translateY(38px) scale(.91);
+  }
+}
+
+/* Seamless Tinder-style lender swipe.
+   The next card is perfectly aligned underneath the active card, with no visible stack. */
+.funding-row .route{
+  transition:transform .28s cubic-bezier(.22,.72,.24,1),opacity .22s ease,box-shadow .22s ease!important;
+  transform-origin:50% 86%!important;
+}
+.funding-row .route[data-pos="0"]{
+  z-index:5!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.funding-row .route[data-pos="1"]{
+  z-index:4!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  opacity:1!important;
+  visibility:visible!important;
+  box-shadow:0 20px 50px rgba(40,28,18,.10)!important;
+}
+.funding-row .route[data-pos="2"],
+.funding-row .route[data-pos="3"],
+.funding-row .route[data-pos="hidden"]{
+  z-index:1!important;
+  transform:translate3d(0,0,0) scale(1)!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+.funding-row .route.dragging{
+  transition:none!important;
+}
+.funding-row .route.swipe-left{
+  transform:translate3d(-112%,0,0) rotate(-2.5deg)!important;
+  opacity:.98!important;
+  visibility:visible!important;
+}
+.funding-row .route.swipe-right{
+  transform:translate3d(112%,0,0) rotate(2.5deg)!important;
+  opacity:.98!important;
+  visibility:visible!important;
+}
+@media(max-width:760px){
+  .funding-row .route.swipe-left{
+    transform:translate3d(-114%,0,0) rotate(-2.5deg)!important;
+  }
+  .funding-row .route.swipe-right{
+    transform:translate3d(114%,0,0) rotate(2.5deg)!important;
+  }
+
+  /* Pre-approval mobile only: slightly taller card, compact fuller action pills. */
+  .funding-row.no-approval .route{
+    height:314px!important;
+  }
+  .funding-row.no-approval .route-grid{
+    height:332px!important;
+  }
+  .funding-row.no-approval .card-action{
+    width:132px!important;
+    min-height:31px;
+    padding:9px 12px!important;
+    font-weight:700;
+  }
+  .funding-row.no-approval .route-logo strong{
+    transform:translateY(2px);
+  }
+  .funding-row.no-approval .card-actions{
+    transform:translateY(16px);
+  }
+  .funding-row.no-approval .route.tfc h2{
+    transform:translateY(3px);
+  }
+}
+
+
+/* TFC Electronic Application modal */
+.tfc-app-overlay{position:fixed;inset:0;z-index:520;display:block;padding:20px;background:rgba(18,14,10,.56);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+.tfc-app-overlay.show{opacity:1;visibility:visible}
+.tfc-app-card{width:min(430px,92vw);height:min(620px,74vh);max-height:74vh;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#fffaf2,#f4e7d5);border:1px solid rgba(185,137,63,.28);box-shadow:0 28px 80px rgba(0,0,0,.32);position:fixed;left:50vw;top:50vh;transform:translate(-50%,-50%)}
+.tfc-app-head{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 22px 15px;border-bottom:1px solid var(--line);background:rgba(255,253,249,.95)}
+.tfc-app-brand{font-family:"Cormorant Garamond",serif;font-size:25px;text-transform:uppercase;line-height:.94}
+.tfc-app-sub{margin-top:6px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#9b763f}
+.tfc-app-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.tfc-app-body{height:calc(100% - 82px);max-height:none;overflow:auto;padding:22px 18px 18px}
+.tfc-app-progress-row{display:flex;justify-content:space-between;gap:12px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8b8177;margin-bottom:10px}
+.tfc-app-back{border:0;background:none;font:600 9px "DM Sans",sans-serif;text-transform:uppercase;color:#7b6548;cursor:pointer;padding:0}
+.tfc-app-bar{height:3px;background:rgba(23,19,15,.10);border-radius:999px;overflow:hidden;margin-bottom:24px}.tfc-app-bar i{display:block;height:100%;width:0;background:var(--gold);transition:.2s}
+.tfc-app-question{text-align:center}.tfc-app-kicker{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9b763f;margin-bottom:8px}
+.tfc-app-question h3{font-family:"Cormorant Garamond",serif;font-size:clamp(11px,3.2vw,16px);font-weight:400;text-transform:uppercase;white-space:nowrap;letter-spacing:.01em;margin:0 0 20px}
+.tfc-app-field{text-align:left}.tfc-app-field label{display:block;margin-bottom:7px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#625950}
+.tfc-app-field input,.tfc-app-field select,.tfc-app-field textarea{width:100%;padding:14px;border:1px solid #cfc3b5;border-radius:10px;background:#fffdf9;font:15px "DM Sans",sans-serif}.tfc-app-field textarea{min-height:88px;resize:vertical}
+.tfc-app-choices{display:grid;gap:10px}.tfc-app-choice{padding:14px;border:1px solid rgba(23,19,15,.12);border-radius:12px;background:#fffdf9;font:500 12px "DM Sans",sans-serif;cursor:pointer}.tfc-app-choice:hover{border-color:var(--gold);background:#fff7eb}
+.tfc-app-primary{width:100%;margin-top:15px;border:0;border-radius:999px;padding:12px 18px;background:#17130f;color:#fff;font:700 9px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.tfc-app-primary:disabled{opacity:.55;cursor:wait}
+.tfc-app-review{text-align:left}.tfc-app-review-title{text-align:center}.tfc-app-review-group{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.tfc-app-review-group>strong{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#9b763f}
+.tfc-app-row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid rgba(23,19,15,.06);font-size:10px}.tfc-app-row span:first-child{color:var(--muted)}
+.tfc-app-consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:10px;line-height:1.45;color:#655a50}
+.tfc-app-sign-tabs{display:flex;gap:8px;margin-top:15px}.tfc-app-sign-tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px;font:700 9px "DM Sans",sans-serif;text-transform:uppercase;cursor:pointer}.tfc-app-sign-tab.active{background:#17130f;color:#fff}
+.tfc-app-signature-wrap{margin-top:12px;border:1px solid #cfc3b5;border-radius:12px;background:#fff;overflow:hidden}.tfc-app-signature-wrap canvas{display:block;width:100%;height:150px;touch-action:none}
+.tfc-app-notice{margin-top:9px;font-size:9px;line-height:1.45;color:#817367}.tfc-app-typed{display:none;margin-top:12px}.tfc-app-typed.show{display:block}.tfc-app-typed input{width:100%;padding:12px;border:1px solid #cfc3b5;border-radius:10px;background:#fff}.tfc-app-preview{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:28px;text-align:center;padding:13px}
+.tfc-app-success{text-align:center;padding:26px 4px}.tfc-app-success-mark{width:56px;height:56px;border-radius:50%;border:1px solid rgba(47,133,90,.3);color:#2f855a;display:grid;place-items:center;margin:0 auto 14px;font-size:24px}.tfc-app-success h3{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:400;text-transform:uppercase;margin:0 0 8px}.tfc-app-success p{font-size:11px;color:var(--muted);max-width:430px;margin:0 auto 18px}.tfc-app-success-actions{display:grid;gap:8px}
+@media(max-width:700px){.tfc-app-overlay{padding:20px}.tfc-app-card{width:min(430px,92vw);height:min(620px,74vh);max-height:74vh;border-radius:22px}.tfc-app-body{height:calc(100% - 82px);max-height:none;padding:18px}.tfc-app-question h3{font-size:clamp(11px,3.2vw,16px);white-space:nowrap}}
+
+/* Dashboard header fit on narrow phones: preserve the original single row. */
+@media (max-width:480px){
+  #portalShell > header.top{
+    padding:16px clamp(8px,2.3vw,14px) 14px;
+    gap:clamp(4px,1.2vw,8px);
+    align-items:center;
+  }
+  #portalShell > header.top > div:first-child{
+    flex:1 1 auto;
+    min-width:0;
+  }
+  #portalShell > header.top .brand{
+    font-size:clamp(12px,3.9vw,19px)!important;
+    letter-spacing:-.035em;
+  }
+  #portalShell > header.top .tag{
+    font-size:clamp(5px,1.35vw,6.5px)!important;
+    letter-spacing:.07em!important;
+  }
+  #portalShell > header.top .candidate-top-actions{
+    flex:0 0 auto;
+    gap:clamp(3px,.9vw,5px);
+  }
+  #portalShell > header.top .sample,
+  #portalShell > header.top .candidate-logout{
+    font-size:clamp(5.5px,1.5vw,6.5px);
+    padding:6px clamp(5px,1.2vw,8px);
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+}
+</style>
+<link rel="stylesheet" href="tap-highlight.css?v=20261126">
+</head>
+<body>
+<div class="portal-boot" id="portalBoot">
+  <div class="portal-boot-inner">
+    <div class="portal-boot-brand">Toronto Finance Company</div>
+    <div class="portal-boot-text">Opening your secure client portal…</div>
+  </div>
+</div>
+<section class="candidate-login-screen" id="candidateLogin" hidden>
+  <header class="candidate-login-top">
+    <div>
+      <div class="candidate-login-brand">Toronto Finance Company</div>
+      <div class="candidate-login-tag">Business Financing Solutions</div>
+    </div>
+    <div class="candidate-login-secure">Secure Client Portal</div>
+  </header>
+
+  <div class="candidate-login-stage">
+    <div class="candidate-login">
+      <div class="candidate-login-eyebrow">Welcome Back</div>
+      <h1>Client Login</h1>
+      <p>Use the same email address and password used to create your Toronto Finance Company account.</p>
+      <div class="candidate-field">
+        <label for="candidateEmail">Email Address</label>
+        <input id="candidateEmail" type="email" autocomplete="email">
+      </div>
+      <div class="candidate-field">
+        <label for="candidatePassword">Password</label>
+        <input id="candidatePassword" type="password" autocomplete="current-password">
+      </div>
+      <button class="candidate-login-button" id="candidateLoginBtn" type="button">Log In</button>
+      <div class="candidate-login-divider">or</div>
+      <button class="candidate-google-button" id="candidateGoogleLoginBtn" type="button" aria-label="Continue with Google">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.6 9.2c0-.6-.05-1.2-.16-1.8H9v3.4h4.84a4.1 4.1 0 0 1-1.8 2.7v2.23h2.88c1.69-1.56 2.68-3.84 2.68-6.53Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.46-.8 5.94-2.18l-2.88-2.23c-.8.54-1.82.86-3.06.86-2.35 0-4.34-1.58-5.05-3.71H.98v2.3A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.95 10.74a5.4 5.4 0 0 1 0-3.48v-2.3H.98a9 9 0 0 0 0 8.08l2.97-2.3Z"/>
+          <path fill="#EA4335" d="M9 3.55c1.33 0 2.51.46 3.45 1.35l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .98 4.96l2.97 2.3C4.66 5.13 6.65 3.55 9 3.55Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="candidate-login-message" id="candidateLoginMsg"></div>
+    </div>
+    <div class="candidate-login-foot">Toronto Finance Company · Secure business financing client access</div>
+  </div>
+</section>
+
+<div class="shell" id="portalShell" hidden>
+  <header class="top">
+    <div>
+      <div class="brand">Toronto Finance Company</div>
+      <div class="tag">Business Financing Solutions</div>
+    </div>
+    <div class="candidate-top-actions">
+      <div class="sample" id="portalModeBadge">Secure Client Portal</div>
+      <button class="candidate-logout" id="candidateLogout" type="button">Log Out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <div class="eyebrow">Your Funding Options</div>
+      <h1 id="clientWelcome">Welcome.</h1>
+
+    </section>
+
+    <div class="funding-row">
+    <div class="deck-wrap">
+      <div class="welcome-swipe" aria-label="Swipe on the cards to check your lender">
+        <div class="welcome-swipe-track" aria-hidden="true">
+          <div class="welcome-swipe-line"></div>
+          <div class="welcome-swipe-hand"></div>
+        </div>
+        <div class="welcome-swipe-text">Swipe on the Cards to Check Your Lender</div>
+        <div class="welcome-swipe-subtext">Different lenders to choose from</div>
+      </div>
+      <section class="route-grid" id="lenderCarousel" aria-label="Funding application routes">
+      <article class="route tfc" id="openTfc">
+        <div class="route-logo"><div style="width:62px;height:62px;border-radius:15px;background:#17130f;color:#d0a15b;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:23px">TFC</div><strong>Toronto Finance Company</strong></div>
+        <div class="route-kicker">Toronto Finance Company</div>
+        <h2>Apply With Us</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Review and sign the Toronto Finance Company application, then prepare your recent business bank statements.</p>
+        <div class="arrow">→</div>
+      </article>
+
+      <article class="route journey" data-url="https://app.journeycapital.ca/elending?ls=rajkunwarsingh&emlredir=true">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=journeycapital.ca&sz=128" alt=""><strong>Journey Capital</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Journey Capital</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Continue directly to Journey Capital's customer application.</p>
+        <div class="arrow">↗</div>
+      </article>
+
+      <article class="route merchant" data-url="https://new.merchantgrowth.com/welcome?userId=005JR00000ArwOHYAZ">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=merchantgrowth.com&sz=128" alt=""><strong>Merchant Growth</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Merchant Growth</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Continue directly to Merchant Growth's customer application.</p>
+        <div class="arrow">↗</div>
+      </article>
+
+      <article class="route xuper" data-url="https://app.xpfunding.com/xf-en/f/get-funded-today-vancouver-finance-company-inc">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=xpfunding.com&sz=128" alt=""><strong>Xuper Funding</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Xuper Funding</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Continue directly to Xuper Funding's customer application.</p>
+        <div class="arrow">↗</div>
+      </article>
+
+      <article class="route driven" data-url="https://id.app.driven.ca/users/sign_up?partner=p_Ch8kqu61g67pjJUD">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=driven.ca&sz=128" alt=""><strong>Driven</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Driven</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Continue directly to Driven's secure small-business financing application.</p>
+        <div class="arrow">↗</div>
+      </article>
+
+      <article class="route afn" data-url="https://app.advancefundsnetwork.com/application/OuwBiO97ZAbeSOkJeUZyMzSlqUF3?partner=fA2Z6qh9r1O6xW1REOqeyWtcYdF2">
+        <div class="route-logo"><img src="https://www.google.com/s2/favicons?domain=advancefundsnetwork.ca&amp;sz=128" alt=""><strong>Advance Funds Network</strong></div>
+        <div class="route-kicker">Direct Application</div>
+        <h2>Advance Funds Network</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Explore business financing through Advance Funds Network using your dedicated partner application.</p>
+        <div class="arrow">↗</div>
+      </article>
+
+
+    </section>
+    <div class="carousel-controls">
+      <button class="carousel-arrow" id="carouselPrev" type="button" aria-label="Previous lender">←</button>
+      <div class="carousel-dots" id="carouselDots"></div>
+      <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Next lender">→</button>
+    </div>
+    <div class="swipe-hint">Swipe left or right to explore funding partners</div>
+    <div class="deck-status" id="deckStatus">1 of 6</div>
+    </div>
+
+    <aside class="approval-side" id="approvalSideSample">
+      <button class="approval-card-open-zone" id="approvalOpenZone" type="button" aria-label="Open approval details"></button>
+      <button class="approval-focus-close" id="approvalFocusClose" type="button" aria-label="Close approval details">×</button>
+      <div class="approval-kicker">Approval Snapshot</div>
+      <div class="approval-side-status" id="approvalStatusText">Conditional Approval</div>
+      <h3 id="approvalProductText">Business Term Loan</h3>
+      <div class="approval-side-amount" id="approvalAmountText">CA$75,000</div>
+      <div class="approval-side-grid">
+        <div><small>Term</small><strong id="approvalTermText">12 Months</strong></div>
+        <div><small>Payment</small><strong id="approvalPaymentText">CA$1,825</strong></div>
+        <div><small>Frequency</small><strong id="approvalFrequencyText">Weekly</strong></div>
+        <div><small>Total Repayment</small><strong id="approvalTotalText">CA$94,900</strong></div>
+      </div>
+      <div class="approval-doc-state">
+        <strong>Additional Documents</strong>
+        <span id="approvalDocsSummary">2 documents requested by your advisor.</span>
+      </div>
+      <div class="approval-card-actions">
+        <button class="approval-proceed" id="approvalProceed" type="button">Proceed</button>
+        <button class="approval-more" id="approvalMore" type="button">Request More Info</button>
+      </div>
+      <div class="approval-action-status" id="approvalActionStatus"></div>
+      <div class="approval-side-note">Tap this card to bring your approval details to the front.</div>
+    </aside>
+    </div>
+
+    <p class="helper" id="portalModeHelper">Your portal stays connected to the latest Toronto Finance Company application updates.</p>
+
+    <section class="approval-workspace" id="approvalWorkspace">
+      <div class="approval-workspace-head">
+        <div>
+          <div class="eyebrow">Client Workspace</div>
+          <h2>Advisor Chat & Requested Documents</h2>
+        </div>
+        <p>Messages and document requests from your advisor will appear here at any stage of your application.</p>
+      </div>
+
+      <div class="advisor-chat" id="advisorChat">
+        <div class="chat-history" id="chatHistory">
+          <div class="chat-bubble advisor">Your Toronto Finance Company advisor will post updates here.</div>
+        </div>
+        <div class="chat-compose">
+          <input id="chatInput" type="text" placeholder="Send a message to your advisor...">
+          <button id="chatSend" type="button">Send</button>
+        </div>
+      </div>
+
+      <div class="requested-docs-list current-requested-layout" id="requestedDocsList">
+        <div class="requested-kicker">Additional Documents Requested</div>
+        <h3>Upload Requested Documents.</h3>
+        <div class="requested-request-box" id="requestedText"></div>
+        <div class="requested-upload-row">
+          <select id="requestedCategory" aria-label="Requested document category">
+            <option value="identification">Identification</option>
+            <option value="financial">Financial Statements</option>
+            <option value="other">Other Documents</option>
+          </select>
+          <input id="requestedFiles" type="file" multiple>
+        </div>
+        <button class="requested-upload-main" id="requestedUpload" type="button">Upload Selected Documents</button>
+        <div class="requested-upload-msg" id="requestedMsg"></div>
+      </div>
+    </section>
+
+    <section class="internal" id="tfcFlow">
+      <div class="internal-head">
+        <div>
+          <div class="eyebrow" id="flowEyebrow">Toronto Finance Company Route</div>
+          <h2 id="flowTitle">Complete your application.</h2>
+          <p id="flowIntro">Follow the three steps below to complete your Toronto Finance Company application.</p>
+        </div>
+        <button class="close" id="closeTfc" type="button">Close</button>
+      </div>
+
+      <div class="task-grid" aria-label="Application process">
+        <button class="task active" id="taskSign" type="button">
+          <small>Step 1</small>
+          <strong>TFC Application</strong>
+        </button>
+
+        <div class="task-confirm" id="taskConfirm">
+          <small>Step 2</small>
+          <strong>Submission Confirmed</strong>
+          <button class="crm-primary-action" id="confirmSignatureBtn" type="button" hidden>Confirm Submission</button>
+          <div class="crm-action-msg" id="signatureActionMsg"></div>
+        </div>
+
+        <button class="task" id="taskUpload" type="button">
+          <small>Step 3</small>
+          <strong>Upload Bank Statements</strong>
+        </button>
+      </div>
+
+      <section class="panel show" id="signPanel">
+        <h3>Toronto Finance Company Application</h3>
+        <p id="flowSignCopy">Complete and sign your Toronto Finance Company business financing application securely through Adobe.</p>
+        <div class="adobe">
+          <iframe
+            src="https://na4.documents.adobe.com/public/esignWidget?wid=CBFCIBAA3AAABLblqZhAnqjopKPPoN1QIkSjStJUCs-Ve6rjdHrEPhpbLmobYPxjFhDPyBUdS9egKOSZWeAI*&hosted=false"
+            title="Toronto Finance Company Business Financing Application"
+            loading="lazy"></iframe>
+        </div>
+        <div class="sign-next-note">After signing above, complete Step 2: Confirm Submission. Step 3 will then unlock for your bank statements.</div>
+      </section>
+
+      <section class="panel" id="uploadPanel">
+        <h3>Upload Bank Statements</h3>
+        <p id="flowUploadCopy">Choose recent monthly business bank statements in PDF format. Uploaded statements are saved to your secure client file.</p>
+        <div class="upload-zone">
+          <strong id="fileCount">No statements selected</strong>
+          <p>Select multiple recent PDF bank statements at once.</p>
+          <input id="statements" type="file" accept="application/pdf,.pdf" multiple>
+          <button class="crm-primary-action" id="statementUploadBtn" type="button">Upload Selected Statements</button>
+          <div class="crm-action-msg" id="statementUploadMsg"></div>
+          <div class="progress"><i id="progressBar"></i></div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="local-note" id="statementModeNote" hidden></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+
+<div class="approval-focus-backdrop" id="approvalFocusBackdrop"></div>
+
+<div class="criteria-modal" id="criteriaModal" aria-hidden="true">
+  <div class="criteria-card" id="criteriaCard" role="dialog" aria-modal="true" aria-labelledby="criteriaTitle">
+    <button class="criteria-close" id="criteriaClose" type="button" aria-label="Close">×</button>
+    <div class="criteria-kicker">Lender Profile</div>
+    <h3 id="criteriaTitle"></h3>
+    <p id="criteriaIntro"></p>
+    <div class="criteria-highlights" id="criteriaHighlights"></div>
+    <div class="nexus-referral-step" id="nexusReferralStep" hidden>
+      <strong>Important Step — Referral Partner's Name *</strong>
+      <span>In the Nexus Finance application, find <b>Referral Partner's Name *</b> and enter <b>Toronto Finance Company</b>. The client must mention this name when completing the application.</span>
+    </div>
+    <div class="criteria-section-title" id="criteriaEligibilityTitle">Minimum Eligibility</div>
+    <ul class="criteria-list" id="criteriaList"></ul>
+    <div id="criteriaNetworkWrap">
+      <div class="criteria-section-title" id="criteriaNetworkTitle">Lender Network</div>
+      <div class="criteria-network" id="criteriaNetwork"></div>
+    </div>
+    <div id="criteriaProductsWrap">
+      <div class="criteria-section-title" id="criteriaProductsTitle">Which product may fit?</div>
+      <div class="criteria-products" id="criteriaProducts"></div>
+    </div>
+    <p class="criteria-note" id="criteriaNote"></p>
+  </div>
+</div>
+
+
+<div class="tfc-app-overlay" id="tfcElectronicModal" aria-hidden="true">
+  <div class="tfc-app-card" role="dialog" aria-modal="true" aria-labelledby="tfcElectronicTitle">
+    <div class="tfc-app-head">
+      <div><div class="tfc-app-brand">Toronto<br>Finance Company</div><div class="tfc-app-sub" id="tfcElectronicTitle">TFC Electronic Application</div></div>
+      <button class="tfc-app-close" id="tfcElectronicClose" type="button" aria-label="Close application">×</button>
+    </div>
+    <div class="tfc-app-body">
+      <div class="tfc-app-progress-row"><button class="tfc-app-back" id="tfcElectronicBack" type="button">← Back</button><span id="tfcElectronicStep">1 / 13</span></div>
+      <div class="tfc-app-bar"><i id="tfcElectronicProgress"></i></div>
+      <div id="tfcElectronicQuestion"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.2/jspdf.umd.min.js"></script>
+<script src="tfc-stage-config.js?v=20261212-mobile2"></script>
+<script src="tfc-client-parity-bridge-v3.js?v=20261212-chat-reconcile"></script>
+<script>
+const openTfc=document.getElementById('openTfc');
+const tfcFlow=document.getElementById('tfcFlow');
+const closeTfc=document.getElementById('closeTfc');
+const taskSign=document.getElementById('taskSign');
+const taskConfirm=document.getElementById('taskConfirm');
+const taskUpload=document.getElementById('taskUpload');
+const signPanel=document.getElementById('signPanel');
+const uploadPanel=document.getElementById('uploadPanel');
+const statements=document.getElementById('statements');
+const fileCount=document.getElementById('fileCount');
+const fileList=document.getElementById('fileList');
+const progressBar=document.getElementById('progressBar');
+const flowEyebrow=document.getElementById('flowEyebrow');
+const flowTitle=document.getElementById('flowTitle');
+const flowIntro=document.getElementById('flowIntro');
+const flowSignCopy=document.getElementById('flowSignCopy');
+const flowUploadCopy=document.getElementById('flowUploadCopy');
+const fundingRow=document.querySelector('.funding-row');
+const lenderCarousel=document.getElementById('lenderCarousel');
+const lenderCards=[...lenderCarousel.querySelectorAll('.route')];
+const carouselDots=document.getElementById('carouselDots');
+const carouselPrev=document.getElementById('carouselPrev');
+const carouselNext=document.getElementById('carouselNext');
+const deckStatus=document.getElementById('deckStatus');
+const criteriaModal=document.getElementById('criteriaModal');
+const criteriaCard=document.getElementById('criteriaCard');
+const criteriaClose=document.getElementById('criteriaClose');
+const criteriaTitle=document.getElementById('criteriaTitle');
+const criteriaIntro=document.getElementById('criteriaIntro');
+const nexusReferralStep=document.getElementById('nexusReferralStep');
+const criteriaHighlights=document.getElementById('criteriaHighlights');
+const criteriaEligibilityTitle=document.getElementById('criteriaEligibilityTitle');
+const criteriaList=document.getElementById('criteriaList');
+const criteriaNetworkWrap=document.getElementById('criteriaNetworkWrap');
+const criteriaNetworkTitle=document.getElementById('criteriaNetworkTitle');
+const criteriaNetwork=document.getElementById('criteriaNetwork');
+const criteriaProductsWrap=document.getElementById('criteriaProductsWrap');
+const criteriaProductsTitle=document.getElementById('criteriaProductsTitle');
+const criteriaProducts=document.getElementById('criteriaProducts');
+const criteriaNote=document.getElementById('criteriaNote');
+const approvalSideSample=document.getElementById('approvalSideSample');
+const approvalFocusBackdrop=document.getElementById('approvalFocusBackdrop');
+const approvalOpenZone=document.getElementById('approvalOpenZone');
+const approvalFocusClose=document.getElementById('approvalFocusClose');
+const approvalProceed=document.getElementById('approvalProceed');
+const approvalMore=document.getElementById('approvalMore');
+const approvalActionStatus=document.getElementById('approvalActionStatus');
+const advisorChat=document.getElementById('advisorChat');
+const chatInput=document.getElementById('chatInput');
+const chatSend=document.getElementById('chatSend');
+const chatHistory=document.getElementById('chatHistory');
+const requestedDocsList=document.getElementById('requestedDocsList');
+const requestedText=document.getElementById('requestedText');
+const requestedCategory=document.getElementById('requestedCategory');
+const requestedFiles=document.getElementById('requestedFiles');
+const requestedUpload=document.getElementById('requestedUpload');
+const requestedMsg=document.getElementById('requestedMsg');
+const approvalStatusText=document.getElementById('approvalStatusText');
+const approvalProductText=document.getElementById('approvalProductText');
+const approvalAmountText=document.getElementById('approvalAmountText');
+const approvalTermText=document.getElementById('approvalTermText');
+const approvalPaymentText=document.getElementById('approvalPaymentText');
+const approvalFrequencyText=document.getElementById('approvalFrequencyText');
+const approvalTotalText=document.getElementById('approvalTotalText');
+const approvalDocsSummary=document.getElementById('approvalDocsSummary');
+const portalModeBadge=document.getElementById('portalModeBadge');
+const portalShell=document.getElementById('portalShell');
+const portalBoot=document.getElementById('portalBoot');
+const candidateLogin=document.getElementById('candidateLogin');
+const candidateEmail=document.getElementById('candidateEmail');
+const candidatePassword=document.getElementById('candidatePassword');
+const candidateLoginBtn=document.getElementById('candidateLoginBtn');
+const candidateGoogleLoginBtn=document.getElementById('candidateGoogleLoginBtn');
+const candidateLoginMsg=document.getElementById('candidateLoginMsg');
+const candidateLogout=document.getElementById('candidateLogout');
+const portalModeHelper=document.getElementById('portalModeHelper');
+const confirmSignatureBtn=document.getElementById('confirmSignatureBtn');
+const signatureActionMsg=document.getElementById('signatureActionMsg');
+const statementUploadBtn=document.getElementById('statementUploadBtn');
+const statementUploadMsg=document.getElementById('statementUploadMsg');
+const statementModeNote=document.getElementById('statementModeNote');
+
+const crmCfg=window.TFC_CONFIG||{};
+
+/*
+ * CURRENT BACKEND CONTRACT
+ * This portal targets the existing google-apps-script/Code_SIMPLE.gs
+ * and crm-config.js deployment. Keep action names centralized here so UI
+ * refinements do not require rewriting the Apps Script workflow.
+ *
+ * Existing supported actions used by the shared workflow:
+ * - health
+ * - createAccount (both intake experiences)
+ * - sendSignupNotification
+ * - clientLogin
+ * - getClient
+ * - clientConfirmSignature
+ * - clientDecision
+ * - uploadDocument (POST only)
+ *
+ * Retained two-way chat uses clientChatSend on this same backend.
+ * Keep all client portal actions on this single Apps Script deployment.
+ */
+const CURRENT_CRM_ACTIONS=Object.freeze({
+  health:'health',
+  createAccount:'createAccount',
+  sendSignupNotification:'sendSignupNotification',
+  clientLogin:'clientLogin',
+  getClient:'getClient',
+  confirmSignature:'clientConfirmSignature',
+  clientDecision:'clientDecision',
+  clientChatSend:'clientChatSend',
+  uploadDocument:'uploadDocument',
+  submitSignedApplication:'submitSignedApplication'
+});
+const CURRENT_CRM_FIELDS=Object.freeze({
+  approvalStatus:'status',
+  signatureConfirmed:'signatureConfirmed',
+  statements:'statements',
+  advisorTitle:'messageTitle',
+  advisorBody:'messageBody',
+  approvedAmount:'approvedAmount',
+  product:'quote',
+  term:'term',
+  paymentFrequency:'paymentFrequency',
+  paymentAmount:'paymentAmount',
+  totalRepayment:'totalRepayment',
+  documentsRequested:'documentsRequested',
+  additionalDocsEnabled:'additionalDocsEnabled',
+  clientDecision:'clientDecision',
+  clientDecisionNote:'clientDecisionNote',
+  chatHistory:'chatHistory'
+});
+
+/*
+ * Shared intake contract:
+ * - current intake sends name/email/phone/password
+ * - future fuller intake may also send the optional application fields already
+ *   accepted by Code_SIMPLE.gs createAccount()
+ * Both return the same safe-client record and use the same application/session.
+ */
+const CURRENT_CRM_INTAKES=Object.freeze({
+  current:Object.freeze(['name','email','phone','password']),
+  extended:Object.freeze([
+    'name','email','phone','password',
+    'business','address','city','province','postal',
+    'industry','revenue','requested','years','purpose'
+  ])
+});
+
+const CRM_SESSION_KEY='tfc-stage-client-auth';
+const CRM_LEGACY_KEY='tfc-stage-current-application';
+const CRM_REQUEST_TIMEOUT=Math.max(Number(crmCfg.requestTimeout||30000),30000);
+let crmClient=null;
+let crmRefreshTimer=null;
+let crmRefreshInFlight=null;
+let crmRefreshApplicationId='';
+let crmRefreshFailures=0;
+let crmHealthReady=false;
+let portalConversationSignature='';
+let portalChatLocalMessages=[];
+let portalChatSending=false;
+let pendingMoreInfo=false;
+function crmIsTrue(v){
+  return v===true||['true','1','yes'].includes(String(v||'').trim().toLowerCase());
+}
+function readCurrentClientSession(){
+  let auth={},stored={};
+  try{auth=JSON.parse(sessionStorage.getItem(CRM_SESSION_KEY)||'{}')}catch(_){}
+  try{stored=JSON.parse(localStorage.getItem(CRM_LEGACY_KEY)||'{}')}catch(_){}
+  if(!auth.applicationId||!stored.applicationId||String(auth.applicationId)!==String(stored.applicationId)) return null;
+  return {auth,stored};
+}
+function crmJsonp(action,payload={}){
+  return window.TFC_STAGE_CLIENT.action(action,payload);
+}
+const CRM_RETRYABLE_READ_ACTIONS=new Set([
+  CURRENT_CRM_ACTIONS.health,
+  CURRENT_CRM_ACTIONS.getClient
+]);
+
+async function crmApi(action,payload={}){
+  const retryable=CRM_RETRYABLE_READ_ACTIONS.has(action);
+  const attempts=retryable?2:1;
+  let lastError;
+
+  for(let attempt=0;attempt<attempts;attempt++){
+    if(attempt) await new Promise(resolve=>setTimeout(resolve,700*attempt));
+
+    for(const mode of retryable?['direct','payload']:['direct']){
+      try{
+        return await crmJsonp(action,payload,mode);
+      }catch(error){
+        lastError=error;
+      }
+    }
+  }
+
+  throw lastError||new Error('The CRM service could not be reached.');
+}
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
+    reader.onerror=()=>reject(new Error('Could not read '+file.name));
+    reader.readAsDataURL(file);
+  });
+}
+function liveClientReady(){
+  return Boolean(crmClient?.applicationId&&crmClient?.email);
+}
+function saveCurrentClient(data){
+  crmClient=data||crmClient;
+  if(!crmClient) return;
+  localStorage.setItem(CRM_LEGACY_KEY,JSON.stringify(crmClient));
+}
+async function refreshCurrentClient(showError=false){
+  if(!liveClientReady()) return null;
+
+  const requestApplicationId=String(crmClient.applicationId||'');
+  const requestEmail=String(crmClient.email||'');
+
+  if(crmRefreshInFlight && crmRefreshApplicationId===requestApplicationId){
+    return crmRefreshInFlight;
+  }
+
+  let requestPromise;
+  requestPromise=(async()=>{
+    try{
+      const result=await crmApi(CURRENT_CRM_ACTIONS.getClient,{
+        applicationId:requestApplicationId,
+        email:requestEmail
+      });
+      if(!result?.ok) throw new Error(result?.error||'Could not refresh this application.');
+
+      // Ignore a stale response if the user logged out or switched accounts
+      // while this request was still in flight.
+      if(!liveClientReady() || String(crmClient.applicationId||'')!==requestApplicationId){
+        return null;
+      }
+
+      crmClient={...crmClient,...result.data};
+      saveCurrentClient(crmClient);
+      renderPortalState(crmClient);
+      renderPortalConversation();
+      refreshTfcFlowState();
+      if(showError) portalModeHelper.textContent='Your portal is up to date.';
+      return crmClient;
+    }catch(error){
+      if(showError && liveClientReady() && String(crmClient.applicationId||'')===requestApplicationId){
+        portalModeHelper.textContent='We could not refresh the latest update. Your current portal information is still available.';
+      }
+      throw error;
+    }finally{
+      if(crmRefreshInFlight===requestPromise){
+        crmRefreshInFlight=null;
+        crmRefreshApplicationId='';
+      }
+    }
+  })();
+
+  crmRefreshInFlight=requestPromise;
+  crmRefreshApplicationId=requestApplicationId;
+  return requestPromise;
+}
+async function uploadCurrentClientFile(file,type='document',clientContext=null){
+  const ref=String(clientContext?.applicationId||crmClient?.applicationId||'');
+  if(!ref)throw new Error('Please sign in before uploading.');
+  return window.TFC_STAGE_CLIENT.uploadDocument(file,type,ref);
+}
+function startCurrentClientRefresh(){
+  if(crmRefreshTimer) clearTimeout(crmRefreshTimer);
+  crmRefreshTimer=null;
+  crmRefreshFailures=0;
+  if(!liveClientReady()) return;
+
+  const schedule=()=>{
+    if(!liveClientReady()) return;
+    const delay=crmRefreshFailures
+      ? Math.min(60000,18000*Math.pow(2,Math.min(crmRefreshFailures,2)))
+      : 18000;
+
+    crmRefreshTimer=setTimeout(async()=>{
+      if(!liveClientReady()) return;
+
+      if(document.visibilityState!=='visible'){
+        schedule();
+        return;
+      }
+
+      try{
+        await refreshCurrentClient(false);
+        crmRefreshFailures=0;
+      }catch(_){
+        crmRefreshFailures=Math.min(crmRefreshFailures+1,3);
+      }finally{
+        if(liveClientReady()) schedule();
+      }
+    },delay);
+  };
+
+  schedule();
+}
+
+let currentCard=0;
+let deckAnimating=false;
+let dragAxis=null;
+let dragPointerId=null;
+let dragCard=null,dragStartX=0,dragStartY=0,dragX=0,dragY=0,suppressCardClick=false;
+let dragStartTime=0,lastMoveX=0,lastMoveTime=0,dragVelocityX=0;
+
+lenderCards.forEach((_,i)=>{
+  const b=document.createElement('button');
+  b.className='carousel-dot'+(i===0?' active':'');
+  b.type='button';
+  b.setAttribute('aria-label','Go to funding option '+(i+1));
+  b.onclick=()=>setCard(i);
+  carouselDots.appendChild(b);
+});
+
+function syncApprovalCardTop(){
+  if(!approvalSideSample||!fundingRow) return;
+  const front=lenderCards.find(card=>card.dataset.pos==='0')||lenderCards[currentCard];
+  if(!front) return;
+  requestAnimationFrame(()=>{
+    if(!approvalSideSample.classList.contains('visible')) return;
+    const rowRect=fundingRow.getBoundingClientRect();
+    const cardRect=front.getBoundingClientRect();
+    const offset=Math.max(0,Math.round(cardRect.top-rowRect.top));
+    approvalSideSample.style.marginTop=offset+'px';
+  });
+}
+window.addEventListener('resize',()=>syncApprovalCardTop());
+
+function renderDeck(){
+  lenderCards.forEach((card,index)=>{
+    const distance=(index-currentCard+lenderCards.length)%lenderCards.length;
+    card.dataset.pos=distance===0?'0':distance===1?'1':'hidden';
+    card.style.pointerEvents=distance===0?'auto':'none';
+    card.classList.remove('swipe-left','swipe-right','dragging');
+    card.style.transform='';
+  });
+  [...carouselDots.children].forEach((dot,i)=>dot.classList.toggle('active',i===currentCard));
+  deckStatus.textContent=(currentCard+1)+' of '+lenderCards.length;
+  syncApprovalCardTop();
+}
+function setCard(index){
+  closeCriteria();
+  closeTfcFlow();
+  if(deckAnimating) return;
+  currentCard=(index+lenderCards.length)%lenderCards.length;
+  renderDeck();
+}
+function moveCard(step,direction,startX=0,startRotation=0,fromSwipeGuide=false){
+  if(deckAnimating) return;
+  closeCriteria();
+  closeTfcFlow();
+  deckAnimating=true;
+
+  const card=lenderCards[currentCard];
+  const targetIndex=(currentCard+step+lenderCards.length)%lenderCards.length;
+
+  // Let the incoming card's actions work during the outgoing animation.
+  // Disable only the departing card so it cannot intercept a mobile tap.
+  lenderCards.forEach((candidate,index)=>{
+    if(index===currentCard) return;
+    const incoming=index===targetIndex;
+    candidate.dataset.pos=incoming?'1':'hidden';
+    candidate.style.pointerEvents=incoming?'auto':'none';
+  });
+  card.style.pointerEvents='none';
+  // Publish the new active card immediately. The departing card still animates
+  // above it, but the newly visible card is already the logical tap target.
+  currentCard=targetIndex;
+
+  card.classList.remove('dragging','swipe-left','swipe-right');
+
+  // Continue from the exact release position instead of snapping back first.
+  if(startX){
+    card.style.setProperty(
+      'transform',
+      'translate3d('+startX+'px,0,0) rotate('+startRotation+'deg)',
+      'important'
+    );
+  }
+
+  const exitDistance=Math.max(card.getBoundingClientRect().width*1.22,420);
+  const exitX=direction==='right'?exitDistance:-exitDistance;
+  const exitRotation=direction==='right'?2.5:-2.5;
+
+  let finished=false;
+  const cleanup=()=>{
+    card.style.removeProperty('transition');
+    card.style.removeProperty('transform');
+  };
+  const complete=()=>{
+    if(finished) return;
+    finished=true;
+    card.removeEventListener('transitionend',onTransitionEnd);
+    cleanup();
+    renderDeck();
+    deckAnimating=false;
+  };
+  const onTransitionEnd=event=>{
+    if(event.target===card && event.propertyName==='transform') complete();
+  };
+
+  card.addEventListener('transitionend',onTransitionEnd);
+  // The swipe guide uses a calmer transition; direct card gestures keep their original speed.
+  const swipeDuration=fromSwipeGuide?560:290;
+  card.style.setProperty(
+    'transition',
+    'transform '+swipeDuration+'ms cubic-bezier(.22,.72,.24,1), opacity '+(fromSwipeGuide?420:220)+'ms ease',
+    'important'
+  );
+
+  // Force the browser to register the current position before animating out.
+  void card.offsetWidth;
+  requestAnimationFrame(()=>{
+    card.style.setProperty(
+      'transform',
+      'translate3d('+exitX+'px,0,0) rotate('+exitRotation+'deg)',
+      'important'
+    );
+  });
+
+  setTimeout(complete,swipeDuration+70);
+}
+function nextCard(direction='left'){
+  moveCard(1,direction);
+}
+function prevCard(){
+  moveCard(-1,'right');
+}
+carouselNext.onclick=()=>nextCard('left');
+carouselPrev.onclick=()=>prevCard();
+
+// The animated swipe instructions above the deck are also a gesture surface.
+// Leave the card's own drag handling untouched; do not interfere with page scrolling.
+const welcomeSwipe=document.querySelector('.welcome-swipe');
+let welcomeSwipeGesture=null;
+if(welcomeSwipe){
+  welcomeSwipe.addEventListener('pointerdown',e=>{
+    if(deckAnimating || (e.pointerType==='mouse' && e.button!==0)) return;
+    welcomeSwipeGesture={id:e.pointerId,x:e.clientX,y:e.clientY,started:performance.now()};
+    if(e.pointerType==='mouse'){
+      try{welcomeSwipe.setPointerCapture(e.pointerId)}catch(_){}
+    }
+  });
+  welcomeSwipe.addEventListener('pointerup',e=>{
+    const gesture=welcomeSwipeGesture;
+    if(!gesture || gesture.id!==e.pointerId) return;
+    welcomeSwipeGesture=null;
+    try{if(welcomeSwipe.hasPointerCapture(e.pointerId))welcomeSwipe.releasePointerCapture(e.pointerId)}catch(_){}
+    const dx=e.clientX-gesture.x;
+    const dy=e.clientY-gesture.y;
+    // Match the card's distance threshold; don't switch lenders on a tiny swipe.
+    // Vertical gestures still belong to normal page scrolling.
+    const distanceThreshold=e.pointerType==='mouse'?58:62;
+    if(Math.abs(dx)<distanceThreshold || Math.abs(dx)<Math.abs(dy)*1.25) return;
+    if(deckAnimating) return;
+    moveCard(1,dx>0?'right':'left',0,0,true);
+  });
+  welcomeSwipe.addEventListener('pointercancel',()=>{welcomeSwipeGesture=null});
+  welcomeSwipe.addEventListener('lostpointercapture',()=>{welcomeSwipeGesture=null});
+}
+
+lenderCarousel.addEventListener('pointerdown',e=>{
+  if(deckAnimating) return;
+  const top=lenderCards[currentCard];
+  if(!top.contains(e.target)) return;
+  if(e.target.closest('.card-action')) return;
+  if(e.pointerType==='mouse' && e.button!==0) return;
+
+  dragCard=top;
+  dragPointerId=e.pointerId;
+  dragStartX=e.clientX;
+  dragStartY=e.clientY;
+  dragX=0;
+  dragY=0;
+  dragAxis=e.pointerType==='mouse'?'horizontal':null;
+  suppressCardClick=false;
+  dragStartTime=performance.now();
+  lastMoveX=e.clientX;
+  lastMoveTime=dragStartTime;
+  dragVelocityX=0;
+
+  if(e.pointerType==='mouse'){
+    top.classList.add('dragging');
+    try{top.setPointerCapture(e.pointerId)}catch(_){}
+  }
+});
+
+lenderCarousel.addEventListener('pointermove',e=>{
+  if(!dragCard || e.pointerId!==dragPointerId) return;
+
+  dragX=e.clientX-dragStartX;
+  dragY=e.clientY-dragStartY;
+  const absX=Math.abs(dragX);
+  const absY=Math.abs(dragY);
+
+  if(e.pointerType!=='mouse' && !dragAxis){
+    if(absY>8 && absY>absX*1.15){
+      // Vertical intent belongs entirely to the page.
+      dragCard.classList.remove('dragging');
+      dragCard.style.transform='';
+      dragCard=null;
+      dragPointerId=null;
+      dragAxis='vertical';
+      return;
+    }
+    if(absX>8 && absX>absY*1.15){
+      dragAxis='horizontal';
+      dragCard.classList.add('dragging');
+      try{dragCard.setPointerCapture(e.pointerId)}catch(_){}
+    }else{
+      return;
+    }
+  }
+
+  if(dragAxis!=='horizontal') return;
+
+  if(e.cancelable) e.preventDefault();
+
+  const now=performance.now();
+  const dt=Math.max(1,now-lastMoveTime);
+  dragVelocityX=(e.clientX-lastMoveX)/dt;
+  lastMoveX=e.clientX;
+  lastMoveTime=now;
+  if(absX>5) suppressCardClick=true;
+
+  const rotation=Math.max(-2.5,Math.min(2.5,dragX/92));
+  dragCard.style.setProperty(
+    'transform',
+    'translate3d('+dragX+'px,0,0) rotate('+rotation+'deg)',
+    'important'
+  );
+});
+
+function finishDrag(e){
+  if(!dragCard || e.pointerId!==dragPointerId){
+    dragAxis=null;
+    dragPointerId=null;
+    return;
+  }
+
+  const card=dragCard;
+  dragCard=null;
+  dragPointerId=null;
+
+  try{card.releasePointerCapture(e.pointerId)}catch(_){}
+  card.classList.remove('dragging');
+
+  if(dragAxis!=='horizontal'){
+    card.style.removeProperty('transform');
+    dragAxis=null;
+    renderDeck();
+    return;
+  }
+
+  const desktop=e.pointerType==='mouse';
+  const distanceThreshold=desktop?58:62;
+  const velocityThreshold=desktop?.48:.46;
+  const shouldSwipe=Math.abs(dragX)>distanceThreshold || Math.abs(dragVelocityX)>velocityThreshold;
+  const releaseRotation=Math.max(-2.5,Math.min(2.5,dragX/92));
+
+  if(shouldSwipe){
+    suppressCardClick=true;
+    const direction=(Math.abs(dragX)>10?dragX:dragVelocityX)>0?'right':'left';
+    moveCard(1,direction,dragX,releaseRotation);
+    setTimeout(()=>{suppressCardClick=false},320);
+  }else{
+    // Softly settle back to centre if the gesture was not committed.
+    card.style.setProperty(
+      'transition',
+      'transform .24s cubic-bezier(.22,.72,.24,1)',
+      'important'
+    );
+    card.style.setProperty(
+      'transform',
+      'translate3d(0,0,0) rotate(0deg)',
+      'important'
+    );
+    const settle=()=>{
+      card.removeEventListener('transitionend',settle);
+      card.style.removeProperty('transition');
+      card.style.removeProperty('transform');
+      renderDeck();
+    };
+    card.addEventListener('transitionend',settle);
+    setTimeout(settle,300);
+  }
+
+  dragAxis=null;
+}
+
+lenderCarousel.addEventListener('pointerup',finishDrag);
+lenderCarousel.addEventListener('pointercancel',finishDrag);
+
+renderDeck();
+
+const lenderCriteria={
+  tfc:{
+    title:'Toronto Finance Company',
+    intro:'A manual application-submission route that lets one client package be reviewed across multiple Canadian business-financing partners.',
+    highlights:[
+      {value:'5+',label:'Lender partners'},
+      {value:'590',label:'Credit may be considered from'},
+      {value:'Manual',label:'Application submission'}
+    ],
+    eligibility:[
+      'Signed business financing application required',
+      '6–12 months of recent business bank statements',
+      'Most industries can be considered',
+      'Minimum Credit 590',
+      'Select lender partners can consider more difficult files and 3rd-position financing'
+    ],
+    lenders:[
+      'KM Capital',
+      'Sheaves Capital',
+      'Canacap Funding',
+      'iCapital',
+      'DUCA Financial Credit Union'
+    ],
+    networkTitle:'Participating lender network',
+    productTitle:'Financing solutions',
+    products:[
+      {name:'Term Loans',desc:'Structured business financing for a defined funding need, expansion, working capital or growth initiative.'},
+      {name:'Lines of Credit',desc:'Revolving business credit for ongoing working-capital and cash-flow needs.'},
+      {name:'Flex Funds',desc:'Flexible business funding designed for businesses that may prefer repayment tied more closely to cash flow.'},
+      {name:'Equipment Financing',desc:'Financing for eligible business equipment purchases or equipment-related capital needs.'},
+      {name:'Difficult & 3rd-Position Files',desc:'Select lender partners may consider more challenging credit profiles and financing behind existing obligations, including 3rd-position structures.'}
+    ],
+    note:'Toronto Finance Company manually packages and submits applications to suitable lender partners. Select partners may consider difficult files and 3rd-position structures. Final lender selection, approval, amount, pricing, documentation and terms are subject to each lender’s underwriting and due diligence.'
+  },
+  journey:{
+    title:'Journey Capital',
+    intro:'A direct Canadian lender built for small businesses that want fast access to working capital without a complicated bank process.',
+    highlights:[
+      {value:'10 min',label:'Online application'},
+      {value:'Up to $500K',label:'Available funding'},
+      {value:'24 hrs',label:'Funding can be as fast as'}
+    ],
+    eligibility:[
+      '6+ months in business',
+      '600+ personal credit score',
+      '$120,000+ annual business revenue',
+      'Canadian incorporated business',
+      'Canadian business bank account',
+      'Complete Journey Capital’s online application and provide any supporting documents requested during underwriting'
+    ],
+    products:[
+      {name:'Business Term Loan',desc:'Best for a defined project or larger one-time need. Predictable repayment over 6–24 months.'},
+      {name:'Business Line of Credit',desc:'Best for ongoing working capital. Draw what you need and pay interest only on the amount used.'},
+      {name:'Flex Funds Advance',desc:'Best for businesses with variable sales. Repayment adjusts with business revenue.'}
+    ],
+    note:'Soft credit check for pre-qualification. Journey Capital says it has funded $1B+ across 16,000+ loans since 2009. Final approval, pricing and terms are subject to Journey Capital underwriting; amounts above $300,000 may require additional security.'
+  },
+  merchant:{
+    title:'Merchant Growth',
+    intro:'A Canadian alternative financing provider built to give small businesses fast access to capital based on real business performance and cash flow.',
+    highlights:[
+      {value:'15 min',label:'Online application'},
+      {value:'Up to $1M',label:'Term financing'},
+      {value:'Same day',label:'Approval available'}
+    ],
+    eligibility:[
+      'Business located in Canada',
+      'More than 6 months in operation',
+      '$10,000+ in monthly business revenue'
+    ],
+    products:[
+      {name:'Term Financing',desc:'Best for a specific growth plan such as equipment, inventory, hiring or expansion. $5,000-$1,000,000 with terms from 6-24 months.'},
+      {name:'Business Line of Credit',desc:'Best for ongoing cash-flow flexibility. Revolving access from $7,500-$125,000, with available credit replenishing as you repay.'}
+    ],
+    note:'Soft credit inquiry during the application does not affect your credit score; a hard credit check is only completed if you move forward with funding. Merchant Growth says applications are typically processed within 6-24 hours and some approved funding can be deposited in as little as 6 hours. Since 2009, it has funded 15,000+ Canadian small businesses and deployed $1.5B+. Final approval and offers depend on business performance.'
+  },
+  xuper:{
+    title:'Xuper Funding',
+    intro:'A business-funding provider focused on fast working capital and flexible underwriting for businesses with established revenue.',
+    highlights:[
+      {value:'10 min',label:'Online application'},
+      {value:'Up to $750K',label:'Funding advertised'},
+      {value:'3rd pos.',label:'May be considered'}
+    ],
+    eligibility:[
+      'Typically $5,000+ in monthly business revenue',
+      'Canadian and U.S. businesses may apply',
+      'A range of credit profiles may be considered',
+      'Approval is based heavily on business revenue and cash flow'
+    ],
+    products:[
+      {name:'Revenue-Based Funding',desc:'Working-capital financing structured around business revenue and cash flow.'},
+      {name:'3rd-Position Funding',desc:'Xuper may consider financing in 3rd position on select files, subject to existing obligations and underwriting.'},
+      {name:'Difficult Files',desc:'May consider files that do not fit traditional bank lending, depending on revenue strength, current debt and overall risk.'}
+    ],
+    note:'Xuper Funding advertises a 10-minute application and fast funding. 3rd-position and difficult-file approvals are case-by-case and remain subject to Xuper Funding underwriting, existing debt obligations and business cash flow.'
+  },
+  driven:{
+    title:'Driven',
+    intro:'Unsecured business financing for Canadian businesses that combines the reach of a working-capital loan with the flexibility to draw, repay and draw again within an approved limit.',
+    highlights:[
+      {value:'Up to $500K',label:'Available financing'},
+      {value:'2–24 mo',label:'Term options'},
+      {value:'Unsecured',label:'No collateral required'}
+    ],
+    eligibility:[
+      'Incorporated business — no sole proprietorships or partnerships',
+      'Operating in Canada',
+      '600+ credit score for at least one owner',
+      '6+ months in business with deposited revenue',
+      'Business bank account in use',
+      '3+ deposits per month on average',
+      'Fewer than 3 NSFs in the last 30 days',
+      '$120,000+ annual revenue — some industries require more'
+    ],
+    products:[
+      {name:'Unsecured Business Financing',desc:'Working-capital financing for cash-flow gaps, equipment, inventory, expansion and other established business needs without collateral.'},
+      {name:'Redraw Capacity',desc:'As funds are repaid, that amount returns to available capacity so eligible borrowers can draw again without starting over each time.'},
+      {name:'MCA Alternative',desc:'Structured term financing for businesses looking for an alternative before resorting to a merchant cash advance.'}
+    ],
+    note:'Driven positions this product for cash-flow gaps, growth initiatives, repeat borrowers and businesses seeking an MCA alternative. Approved customers choose their amount and term; funding can occur within 24–48 hours once onboarding and required documents are completed. Minimum requirements are for pre-screening only. Final eligibility, available amount and terms are subject to Driven review and underwriting.'
+  },
+  nexus:{
+    title:'Nexus Finance',
+    intro:'Nexus Finance reviews business cash flow and monthly revenue for working-capital financing. Its published guidelines are indicative; final terms and eligibility depend on underwriting.',
+    highlights:[
+      {value:'6+ months',label:'Minimum time in business'},
+      {value:'$10K/mo',label:'Minimum monthly revenue'},
+      {value:'550+',label:'Minimum credit score'}
+    ],
+    eligibility:[
+      'Business operating for about 6 months or longer',
+      'Monthly business revenue around $10,000 or more',
+      'Business located in Canada or the United States',
+      'Minimum credit score: 550+',
+      'Prepare six most recent monthly business bank statements',
+      'Open Submit a Deal through Apply Now and provide the requested business details',
+      'Enter "Toronto Finance Company" under "Referral Partner\'s Name *" when completing the Nexus application'
+    ],
+    products:[],
+    note:'These are general guidelines published by Nexus Finance, not approval guarantees. Qualification, required documents, available financing and final terms are subject to Nexus Finance review. Apply Now opens the separate Nexus Finance submission form.'
+  },
+  afn:{
+    title:'Advance Funds Network',
+    intro:'A business-financing network serving established Canadian businesses, with working-capital funding, term loans, business lines of credit and other solutions.',
+    highlights:[
+      {value:'1 year',label:'Minimum time in business'},
+      {value:'$15K/mo',label:'General minimum revenue'},
+      {value:'500+',label:'General minimum credit'}
+    ],
+    eligibility:[
+      'Canadian-registered business operating for at least 1 year',
+      'General screening: $15,000+ in average monthly revenue (about $180,000 annually)',
+      'General screening: personal credit score of 500 or higher',
+      'Completed online application and usually the last 3 months of business bank statements',
+      'AFN Access programs have stricter criteria: $35,000+ average monthly deposits and 6 months of Canadian business bank statements',
+      'Individual products may require stronger credit, longer operating history or other documentation'
+    ],
+    products:[
+      {name:'Working Capital & Merchant Cash Advance',desc:'Short-term access to cash based on established business sales; repayment structure and costs vary by offer.'},
+      {name:'Business Term Loans',desc:'Structured financing for expansion, inventory, payroll or other defined business needs.'},
+      {name:'Business Line of Credit',desc:'Flexible access to approved credit for ongoing cash-flow needs; qualification is more selective for some programs.'},
+      {name:'Debt Consolidation',desc:'Potential refinancing or consolidation of existing business obligations, subject to cash flow and lender assessment.'},
+      {name:'Equipment Financing',desc:'Options for eligible equipment purchases, subject to the equipment and applicant profile.'}
+    ],
+    note:'Advance Funds Network publishes general Canadian eligibility of 1 year in business, $15,000 monthly revenue and a 500+ credit score. Its separate AFN Access criteria are more restrictive, and product-specific standards vary. Same-day decisions or funding may be possible but are not guaranteed. No upfront application fee is advertised. Actual approval, documents, credit inquiry, pricing, repayment schedule and funding amount depend on the selected financing provider and its due diligence.'
+  }};
+
+function lenderKey(card){
+  if(card.classList.contains('tfc')) return 'tfc';
+  if(card.classList.contains('journey')) return 'journey';
+  if(card.classList.contains('merchant')) return 'merchant';
+  if(card.classList.contains('driven')) return 'driven';
+  if(card.classList.contains('afn')) return 'afn';
+  if(card.classList.contains('nexus')) return 'nexus';
+  return 'xuper';
+}
+function openCriteria(card){
+  closeApprovalFocus();
+  const key=lenderKey(card);
+  const data=lenderCriteria[key];
+  criteriaCard.classList.toggle('journey-profile',key==='journey');
+  criteriaTitle.textContent=data.title;
+  criteriaIntro.textContent=data.intro;
+  nexusReferralStep.hidden=key!=='nexus';
+
+  criteriaHighlights.replaceChildren();
+  (data.highlights||[]).forEach(item=>{
+    const box=document.createElement('div');
+    box.className='criteria-highlight';
+    const strong=document.createElement('strong');
+    strong.textContent=item.value;
+    const span=document.createElement('span');
+    span.textContent=item.label;
+    box.append(strong,span);
+    criteriaHighlights.appendChild(box);
+  });
+  criteriaHighlights.style.display=(data.highlights&&data.highlights.length)?'grid':'none';
+
+  criteriaList.replaceChildren();
+  const eligibility=data.eligibility||data.items||[];
+  eligibility.forEach(item=>{
+    const li=document.createElement('li');
+    li.textContent=item;
+    criteriaList.appendChild(li);
+  });
+  criteriaEligibilityTitle.textContent=data.eligibility?'Minimum Eligibility':'Key Criteria';
+
+  criteriaNetwork.replaceChildren();
+  (data.lenders||[]).forEach(name=>{
+    const chip=document.createElement('span');
+    chip.textContent=name;
+    criteriaNetwork.appendChild(chip);
+  });
+  criteriaNetworkTitle.textContent=data.networkTitle||'Lender Network';
+  criteriaNetworkWrap.style.display=(data.lenders&&data.lenders.length)?'block':'none';
+
+  criteriaProducts.replaceChildren();
+  (data.products||[]).forEach(item=>{
+    const box=document.createElement('div');
+    box.className='criteria-product';
+    const strong=document.createElement('strong');
+    strong.textContent=item.name;
+    const span=document.createElement('span');
+    span.textContent=item.desc;
+    box.append(strong,span);
+    criteriaProducts.appendChild(box);
+  });
+  criteriaProductsTitle.textContent=data.productTitle||'Which product may fit?';
+  criteriaProductsWrap.style.display=(data.products&&data.products.length)?'block':'none';
+
+  criteriaNote.textContent=data.note;
+
+  // Keep the original lender-centered position without approval.
+  // With an approval visible, center Know More between the two cards.
+  const cardRect=card.getBoundingClientRect();
+  criteriaModal.classList.add('show');
+  criteriaModal.setAttribute('aria-hidden','false');
+
+  requestAnimationFrame(()=>{
+    const panelRect=criteriaCard.getBoundingClientRect();
+    const edge=12;
+    const lenderCenterX=cardRect.left+cardRect.width/2;
+    const lenderCenterY=cardRect.top+cardRect.height/2;
+    const approvalRect=fundingRow.classList.contains('has-approval')&&
+      approvalSideSample.classList.contains('visible')
+        ? approvalSideSample.getBoundingClientRect()
+        : null;
+    const desiredX=approvalRect
+      ? (lenderCenterX+approvalRect.left+approvalRect.width/2)/2
+      : lenderCenterX;
+    const desiredY=approvalRect
+      ? (lenderCenterY+approvalRect.top+approvalRect.height/2)/2
+      : lenderCenterY;
+    const halfW=panelRect.width/2;
+    const halfH=panelRect.height/2;
+    const centerX=Math.max(edge+halfW,Math.min(window.innerWidth-edge-halfW,desiredX));
+    const centerY=Math.max(edge+halfH,Math.min(window.innerHeight-edge-halfH,desiredY));
+
+    criteriaModal.style.setProperty('--criteria-center-x',centerX+'px');
+    criteriaModal.style.setProperty('--criteria-center-y',centerY+'px');
+  });
+}
+function closeCriteria(){
+  criteriaModal.classList.remove('show');
+  criteriaModal.setAttribute('aria-hidden','true');
+  criteriaModal.style.removeProperty('--criteria-center-x');
+  criteriaModal.style.removeProperty('--criteria-center-y');
+}
+criteriaClose.addEventListener('click',closeCriteria);
+criteriaModal.addEventListener('click',e=>{
+  if(e.target===criteriaModal) closeCriteria();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeCriteria();
+});
+
+function openApprovalFocus(){
+  closeCriteria();
+
+  const lenderRect=lenderCards[currentCard]?.getBoundingClientRect();
+  const approvalRect=approvalSideSample.getBoundingClientRect();
+
+  if(lenderRect&&approvalRect){
+    const lenderCenterX=lenderRect.left+lenderRect.width/2;
+    const approvalCenterX=approvalRect.left+approvalRect.width/2;
+    const lenderCenterY=lenderRect.top+lenderRect.height/2;
+    const approvalCenterY=approvalRect.top+approvalRect.height/2;
+
+    approvalSideSample.style.setProperty('--approval-focus-center-x',((lenderCenterX+approvalCenterX)/2)+'px');
+    const focusTop=Math.max(18,window.innerHeight*(window.innerWidth>760?.14:.10));
+    const focusCenterY=focusTop+(approvalRect.height/2);
+    approvalSideSample.style.setProperty('--approval-focus-center-y',focusCenterY+'px');
+  }
+
+  approvalSideSample.classList.add('focused');
+  approvalFocusBackdrop.classList.add('show');
+}
+function closeApprovalFocus(){
+  approvalSideSample.classList.remove('focused');
+  approvalFocusBackdrop.classList.remove('show');
+  approvalSideSample.style.removeProperty('--approval-focus-center-x');
+  approvalSideSample.style.removeProperty('--approval-focus-center-y');
+  approvalSideSample.getBoundingClientRect();
+}
+approvalOpenZone.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  openApprovalFocus();
+});
+approvalFocusBackdrop.addEventListener('click',closeApprovalFocus);
+
+[approvalFocusClose,approvalProceed,approvalMore].forEach(button=>{
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'].forEach(type=>{
+    button.addEventListener(type,e=>e.stopPropagation(),{passive:type.startsWith('touch')});
+  });
+});
+
+approvalFocusClose.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  closeApprovalFocus();
+});
+approvalProceed.addEventListener('click',async e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  if(!approvalSideSample.classList.contains('visible')) return;
+  const requestApplicationId=String(crmClient?.applicationId||'');
+  const requestEmail=String(crmClient?.email||'');
+  approvalProceed.disabled=true;
+  approvalMore.disabled=true;
+  approvalActionStatus.textContent='Sending your response...';
+  try{
+    const result=await crmApi(CURRENT_CRM_ACTIONS.clientDecision,{
+      applicationId:requestApplicationId,
+      email:requestEmail,
+      decision:'Proceed',
+      note:''
+    });
+    if(!result?.ok) throw new Error(result?.error||'Your response could not be sent.');
+    if(!liveClientReady()||String(crmClient.applicationId||'')!==requestApplicationId) return;
+    crmClient={...crmClient,...(result.data||{})};
+    saveCurrentClient(crmClient);
+    renderPortalState(crmClient);
+    renderPortalConversation();
+    approvalActionStatus.textContent='Proceed sent to your advisor.';
+  }catch(error){
+    approvalActionStatus.textContent=error.message||'Your response could not be sent.';
+  }finally{
+    approvalProceed.disabled=false;
+    approvalMore.disabled=false;
+  }
+});
+approvalMore.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  if(!approvalSideSample.classList.contains('visible')) return;
+  pendingMoreInfo=true;
+  approvalActionStatus.textContent='Tell your advisor what you need below.';
+  closeApprovalFocus();
+  chatInput.placeholder='Tell your advisor what information you need...';
+  requestAnimationFrame(()=>advisorChat.scrollIntoView({behavior:'smooth',block:'nearest'}));
+});
+
+function formatPortalMoney(value){
+  const n=Number(String(value||'').replace(/[^0-9.-]/g,''));
+  return Number.isFinite(n)&&n?'CA$'+n.toLocaleString('en-CA',{maximumFractionDigits:2}):(value||'—');
+}
+
+
+function renderPortalState(data){
+  const status=String(data.status||'');
+  const hasOffer=Boolean(data.approvedAmount||data.quote||data.term||data.paymentAmount||data.totalRepayment);
+  const approved=['Conditional Approval','Approved'].includes(status)&&hasOffer;
+  const clientName=String(data.name||'').trim();
+  const firstName=clientName ? clientName.split(/\s+/)[0] : '';
+  const welcome=document.getElementById('clientWelcome');
+  if(welcome) welcome.textContent=firstName ? 'Welcome '+firstName+',' : 'Welcome,';
+
+  fundingRow.classList.toggle('has-approval',approved);
+  fundingRow.classList.toggle('no-approval',!approved);
+  approvalSideSample.classList.toggle('visible',approved);
+  syncApprovalCardTop();
+
+  const workspace=document.getElementById('approvalWorkspace');
+  workspace.classList.add('visible');
+
+  const showDocs=crmIsTrue(data.additionalDocsEnabled);
+  requestedDocsList.classList.toggle('visible',showDocs);
+  const rawRequest=String(data.documentsRequested||'').trim();
+  if(showDocs){
+    requestedText.textContent=rawRequest||'Please upload the additional documents requested by your advisor.';
+  }else{
+    requestedText.textContent='';
+    requestedFiles.value='';
+    requestedMsg.textContent='';
+  }
+
+  if(!approved){
+    closeApprovalFocus();
+    approvalDocsSummary.textContent=showDocs
+      ? 'Additional documents requested by your advisor.'
+      : 'No additional documents requested.';
+    approvalActionStatus.textContent='';
+    return;
+  }
+
+  approvalStatusText.textContent=status;
+  approvalProductText.textContent=data.quote||'Financing Available';
+  approvalAmountText.textContent=formatPortalMoney(data.approvedAmount);
+  approvalTermText.textContent=data.term||'—';
+  approvalPaymentText.textContent=formatPortalMoney(data.paymentAmount);
+  approvalFrequencyText.textContent=data.paymentFrequency||'—';
+  approvalTotalText.textContent=formatPortalMoney(data.totalRepayment);
+  approvalDocsSummary.textContent=showDocs
+    ? (rawRequest ? 'Additional documents requested by your advisor.' : 'Additional document requested by your advisor.')
+    : 'No additional documents requested.';
+
+  if(liveClientReady()){
+    approvalActionStatus.textContent=data.clientDecision
+      ? 'Latest response: '+data.clientDecision
+      : '';
+  }
+}
+
+
+
+/*
+ * Retained two-way portal conversation stored on the same CRM application row.
+ * Older deployed backends gracefully fall back to the previous latest-message fields.
+ */
+function parsePortalChatHistory(value){
+  if(Array.isArray(value)) return value;
+  const raw=String(value||'').trim();
+  if(!raw) return [];
+  try{
+    const parsed=JSON.parse(raw);
+    return Array.isArray(parsed)?parsed:[];
+  }catch(_){
+    return [];
+  }
+}
+function addChatBubble(senderType,message,delivery='',messageId=''){
+  if(!message) return;
+  const bubble=document.createElement('div');
+  bubble.className='chat-bubble '+(senderType==='CLIENT'?'client':'advisor')+(delivery?' chat-outgoing':'');
+  bubble.textContent=String(message);
+  if(delivery){
+    const status=document.createElement('div');
+    status.className='chat-delivery '+delivery;
+    status.setAttribute('role','status');
+    if(delivery==='failed'){
+      status.appendChild(document.createTextNode('Not confirmed · '));
+      const retry=document.createElement('button');
+      retry.type='button';
+      retry.textContent='Retry';
+      retry.addEventListener('click',()=>{void sendPortalChat(messageId)});
+      status.appendChild(retry);
+    }else{
+      status.textContent=delivery==='sending'?'Sending…':'Sent';
+    }
+    bubble.appendChild(status);
+  }
+  chatHistory.appendChild(bubble);
+}
+function renderPortalConversation(){
+  if(!liveClientReady()){
+    portalChatLocalMessages=[];
+    portalConversationSignature='';
+    chatHistory.replaceChildren();
+    return;
+  }
+
+  const currentApplicationId=String(crmClient.applicationId||'');
+  const history=parsePortalChatHistory(crmClient.chatHistory);
+  const entries=history.length
+    ? history.map(entry=>({
+        id:String(entry.id||''),
+        sender:String(entry.sender||'ADVISOR').toUpperCase(),
+        message:String(entry.message||'')
+      }))
+    : [
+        {
+          sender:'ADVISOR',
+          message:String(crmClient.messageBody||crmClient.messageTitle||'Your Toronto Finance Company advisor will post updates here.')
+        },
+        ...(crmClient.clientDecisionNote ? [{sender:'CLIENT',message:String(crmClient.clientDecisionNote)}] : [])
+      ];
+
+  // The server's message ID is authoritative. Keep local bubbles visible
+  // through background CRM refreshes until their ID appears in history.
+  const confirmedIds=new Set(entries.map(entry=>entry.id).filter(Boolean));
+  portalChatLocalMessages=portalChatLocalMessages.filter(entry=>
+    entry.applicationId===currentApplicationId&&!confirmedIds.has(entry.id)
+  );
+  const outgoing=portalChatLocalMessages.map(entry=>({
+    id:entry.id,sender:'CLIENT',message:entry.message,delivery:entry.status
+  }));
+  const signature=currentApplicationId+'|'+JSON.stringify([...entries,...outgoing]);
+  if(signature===portalConversationSignature) return;
+
+  const nearBottom=(chatHistory.scrollHeight-chatHistory.scrollTop-chatHistory.clientHeight)<48;
+  chatHistory.replaceChildren();
+  entries.forEach(entry=>addChatBubble(entry.sender,entry.message));
+  outgoing.forEach(entry=>addChatBubble(entry.sender,entry.message,entry.delivery,entry.id));
+  portalConversationSignature=signature;
+
+  if(nearBottom){
+    requestAnimationFrame(()=>{ chatHistory.scrollTop=chatHistory.scrollHeight; });
+  }
+}
+async function sendPortalChat(retryId=''){
+  if(!liveClientReady()||portalChatSending)return;
+  const requestApplicationId=String(crmClient.applicationId||'');
+  const requestEmail=String(crmClient.email||'');
+  const retry=retryId?portalChatLocalMessages.find(entry=>
+    entry.id===retryId&&entry.applicationId===requestApplicationId&&entry.status==='failed'
+  ):null;
+  if(retryId&&!retry)return;
+  const message=retry?retry.message:chatInput.value.trim();
+  if(!message)return;
+  const messageId=retry?retry.id:(chatInput.dataset.messageId||
+    (crypto.randomUUID?crypto.randomUUID():'MSG-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
+  const outgoing=retry||{id:messageId,applicationId:requestApplicationId,message,status:'sending'};
+  if(!retry){
+    portalChatLocalMessages.push(outgoing);
+    chatInput.value='';
+    delete chatInput.dataset.messageId;
+  }
+  outgoing.status='sending';
+  portalChatSending=true;
+  chatSend.disabled=true;
+  // Display immediately, independently of the Apps Script round-trip.
+  renderPortalConversation();
+
+  try{
+    let result=await crmApi(CURRENT_CRM_ACTIONS.clientChatSend,{
+      applicationId:requestApplicationId,
+      email:requestEmail,
+      message,
+      messageId
+    });
+
+    if(!result?.ok && /unknown action/i.test(String(result?.error||''))){
+      result=await crmApi(CURRENT_CRM_ACTIONS.clientDecision,{
+        applicationId:requestApplicationId,
+        email:requestEmail,
+        decision:'Request More Information',
+        note:message,
+        messageId
+      });
+    }
+
+    if(!result?.ok) throw new Error(result?.error||'Your message could not be sent.');
+    if(!liveClientReady()||String(crmClient.applicationId||'')!==requestApplicationId)return;
+    outgoing.status='sent';
+    crmClient={...crmClient,...(result.data||{})};
+    saveCurrentClient(crmClient);
+    pendingMoreInfo=false;
+    chatInput.placeholder='Send a message to your advisor...';
+    renderPortalState(crmClient);
+    renderPortalConversation();
+  }catch(error){
+    if(liveClientReady()&&String(crmClient.applicationId||'')===requestApplicationId){
+      // A timeout does not prove delivery failed; retry uses the SAME ID,
+      // which the existing Apps Script deduplicates if it already arrived.
+      outgoing.status='failed';
+      renderPortalConversation();
+      console.warn('Advisor chat delivery not confirmed:',error);
+    }
+  }finally{
+    portalChatSending=false;
+    chatSend.disabled=false;
+  }
+}
+chatSend.addEventListener('click',()=>{void sendPortalChat();});
+chatInput.addEventListener('input',()=>{ delete chatInput.dataset.messageId; });
+chatInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    sendPortalChat();
+  }
+});
+requestedUpload.addEventListener('click',async()=>{
+  if(!liveClientReady()) return;
+
+  const files=[...requestedFiles.files];
+  const category=requestedCategory.value;
+
+  if(!files.length){
+    requestedMsg.textContent='Select one or more requested documents first.';
+    return;
+  }
+  if(files.some(file=>file.size>20*1024*1024)){
+    requestedMsg.textContent='Each document must be smaller than 20 MB.';
+    return;
+  }
+
+  const uploadContext={
+    applicationId:String(crmClient.applicationId||''),
+    email:String(crmClient.email||'')
+  };
+  requestedUpload.disabled=true;
+  requestedMsg.textContent='Uploading '+files.length+' document'+(files.length===1?'':'s')+'...';
+
+  try{
+    for(const file of files){
+      if(!liveClientReady()||String(crmClient.applicationId||'')!==uploadContext.applicationId){
+        throw new Error('Your client session changed during the upload. Please reopen the file before continuing.');
+      }
+      await uploadCurrentClientFile(file,category,uploadContext);
+    }
+    requestedFiles.value='';
+    requestedMsg.textContent='Documents sent. Your advisor will see them in your file.';
+    setTimeout(()=>refreshCurrentClient(false).catch(()=>{}),1800);
+  }catch(error){
+    requestedMsg.textContent=error.message||'Upload failed.';
+  }finally{
+    requestedUpload.disabled=false;
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&approvalSideSample.classList.contains('focused')) closeApprovalFocus();
+});
+
+lenderCards.forEach(card=>{
+  card.querySelectorAll('.card-action').forEach(button=>{
+    let touchStart=null;
+    let lastTouchActivation=0;
+    const activate=()=>{
+      if(button.dataset.action==='more'){
+        openCriteria(card);
+      }else if(card.classList.contains('tfc')){
+        openTfcElectronicApplication();
+      }else{
+        const url=card.dataset.url;
+        if(url) window.open(url,'_blank','noopener,noreferrer');
+      }
+    };
+    // Activate deliberate touch taps at pointer release rather than waiting
+    // for a delayed click that can be lost when the animated deck settles.
+    button.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse') return;
+      touchStart={id:e.pointerId,x:e.clientX,y:e.clientY};
+      e.stopPropagation();
+    });
+    button.addEventListener('pointerup',e=>{
+      if(e.pointerType==='mouse'||!touchStart||touchStart.id!==e.pointerId) return;
+      const moved=Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y);
+      touchStart=null;
+      if(moved>12) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchActivation=performance.now();
+      activate();
+    });
+    button.addEventListener('pointercancel',()=>{touchStart=null});
+    button.addEventListener('click',e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      if(lastTouchActivation && performance.now()-lastTouchActivation<450) return;
+      activate();
+    });
+  });
+});
+
+function showTask(which){
+  const sign=which==='sign';
+  taskSign.classList.toggle('active',sign);
+  taskUpload.classList.toggle('active',!sign);
+  signPanel.classList.toggle('show',sign);
+  uploadPanel.classList.toggle('show',!sign);
+}
+
+function closeTfcFlow(){
+  tfcFlow.classList.remove('show');
+}
+function openApplicationFlow(){
+  flowEyebrow.textContent='Toronto Finance Company Route';
+  flowTitle.textContent='Complete your application.';
+  flowIntro.textContent='Follow the three steps below to complete your Toronto Finance Company application.';
+  flowSignCopy.textContent='Complete and sign your Toronto Finance Company business financing application securely through Adobe.';
+  flowUploadCopy.textContent='Choose recent monthly business bank statements in PDF format. Uploaded statements are saved to your secure client file.';
+  tfcFlow.classList.add('show');
+  showTask('sign');
+  requestAnimationFrame(()=>tfcFlow.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+function openTfcFlow(){
+  openApplicationFlow();
+}
+closeTfc.addEventListener('click',closeTfcFlow);
+taskSign.addEventListener('click',()=>openTfcElectronicApplication());
+taskUpload.addEventListener('click',()=>showTask('upload'));
+
+function refreshTfcFlowState(){
+  if(!liveClientReady()) return;
+  const signed=crmIsTrue(crmClient.signatureConfirmed)||Number(crmClient.statements||0)>0;
+  confirmSignatureBtn.disabled=signed;
+  confirmSignatureBtn.textContent=signed?'Submission Confirmed ✓':'Confirm Submission';
+  signatureActionMsg.textContent=signed?'Step 2 complete. Bank Statements are unlocked.':'';
+  signatureActionMsg.className='crm-action-msg'+(signed?' success':'');
+  taskConfirm.classList.toggle('complete',signed);
+  taskUpload.disabled=!signed;
+  if(!signed && uploadPanel.classList.contains('show')) showTask('sign');
+  statementModeNote.hidden=true;
+  statementModeNote.textContent='';
+  const receivedStatements=Number(crmClient.statements||0);
+  if(receivedStatements>0){
+    statementUploadMsg.textContent='Uploaded ✓';
+    statementUploadMsg.className='crm-action-msg success';
+    fileCount.textContent='Statements uploaded';
+    progressBar.style.width=Math.min(100,(receivedStatements/Number(crmCfg.minimumStatements||6))*100)+'%';
+  }
+}
+confirmSignatureBtn.addEventListener('click',async()=>{
+  if(!liveClientReady()) return;
+  const requestApplicationId=String(crmClient.applicationId||'');
+  const requestEmail=String(crmClient.email||'');
+  confirmSignatureBtn.disabled=true;
+  confirmSignatureBtn.textContent='Confirming...';
+  signatureActionMsg.className='crm-action-msg';
+  signatureActionMsg.textContent='Confirming your submission...';
+  try{
+    const result=await crmApi(CURRENT_CRM_ACTIONS.confirmSignature,{
+      applicationId:requestApplicationId,
+      email:requestEmail
+    });
+    if(!result?.ok) throw new Error(result?.error||'Signature confirmation could not be saved.');
+    if(!liveClientReady()||String(crmClient.applicationId||'')!==requestApplicationId) return;
+    crmClient={...crmClient,...(result.data||{}),signatureConfirmed:true};
+    localStorage.setItem('tfc-signed-'+crmClient.applicationId,'yes');
+    saveCurrentClient(crmClient);
+    signatureActionMsg.textContent='Step 2 complete. Bank Statements are now unlocked.';
+    signatureActionMsg.className='crm-action-msg success';
+    refreshTfcFlowState();
+  }catch(error){
+    confirmSignatureBtn.disabled=false;
+    confirmSignatureBtn.textContent='Confirm Submission';
+    signatureActionMsg.textContent=error.message||'Submission confirmation could not be saved.';
+    signatureActionMsg.className='crm-action-msg error';
+  }
+});
+
+function renderSelectedStatements(){
+  const files=[...statements.files];
+  const pdfs=files.filter(file=>file.type==='application/pdf'||/\.pdf$/i.test(file.name));
+  fileList.replaceChildren();
+
+  if(!pdfs.length){
+    fileCount.textContent='No statements selected';
+    progressBar.style.width='0%';
+    statementUploadMsg.textContent='';
+    return [];
+  }
+
+  fileCount.textContent=pdfs.length+' statement'+(pdfs.length===1?'':'s')+' selected';
+  progressBar.style.width=Math.min(100,(pdfs.length/Number(crmCfg.minimumStatements||6))*100)+'%';
+
+  pdfs.forEach(file=>{
+    const row=document.createElement('div');
+    row.className='file-item';
+    const name=document.createElement('span');
+    name.textContent=file.name;
+    const size=document.createElement('span');
+    size.textContent=(file.size/1024/1024).toFixed(1)+' MB';
+    row.append(name,size);
+    fileList.appendChild(row);
+  });
+  return pdfs;
+}
+statements.addEventListener('change',renderSelectedStatements);
+
+statementUploadBtn.addEventListener('click',async()=>{
+  const pdfs=renderSelectedStatements();
+  if(!pdfs.length){
+    statementUploadMsg.textContent='Select PDF bank statements first.';
+    statementUploadMsg.className='crm-action-msg error';
+    return;
+  }
+  if(!liveClientReady()){
+    statementUploadMsg.textContent='Please sign in to your client portal before uploading statements.';
+    statementUploadMsg.className='crm-action-msg';
+    return;
+  }
+  const signingSatisfied=crmIsTrue(crmClient.signatureConfirmed)||
+    localStorage.getItem('tfc-signed-'+crmClient.applicationId)==='yes'||
+    Number(crmClient.statements||0)>0;
+  if(!signingSatisfied){
+    statementUploadMsg.textContent='Please complete and confirm Step 1 before uploading statements.';
+    statementUploadMsg.className='crm-action-msg error';
+    return;
+  }
+
+  const uploadContext={
+    applicationId:String(crmClient.applicationId||''),
+    email:String(crmClient.email||'')
+  };
+  const previousStatementCount=Number(crmClient.statements||0);
+  const expectedStatementCount=previousStatementCount+pdfs.length;
+  statementUploadBtn.disabled=true;
+  statementUploadMsg.className='crm-action-msg';
+  try{
+    for(let i=0;i<pdfs.length;i++){
+      if(!liveClientReady()||String(crmClient.applicationId||'')!==uploadContext.applicationId){
+        throw new Error('Your client session changed during the upload. Please reopen the file before continuing.');
+      }
+      statementUploadMsg.textContent='Uploading '+(i+1)+' of '+pdfs.length+'...';
+      await uploadCurrentClientFile(pdfs[i],'statement',uploadContext);
+    }
+
+    statementUploadMsg.textContent='Finishing upload...';
+    let confirmed=false;
+    const confirmationDelays=[0,500,900,1400,2000,2800,3800];
+    for(const delay of confirmationDelays){
+      if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
+      await refreshCurrentClient(false);
+      if(Number(crmClient.statements||0)>=expectedStatementCount){
+        confirmed=true;
+        break;
+      }
+    }
+    if(!confirmed){
+      throw new Error('We could not confirm the upload yet. Please try again.');
+    }
+
+    statements.value='';
+    fileList.replaceChildren();
+    fileCount.textContent='Statements uploaded';
+    progressBar.style.width=Math.min(100,(Number(crmClient.statements||0)/Number(crmCfg.minimumStatements||6))*100)+'%';
+    statementUploadMsg.textContent='Uploaded ✓';
+    statementUploadMsg.className='crm-action-msg success';
+  }catch(error){
+    statementUploadMsg.textContent=error.message||'Upload failed.';
+    statementUploadMsg.className='crm-action-msg error';
+  }finally{
+    statementUploadBtn.disabled=false;
+  }
+});
+
+
+function clearCurrentClientSession(){
+  sessionStorage.removeItem(CRM_SESSION_KEY);
+  localStorage.removeItem(CRM_LEGACY_KEY);
+}
+function writeCurrentClientSession(data){
+  const authenticatedAt=new Date().toISOString();
+  sessionStorage.setItem(CRM_SESSION_KEY,JSON.stringify({
+    applicationId:data.applicationId,
+    email:data.email||'',
+    authenticatedAt
+  }));
+  localStorage.setItem(CRM_LEGACY_KEY,JSON.stringify(data));
+}
+function showCandidateLogin(message=''){
+  ++portalEntryCycle;
+  portalShell.classList.remove('portal-initializing','portal-entered','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
+  portalBoot.hidden=true;
+  if(crmRefreshTimer){
+    clearTimeout(crmRefreshTimer);
+    crmRefreshTimer=null;
+    crmRefreshFailures=0;
+  }
+  crmClient=null;
+  portalChatLocalMessages=[];
+  portalConversationSignature='';
+  chatHistory.replaceChildren();
+  portalShell.hidden=true;
+  candidateLogin.hidden=false;
+  candidateLoginMsg.textContent=message;
+  candidateLoginMsg.className='candidate-login-message';
+}
+let portalEntryCycle=0;
+function showCandidatePortal(data){
+  // Prepare the real approval + document state before any part of the dashboard
+  // is visible. Animate the WHOLE dashboard, never individual lender cards.
+  const cycle=++portalEntryCycle;
+  crmClient=data;
+  saveCurrentClient(data);
+  portalModeBadge.textContent='Secure Client Portal';
+  portalModeHelper.textContent='Your portal is up to date.';
+  statementModeNote.hidden=true;
+  statementModeNote.textContent='';
+  portalShell.classList.remove('portal-entered');
+  portalShell.classList.add('portal-initializing','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
+  portalBoot.hidden=false;
+  renderPortalState(data);
+  renderPortalConversation();
+  refreshTfcFlowState();
+  candidateLogin.hidden=true;
+  portalShell.hidden=false;
+  requestAnimationFrame(()=>{
+    if(cycle!==portalEntryCycle)return;
+    syncApprovalCardTop();
+    requestAnimationFrame(()=>{
+      if(cycle!==portalEntryCycle)return;
+      portalShell.classList.remove('portal-initializing');
+      // Transition the single prepared shell with an overlapping branded fade.
+      portalShell.classList.add('portal-entered');
+      portalShell.classList.remove('portal-entering');
+      portalBoot.classList.add('portal-leaving');
+      const finish=()=>{
+        if(cycle!==portalEntryCycle)return;
+        portalBoot.hidden=true;
+        portalBoot.classList.remove('portal-leaving');
+      };
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+      else setTimeout(finish,390);
+    });
+  });
+  startCurrentClientRefresh();
+}
+async function candidateLoginSubmit(){
+  if(!crmHealthReady){
+    candidateLoginMsg.textContent='The secure portal is still connecting. Please refresh the page.';
+    return;
+  }
+  const email=candidateEmail.value.trim().toLowerCase();
+  const password=candidatePassword.value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){
+    candidateLoginMsg.textContent='Please enter a valid email address.';
+    return;
+  }
+  if(!password){
+    candidateLoginMsg.textContent='Please enter your password.';
+    return;
+  }
+
+  candidateLoginBtn.disabled=true;
+  candidateLoginBtn.textContent='Signing In...';
+  candidateLoginMsg.textContent='Checking your secure account...';
+
+  try{
+    const result=await crmApi(CURRENT_CRM_ACTIONS.clientLogin,{email,password});
+    if(!result?.ok) throw new Error(result?.error||'Login failed.');
+    writeCurrentClientSession(result.data);
+    candidatePassword.value='';
+    showCandidatePortal(result.data);
+    candidateLoginMsg.textContent='';
+
+    // Authentication succeeded. A temporary refresh issue should not throw
+    // the client back to the login screen.
+    // Fresh dashboard snapshot already includes the current approval state.
+  }catch(error){
+    clearCurrentClientSession();
+    showCandidateLogin(error.message||'Login failed.');
+  }finally{
+    candidateLoginBtn.disabled=false;
+    candidateLoginBtn.textContent='Log In';
+  }
+}
+async function candidateGoogleLoginSubmit(){
+  if(!crmHealthReady){
+    candidateLoginMsg.textContent='The secure portal is still connecting. Please try again.';
+    return;
+  }
+  candidateGoogleLoginBtn.disabled=true;
+  candidateLoginBtn.disabled=true;
+  candidateGoogleLoginBtn.querySelector('span').textContent='Connecting to Google...';
+  candidateLoginMsg.textContent='Signing in securely with Google...';
+  try{
+    const result=await window.TFC_STAGE_CLIENT.action('clientGoogleLogin');
+    if(!result?.ok)throw new Error(result?.error||'Google sign-in failed.');
+    if(result.redirecting)return;
+    if(!result.data)throw new Error('Google did not return your client application.');
+    writeCurrentClientSession(result.data);
+    candidatePassword.value='';
+    showCandidatePortal(result.data);
+    // Fresh dashboard snapshot already includes the current approval state.
+  }catch(error){
+    candidateLoginMsg.textContent=error?.message||'Google sign-in failed.';
+  }finally{
+    candidateGoogleLoginBtn.disabled=false;
+    candidateLoginBtn.disabled=false;
+    candidateGoogleLoginBtn.querySelector('span').textContent='Continue with Google';
+  }
+}
+candidateGoogleLoginBtn.addEventListener('click',candidateGoogleLoginSubmit);
+candidateLoginBtn.addEventListener('click',candidateLoginSubmit);
+candidatePassword.addEventListener('keydown',e=>{
+  if(e.key==='Enter') candidateLoginSubmit();
+});
+candidateLogout.addEventListener('click',async()=>{
+  clearCurrentClientSession();
+  try{await window.TFC_STAGE_CLIENT.logout()}catch(_){}
+  showCandidateLogin('You have signed out.');
+});
+
+async function verifyCurrentCrmHealth(){
+  if(!crmCfg.apiUrl) throw new Error('CRM service is not configured.');
+  const result=await crmApi(CURRENT_CRM_ACTIONS.health,{});
+  if(!result?.ok) throw new Error(result?.error||'CRM health check failed.');
+  crmHealthReady=true;
+  return result;
+}
+
+async function initCurrentCrmBridge(){
+  // Recover Google redirect sign-in on mobile environments where popups are blocked.
+  try{
+    const redirected=await window.TFC_STAGE_CLIENT.action('clientGoogleRedirectResult');
+    if(redirected?.ok && redirected?.data){
+      writeCurrentClientSession(redirected.data);
+      showCandidatePortal(redirected.data);
+      // Fresh dashboard snapshot already includes the current approval state.
+      return;
+    }
+    if(redirected?.ok===false && !redirected?.no_redirect){
+      console.warn('Google redirect login could not be finalized.');
+    }
+  }catch(_){ }
+
+  const forceFresh=new URLSearchParams(window.location.search).get('login')==='1';
+  if(forceFresh){
+    clearCurrentClientSession();
+    showCandidateLogin();
+    try{await verifyCurrentCrmHealth()}catch(error){candidateLoginMsg.textContent=error.message}
+    return;
+  }
+
+  const session=readCurrentClientSession();
+  if(session){
+    // Keep the neutral boot screen while fetching the actual latest approval,
+    // preventing old cached status/cards from flashing before the update.
+    crmClient={...session.stored,applicationId:session.auth.applicationId,
+      email:session.auth.email||session.stored.email||''};
+    try{
+      const latest=await crmApi(CURRENT_CRM_ACTIONS.getClient,{
+        applicationId:session.auth.applicationId,email:crmClient.email
+      });
+      if(!latest?.ok)throw new Error(latest?.error||'Unable to open your client file.');
+      crmHealthReady=true;
+      showCandidatePortal(latest.data);
+    }catch(error){
+      // A stored client reference is not proof of current Firebase ownership:
+      // never show cached confidential approval data after a failed check.
+      clearCurrentClientSession();
+      showCandidateLogin('Please sign in to open your latest client dashboard.');
+      crmHealthReady=true;
+    }
+    return;
+  }
+
+  showCandidateLogin();
+  try{await verifyCurrentCrmHealth()}catch(error){candidateLoginMsg.textContent=error.message}
+}
+
+window.addEventListener('focus',()=>{
+  if(liveClientReady()) refreshCurrentClient(false).catch(()=>{});
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&liveClientReady()) refreshCurrentClient(false).catch(()=>{});
+});
+initCurrentCrmBridge();
+</script>
+
+<script>
+(()=>{
+const modal=document.getElementById('tfcElectronicModal'),closeBtn=document.getElementById('tfcElectronicClose'),backBtn=document.getElementById('tfcElectronicBack'),stepText=document.getElementById('tfcElectronicStep'),progress=document.getElementById('tfcElectronicProgress'),question=document.getElementById('tfcElectronicQuestion');
+const fields=[
+{key:'legalName',section:'Business Information',kicker:'About your business',title:'What is the legal business name?',label:'Legal Business Name',type:'text',placeholder:'Enter legal business name'},
+{key:'nature',section:'Business Information',kicker:'About your business',title:'What industry is your business in?',label:'Nature of Business',type:'select',placeholder:'Select your industry',options:['Restaurant / Café / Food Service','Retail / Convenience / Liquor','Construction / Trades','Trucking / Transportation','Automotive / Repair / Welding','Medical / Clinic / Health','Professional Services','Manufacturing / Wholesale','Beauty / Personal Care','Cleaning / Janitorial','Travel / Tourism','Financial Services','Other']},
+{key:'employees',section:'Business Information',kicker:'Business profile',title:'How many employees does the business have?',label:'Number of Employees',type:'number',min:'0',placeholder:'Enter number of employees'},
+{key:'revenue',section:'Business Information',kicker:'Business revenue',title:'What was your revenue over the last 12 months?',label:'Annual Revenue (Last 12 Months)',type:'number',min:'0',placeholder:'Enter annual revenue'},
+{key:'businessAddress',section:'Business Information',kicker:'Business location',title:'What is the business address?',label:'Business Address',type:'textarea',placeholder:'Street, city, province, postal code'},
+{key:'registrationYear',section:'Business Information',kicker:'Business history',title:'What year was the business registered?',label:'Business Registration Year',type:'number',min:'1900',max:String(new Date().getFullYear()),placeholder:'e.g. 2024'},
+{key:'bank',section:'Business Information',kicker:'Business banking',title:'Where is your main business bank account?',label:'Business Bank Account',type:'choices',options:['TD','RBC','BMO','Scotiabank','CIBC','Other']},
+{key:'ownerName',section:'Business Owner Information',kicker:'Business owner',title:'What is the owner’s full legal name?',label:'First Name & Last Name',type:'text',placeholder:'Enter full legal name'},
+{key:'dob',section:'Business Owner Information',kicker:'Business owner',title:'What is the owner’s date of birth?',label:'Date of Birth',type:'date'},
+{key:'phone',section:'Business Owner Information',kicker:'Contact information',title:'What is the best phone number?',label:'Phone Number',type:'tel',placeholder:'604-555-5555'},
+{key:'email',section:'Business Owner Information',kicker:'Contact information',title:'What is the owner’s email address?',label:'Email Address',type:'email',placeholder:'name@example.com'},
+{key:'ownerAddress',section:'Business Owner Information',kicker:'Business owner',title:'What is the owner’s home address?',label:'Address',type:'textarea',placeholder:'Street, city, province, postal code'}];
+let data={},index=0,signatureMethod='drawn',hasInk=false,signedPdfBlob=null,signedPdfName='',audit=null,openedAt='',currentDocumentId='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+function clientContext(){if(!liveClientReady())throw new Error('Please sign in to your client portal before completing the application.');return{applicationId:String(crmClient.applicationId||''),name:String(crmClient.name||''),email:String(crmClient.email||''),phone:String(crmClient.phone||'')}}
+function resetForClient(){const x=clientContext();data={ownerName:x.name,email:x.email,phone:x.phone};index=0;signatureMethod='drawn';hasInk=false;signedPdfBlob=null;signedPdfName='';audit=null;openedAt=new Date().toISOString();currentDocumentId='';document.getElementById('tfcElectronicTitle').textContent='TFC Electronic Application · '+x.applicationId}
+function closeModal(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+window.openTfcElectronicApplication=function(){try{const x=clientContext();if(crmIsTrue(crmClient.signatureConfirmed)){openCompleted(x.applicationId);return}if(!openedAt||data.email!==x.email)resetForClient();modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';render()}catch(e){portalModeHelper.textContent=e.message||'Application could not be opened.'}};
+function updateProgress(review=false){const total=fields.length+1,current=review?total:index+1;stepText.textContent=current+' / '+total;progress.style.width=(current/total*100)+'%';backBtn.style.visibility=(index===0&&!review)?'hidden':'visible'}
+function valid(f,v){if(f.type==='email')return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);if(f.type==='number')return v!==''&&Number(v)>=Number(f.min||0);return String(v).trim()!==''}
+function render(){const f=fields[index];updateProgress(false);const current=data[f.key]??'';let control='';if(f.type==='choices')control='<div class="tfc-app-choices">'+f.options.map(o=>'<button type="button" class="tfc-app-choice" data-value="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>';else if(f.type==='textarea')control='<div class="tfc-app-field"><label>'+esc(f.label)+'</label><textarea id="tfcAppField" placeholder="'+esc(f.placeholder||'')+'">'+esc(current)+'</textarea></div><button class="tfc-app-primary" id="tfcAppNext" type="button">Continue</button>';else if(f.type==='select')control='<div class="tfc-app-field"><label>'+esc(f.label)+'</label><select id="tfcAppField"><option value="">'+esc(f.placeholder||'Select')+'</option>'+f.options.map(o=>'<option value="'+esc(o)+'"'+(current===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div><button class="tfc-app-primary" id="tfcAppNext" type="button">Continue</button>';else control='<div class="tfc-app-field"><label>'+esc(f.label)+'</label><input id="tfcAppField" type="'+esc(f.type)+'" '+(f.min?'min="'+esc(f.min)+'" ':'')+(f.max?'max="'+esc(f.max)+'" ':'')+'placeholder="'+esc(f.placeholder||'')+'" value="'+esc(current)+'"></div><button class="tfc-app-primary" id="tfcAppNext" type="button">Continue</button>';question.innerHTML='<div class="tfc-app-question"><div class="tfc-app-kicker">'+esc(f.kicker)+'</div><h3>'+esc(f.title)+'</h3>'+control+'</div>';if(f.type==='choices')question.querySelectorAll('.tfc-app-choice').forEach(btn=>btn.onclick=()=>{data[f.key]=btn.dataset.value;next()});else document.getElementById('tfcAppNext').onclick=()=>commitAndNext(f)}
+function commitAndNext(f){const el=document.getElementById('tfcAppField'),value=el.value;if(!valid(f,value)){el.focus();return}data[f.key]=value;next()}
+function next(){if(index<fields.length-1){index++;render()}else renderReview()}
+function renderReview(){updateProgress(true);const rows=['Business Information','Business Owner Information'].map(group=>'<div class="tfc-app-review-group"><strong>'+esc(group)+'</strong>'+fields.filter(f=>f.section===group).map(f=>'<div class="tfc-app-row"><span>'+esc(f.label)+'</span><span>'+esc(data[f.key]||'Not provided')+'</span></div>').join('')+'</div>').join('');question.innerHTML='<div class="tfc-app-review"><div class="tfc-app-review-title"><div class="tfc-app-kicker">Review & Sign</div><h3 style="font-family:Cormorant Garamond,serif;text-transform:uppercase;font-weight:400;font-size:25px;margin:0">Electronic Application</h3><div class="tfc-app-notice">Application '+esc(crmClient.applicationId)+'</div></div>'+rows+'<label class="tfc-app-consent"><input type="checkbox" id="tfcCombinedConsent"><span><strong>Credit, Communication & Electronic Signature Consent:</strong> I confirm that the information provided is true, accurate and complete. I authorize Toronto Finance Company to obtain and verify credit, banking, financial and business information as described in this application; I consent to being contacted by email, telephone, text message or other electronic means regarding my application and financing opportunities; I agree to the Privacy & Consent Policy; and I agree to use an electronic signature for this submission.</span></label><div class="tfc-app-sign-tabs"><button class="tfc-app-sign-tab active" id="tfcDrawTab" type="button">Draw Signature</button><button class="tfc-app-sign-tab" id="tfcTypeTab" type="button">Type Signature</button></div><div id="tfcDrawArea"><div class="tfc-app-signature-wrap"><canvas id="tfcSignaturePad"></canvas></div><div class="tfc-app-notice"><button class="tfc-app-back" id="tfcClearSig" type="button">Clear signature</button></div></div><div class="tfc-app-typed" id="tfcTypeArea"><input id="tfcTypedName" value="'+esc(data.ownerName||'')+'"><div class="tfc-app-preview" id="tfcTypedPreview">'+esc(data.ownerName||'Your Signature')+'</div></div><button class="tfc-app-primary" id="tfcSubmitSigned" type="button">Sign & Submit Application</button><div class="tfc-app-notice" id="tfcSubmitNotice">Your signed PDF will be saved to your secure client file and sent to Toronto Finance Company.</div></div>';initSignature();document.getElementById('tfcDrawTab').onclick=()=>setSignatureMethod('drawn');document.getElementById('tfcTypeTab').onclick=()=>setSignatureMethod('typed');document.getElementById('tfcTypedName').oninput=e=>document.getElementById('tfcTypedPreview').textContent=e.target.value||'Your Signature';document.getElementById('tfcSubmitSigned').onclick=submit}
+function initSignature(){hasInk=false;const canvas=document.getElementById('tfcSignaturePad'),rect=canvas.parentElement.getBoundingClientRect(),ratio=Math.max(devicePixelRatio||1,1);canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(150*ratio);canvas.style.width=rect.width+'px';canvas.style.height='150px';const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#17130f';let drawing=false;const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};canvas.onpointerdown=e=>{drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();hasInk=true};window.addEventListener('pointerup',()=>drawing=false,{once:false});document.getElementById('tfcClearSig').onclick=()=>{ctx.clearRect(0,0,rect.width,150);hasInk=false}}
+function setSignatureMethod(method){signatureMethod=method;document.getElementById('tfcDrawTab').classList.toggle('active',method==='drawn');document.getElementById('tfcTypeTab').classList.toggle('active',method==='typed');document.getElementById('tfcDrawArea').style.display=method==='drawn'?'block':'none';document.getElementById('tfcTypeArea').classList.toggle('show',method==='typed')}
+async function publicIp(){try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});if(!r.ok)return'Unavailable';const j=await r.json();return j.ip||'Unavailable'}catch(_){return'Unavailable'}}
+function makeDocumentId(){if(currentDocumentId)return currentDocumentId;const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14);currentDocumentId=String(crmClient.applicationId)+'-ESIGN-'+stamp+'-'+Math.random().toString(36).slice(2,8).toUpperCase();return currentDocumentId}
+function wrapPdfText(doc,text,x,y,maxWidth,lineHeight){const lines=doc.splitTextToSize(String(text||''),maxWidth);doc.text(lines,x,y);return y+(lines.length*lineHeight)}
+function drawValueLine(doc,label,value,y,labelX=54,valueX=320){doc.setTextColor(23,19,15);doc.setFont('helvetica','bold');doc.setFontSize(10.1);doc.text(label,labelX,y);doc.setFont('helvetica','normal');doc.setFontSize(9.4);const lines=doc.splitTextToSize(String(value||'Not provided'),230);doc.text(lines.slice(0,2),valueX,y);return y+(lines.length>1?26:22)}
+async function ensurePdfEngine(){
+  if(window.jspdf?.jsPDF) return window.jspdf.jsPDF;
+  const sources=[
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.2/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@3.0.2/dist/jspdf.umd.min.js',
+    'https://unpkg.com/jspdf@3.0.2/dist/jspdf.umd.min.js'
+  ];
+  for(const src of sources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const existing=[...document.scripts].find(s=>s.src===src);
+        if(existing&&window.jspdf?.jsPDF){resolve();return}
+        const script=existing||document.createElement('script');
+        let settled=false;
+        const done=ok=>{
+          if(settled)return;
+          settled=true;
+          clearTimeout(timer);
+          script.onload=null;
+          script.onerror=null;
+          ok?resolve():reject(new Error('PDF library could not be loaded'));
+        };
+        const timer=setTimeout(()=>done(false),12000);
+        script.onload=()=>done(Boolean(window.jspdf?.jsPDF));
+        script.onerror=()=>done(false);
+        if(!existing){
+          script.src=src;
+          script.async=true;
+          document.head.appendChild(script);
+        }
+      });
+      if(window.jspdf?.jsPDF) return window.jspdf.jsPDF;
+    }catch(_){}
+  }
+  throw new Error('PDF engine could not be loaded. Please check your connection and try again.');
+}
+async function buildPdf(){await ensurePdfEngine();const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),left=54,right=558,width=right-left,ip=await publicIp(),signedAt=new Date().toISOString();audit={applicationId:String(crmClient.applicationId),documentId:makeDocumentId(),signer:data.ownerName,email:data.email,phone:data.phone,signatureMethod,combinedConsentAccepted:true,openedAt,signedAt,ipAddress:ip,userAgent:navigator.userAgent||'Unavailable',platform:navigator.platform||'Unavailable',language:navigator.language||'Unavailable',screen:window.screen?window.screen.width+' x '+window.screen.height:'Unavailable',pageUrl:location.href};doc.setTextColor(20,20,20);doc.setFont('times','normal');doc.setFontSize(20);doc.text('Toronto Finance Company',306,42,{align:'center'});doc.setFontSize(12);doc.text('Small Business Financing',306,60,{align:'center'});doc.setFontSize(23);doc.text('Business Information:',left,144);let y=170;y=drawValueLine(doc,'Legal Business Name:',data.legalName,y);y=drawValueLine(doc,'Nature of Business:',data.nature,y);y=drawValueLine(doc,'No. of Employees:',data.employees,y);y=drawValueLine(doc,'Annual Revenue (Last 12 Months):',data.revenue?('$'+Number(data.revenue).toLocaleString('en-CA')):'',y);y=drawValueLine(doc,'Business Address:',data.businessAddress,y);y=drawValueLine(doc,'Business Registration Year:',data.registrationYear,y);y=drawValueLine(doc,'Business Bank Account (TD/RBC/BMO/Scotia):',data.bank,y);y+=44;doc.setFont('times','normal');doc.setFontSize(23);doc.text('Business Owner Information:',left,y);y+=30;y=drawValueLine(doc,'First Name & Last Name:',data.ownerName,y);y=drawValueLine(doc,'Date of Birth:',data.dob,y);y=drawValueLine(doc,'Phone Number:',data.phone,y);y=drawValueLine(doc,'Email Address:',data.email,y);y=drawValueLine(doc,'Address:',data.ownerAddress,y);doc.setFont('helvetica','normal');doc.setFontSize(7.2);doc.setTextColor(95,95,95);doc.text('Application ID: '+crmClient.applicationId,left,756);doc.text('Document ID: '+audit.documentId,right,756,{align:'right'});doc.addPage();doc.setTextColor(23,19,15);doc.setFont('times','normal');doc.setFontSize(20);doc.text('Toronto Finance Company',306,42,{align:'center'});doc.setFontSize(12);doc.text('Small Business Financing',306,60,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text('Credit Check & Consent Authorization',306,108,{align:'center'});const consent='Each person signing below declares that all information provided in this Business Financing Application is true, accurate, and complete. I/We authorize Toronto Finance Company, its affiliated companies, partner lenders, funding providers, Authorized Agents, and designated representatives — including, but not limited to, DUCA Financial Credit Union, Merchant Growth, Sheaves Capital, KM Capital, Canacap Funding, Journey Capital, Driven, iCapital, Vancity, and Xuper Funding — to obtain, verify, exchange, and disclose personal, business, financial, banking, and credit information as reasonably required to assess, arrange, obtain, or service financing or other financial products on my/our behalf. I/We authorize Toronto Finance Company Inc. and its designated representatives to obtain credit bureau reports and, where reasonably required in connection with my/our financing request, additional credit reports or credit-monitoring information for up to 12 months from the date of this consent. I/We also consent to being contacted by Toronto Finance Company by email, telephone, text message, or other electronic means regarding my/our application, financing opportunities, products, services, renewals, updates, and related financial information. Marketing consent may be withdrawn at any time, subject to communications otherwise permitted or required by law. I/We agree that an electronic or photocopied version of this consent shall have the same validity as the original. I/We consent to the collection, use, and disclosure of my/our personal and business information in accordance with Toronto Finance Company’s Privacy & Consent Policy, available at: https://torontofinancecompany.com/privacy.html';doc.setFontSize(8.6);y=144;{const consentWidth=472,consentX=70,consentLines=doc.splitTextToSize(String(consent||''),consentWidth);doc.text(String(consent||''),consentX,y,{maxWidth:consentWidth,align:'justify',lineHeightFactor:1.22});y+=consentLines.length*10.5+14;}doc.setFont('helvetica','bold');doc.text('Consent:',70,y);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('✓ Credit, Communication, Privacy & E-Sign Consent Accepted',118,y);y+=34;const lineX=162,lineW=170;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Signature:',70,y);doc.line(lineX,y+4,lineX+lineW,y+4);if(signatureMethod==='typed'){doc.setFont('times','italic');doc.setFontSize(19);doc.text(String(data.ownerName||''),lineX+4,y+1)}else{try{const canvas=document.getElementById('tfcSignaturePad');if(canvas)doc.addImage(canvas.toDataURL('image/png'),'PNG',lineX+2,y-23,lineW-4,27)}catch(_){}}y+=34;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Name:',70,y);doc.line(lineX,y+2,lineX+lineW,y+2);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(String(data.ownerName||''),lineX+4,y-4);y+=34;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Date:',70,y);doc.line(lineX,y+2,lineX+lineW,y+2);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(new Date(signedAt).toLocaleString('en-CA'),lineX+4,y-4);y+=54;doc.setFont('helvetica','bold');doc.setFontSize(8.3);doc.text('Merchant Cash Advance Disclosure:',70,y);y+=11;doc.setFont('helvetica','normal');doc.setFontSize(7.8);{const mcaText='The Client understands that a Merchant Cash Advance (“MCA”) is generally structured as the purchase of future business receivables and is not intended to be a conventional loan. MCA pricing may use a factor rate rather than an interest rate or APR, and payments may be deducted daily or weekly. The Client is responsible for reviewing all funding terms, costs, payment obligations, guarantees, security requirements, and default provisions before accepting any offer. Final terms and legal characterization are governed by the funder’s agreement and applicable law.';const mcaWidth=472,mcaX=70;doc.text(mcaText,mcaX,y,{maxWidth:mcaWidth,align:'justify',lineHeightFactor:1.18});}doc.addPage();doc.setFont('times','normal');doc.setFontSize(18);doc.text('ELECTRONIC SIGNATURE AUDIT TRAIL',306,52,{align:'center'});doc.line(left,68,right,68);doc.setFont('helvetica','normal');doc.setFontSize(8.5);let ay=96;const rows=[['TFC Application ID',audit.applicationId],['Document ID',audit.documentId],['Signer Full Name',audit.signer],['Signer Email',audit.email],['Signer Phone',audit.phone],['Signature Method',audit.signatureMethod==='typed'?'Typed electronic signature':'Drawn electronic signature'],['Combined Consent','Accepted at '+audit.signedAt],['Form Opened',audit.openedAt],['Signed / Submitted',audit.signedAt],['Signer IP',audit.ipAddress],['Browser / Device',audit.userAgent],['Platform',audit.platform],['Language',audit.language],['Screen Size',audit.screen],['Page URL',audit.pageUrl],['Drive Destination','Other Documents'],['TFC Email Copy','Required on successful submission']];for(const[label,val]of rows){doc.setFont('helvetica','bold');doc.text(label,left,ay);doc.setFont('helvetica','normal');ay=wrapPdfText(doc,val||'Unavailable',205,ay,350,10)+10;if(ay>735){doc.addPage();ay=60}}doc.setFont('helvetica','italic');doc.setFontSize(8);wrapPdfText(doc,'This audit record was generated by the Toronto Finance Company web application at the time of electronic submission.',left,ay+8,width,10);signedPdfBlob=doc.output('blob');signedPdfName=audit.documentId+'.pdf';return{blob:signedPdfBlob,name:signedPdfName,audit}}
+async function blobToBase64(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(binary)}
+async function sendSignedApplication(pdf){
+  return window.TFC_STAGE_CLIENT.submitSignedPDF(pdf,crmClient.applicationId,data);
+}
+async function confirmBackendSubmission(applicationId){for(const delay of[800,1200,1800,2600,3600,5000,7000]){await new Promise(r=>setTimeout(r,delay));try{await refreshCurrentClient(false);if(String(crmClient.applicationId||'')!==applicationId)return false;if(crmIsTrue(crmClient.signatureConfirmed))return true}catch(_){}}return false}
+async function submit(){const notice=document.getElementById('tfcSubmitNotice'),btn=document.getElementById('tfcSubmitSigned');if(!document.getElementById('tfcCombinedConsent').checked){notice.textContent='Please accept the Credit, Communication & Electronic Signature Consent.';return}if(signatureMethod==='drawn'&&!hasInk){notice.textContent='Please draw your signature.';return}if(signatureMethod==='typed'&&!document.getElementById('tfcTypedName').value.trim()){notice.textContent='Please type your full legal name.';return}const applicationId=String(crmClient.applicationId||'');btn.disabled=true;btn.textContent='Securing Application…';notice.textContent='Creating your signed PDF and audit trail…';try{const pdf=await buildPdf();btn.textContent='Submitting Application…';notice.textContent='Saving the signed PDF to your secure file and sending it to Toronto Finance Company…';await sendSignedApplication(pdf);const confirmed=await confirmBackendSubmission(applicationId);if(!confirmed)throw new Error('We could not confirm the submission yet. Please refresh your portal to check the status before trying again.');localStorage.setItem('tfc-signed-'+applicationId,'yes');refreshTfcFlowState();renderSuccess()}catch(error){console.error(error);btn.disabled=false;btn.textContent='Sign & Submit Application';notice.textContent=error.message||'We could not complete the submission. Please try again.'}}
+function downloadPdf(){if(!signedPdfBlob)return;const url=URL.createObjectURL(signedPdfBlob),a=document.createElement('a');a.href=url;a.download=signedPdfName||'TFC-Signed-Application.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderSuccess(){stepText.textContent='Complete';progress.style.width='100%';backBtn.style.visibility='hidden';question.innerHTML='<div class="tfc-app-success"><div class="tfc-app-success-mark">✓</div><div class="tfc-app-kicker">Application Submitted</div><h3>Thank You</h3><p>Your signed application has been saved to your secure TFC file and sent to Toronto Finance Company.</p><div class="tfc-app-success-actions"><button class="tfc-app-primary" id="tfcDownloadSigned" type="button">Download My Signed PDF</button><button class="tfc-app-primary" id="tfcCloseContinue" type="button">Close & Continue</button></div><div class="tfc-app-notice">Document ID: '+esc(audit?.documentId||'')+'</div></div>';document.getElementById('tfcDownloadSigned').onclick=downloadPdf;document.getElementById('tfcCloseContinue').onclick=()=>{closeModal();tfcFlow.classList.add('show');showTask('upload');requestAnimationFrame(()=>tfcFlow.scrollIntoView({behavior:'smooth',block:'start'}))}}
+function openCompleted(applicationId){modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';stepText.textContent='Complete';progress.style.width='100%';backBtn.style.visibility='hidden';question.innerHTML='<div class="tfc-app-success"><div class="tfc-app-success-mark">✓</div><div class="tfc-app-kicker">Application Submitted</div><h3>Completed</h3><p>Your TFC Electronic Application is already confirmed for <strong>'+esc(applicationId)+'</strong>. Continue to your bank statements.</p><button class="tfc-app-primary" id="tfcAlreadyContinue" type="button">Close & Continue</button></div>';document.getElementById('tfcAlreadyContinue').onclick=()=>{closeModal();tfcFlow.classList.add('show');showTask('upload');requestAnimationFrame(()=>tfcFlow.scrollIntoView({behavior:'smooth',block:'start'}))}}
+closeBtn.onclick=closeModal;backBtn.onclick=()=>{if(index>0){index--;render()}};modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('show'))closeModal()});
+})();
+</script>
+</body>
+</html>
