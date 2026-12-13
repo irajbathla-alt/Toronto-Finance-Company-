@@ -911,7 +911,7 @@ Deno.serve(async(req: Request) => {
     }
     if (req.method === "GET" && url.pathname.endsWith("/applications")) {
       const query = db.from("tfc_applications")
-        .select("id,application_ref,client_name,business_name,requested_amount,status,created_at")
+        .select("id,application_ref,client_name,business_name,phone,requested_amount,status,created_at")
         .order("created_at",{ascending:false}).limit(100);
       const {data,error} = admin ? await query : await query.eq("client_uid",user.uid);
       if (error) throw error;
