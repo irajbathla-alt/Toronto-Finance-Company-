@@ -122,24 +122,18 @@ async function bridge(action,payload){
   if(!response.ok||!result.ok)throw new Error(result.error||"Unable to finish your verified account.");
   return result;
  };
+ const status=await call("/admin/status");
+ if(status.admin)return {ok:true,admin:true};
  let list=await call("/applications");
  let account=list.applications?.[0];
- if(!account && action==="createAccountFirebaseTest"){
-  await call("/profile","POST");
-  const created=await call("/applications","POST",{
-   application_ref:"TFC-"+crypto.randomUUID(),
-   client_name:String(payload.name||"New Client").slice(0,200),
-   business_name:""
-  });
-  if(payload.phone){
-   await call("/applications/"+created.application_id+"/client-form","POST",{
-    fields:{phone:String(payload.phone).slice(0,60)}
+ if(!account){
+   await call("/session/ensure-client","POST",{
+     display_name:String(payload.name||"").slice(0,200)
    });
-  }
-  list=await call("/applications");
-  account=list.applications?.find(x=>x.id===created.application_id)||list.applications?.[0];
+   list=await call("/applications");
+   account=list.applications?.[0];
  }
- if(!account)throw new Error("No financing application is linked to this verified account.");
+ if(!account)throw new Error("Unable to prepare the verified TFC client application.");
  return {ok:true,data:{
   applicationId:account.application_ref,name:account.client_name,
   business:account.business_name||"",status:account.status||"Account Created",
@@ -250,6 +244,13 @@ try{
       }
 
       clearTimeout(fallbackTimer);
+      if(synced.admin===true){
+        localStorage.removeItem(PROFILE_KEY);
+        title.textContent="Administrator verified";
+        message.textContent="Opening your secure TFC Admin Portal…";
+        window.location.replace("admin-supabase-parity.html");
+        return;
+      }
       synced.data.email=current.email||"";
       savePortalSession(synced.data);
       localStorage.removeItem(PROFILE_KEY);
