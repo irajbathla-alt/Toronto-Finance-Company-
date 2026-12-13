@@ -1886,6 +1886,14 @@ button,input{font:inherit}
   text-transform:uppercase;
   cursor:pointer;
 }
+/* Stabilize first render. Keep approval and lender swipe animations unchanged once loaded. */
+#portalShell.portal-initializing .approval-side,
+#portalShell.portal-initializing .route,
+#portalShell.portal-initializing .funding-row,
+#portalShell.portal-initializing .deck-wrap{
+  transition:none!important;
+  animation:none!important;
+}
 #candidateLogin[hidden],
 #portalShell[hidden],
 #portalBoot[hidden]{display:none!important}
@@ -2804,8 +2812,8 @@ button,input{font:inherit}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.2/jspdf.umd.min.js"></script>
-<script src="tfc-stage-config.js"></script>
-<script src="tfc-client-parity-bridge.js"></script>
+<script src="tfc-stage-config.js?v=20261212-mobile2"></script>
+<script src="tfc-client-parity-bridge-v2.js?v=20261212-mobile2"></script>
 <script>
 const openTfc=document.getElementById('openTfc');
 const tfcFlow=document.getElementById('tfcFlow');
@@ -4287,12 +4295,21 @@ function showCandidatePortal(data){
   portalModeHelper.textContent='Your portal is up to date.';
   statementModeNote.hidden=true;
   statementModeNote.textContent='';
+  portalShell.classList.add('portal-initializing');
   renderPortalState(data);
   renderPortalConversation();
   refreshTfcFlowState();
   candidateLogin.hidden=true;
   portalShell.hidden=false;
-  portalBoot.hidden=true;
+  // Retain the boot overlay until the approval snapshot has its final mobile
+  // position. The carousel's normal swipe transitions resume afterwards.
+  requestAnimationFrame(()=>{
+    syncApprovalCardTop();
+    requestAnimationFrame(()=>{
+      portalShell.classList.remove('portal-initializing');
+      portalBoot.hidden=true;
+    });
+  });
   startCurrentClientRefresh();
 }
 async function candidateLoginSubmit(){
