@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>TFC Admin CRM • Supabase Staging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#211a15;--muted:#81756a;--line:#e9e1d6;--gold:#b58a54;--paper:#f7f4ef;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:"DM Sans",Arial,sans-serif;color:var(--ink);font-size:13px}button,input,select{font:inherit}
+header{padding:18px max(20px,calc((100vw - 1250px)/2));background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{letter-spacing:.17em;font-size:11px;font-weight:700}.brand small{display:block;letter-spacing:.1em;font-weight:500;color:var(--muted);font-size:9px;margin-top:5px}
+.tag{border:1px solid #d7b57e;color:#936931;border-radius:40px;padding:6px 10px;font-size:10px;font-weight:600;white-space:nowrap}
+main{max-width:1260px;padding:32px 22px;margin:auto}h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}h1{font-size:42px;line-height:1.1;margin:7px 0}h2{font-size:30px;margin:0 0 8px}.sub{color:var(--muted);font-size:12px;line-height:1.6}section.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;margin:19px 0;box-shadow:0 3px 20px #1e120508}
+.sectiontop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}.stat{background:#fff;border:1px solid var(--line);padding:19px;border-radius:11px}.stat strong{font-size:30px;font-weight:500;font-family:Georgia,serif}.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.09em;margin-top:8px}
+button{border:0;cursor:pointer;border-radius:7px;background:var(--ink);color:#fff;padding:10px 15px;font-weight:600;font-size:11px}button:hover{opacity:.88}button:disabled{opacity:.45;cursor:default}button.secondary{background:white;color:var(--ink);border:1px solid #d6cbbc}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}input,select{background:#fff;border:1px solid #dacebf;border-radius:7px;padding:11px 12px;min-width:0;outline-color:var(--gold);color:var(--ink)}input[type=email],input[type=password]{width:100%}.auth{max-width:550px;margin:26px auto!important}.field{display:block;margin:13px 0}.field label{display:block;font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.08em;margin-bottom:7px}#search{min-width:240px;flex:1}#filter{max-width:230px}
+.scroller{overflow:auto}table{border-collapse:collapse;width:100%;min-width:810px}th{color:var(--muted);font-size:9px;letter-spacing:.1em;text-align:left;text-transform:uppercase;font-weight:600;padding:14px 10px;border-bottom:1px solid var(--line)}td{padding:14px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}td strong{font-weight:600}td small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.pill{border:1px solid #dcd2c7;border-radius:100px;padding:5px 9px;white-space:nowrap;display:inline-block;font-size:10px}.pill.Approved,.pill.Funded{background:#edf6ed;color:#36754a}.pill.Declined{background:#fdf1ee;color:#a34c3d}.pill.Review{background:#f9f0de;color:#956b27}
+.hidden{display:none!important}.notice{padding:12px 14px;background:#f9f6ef;border:1px solid #e6dac7;border-radius:8px;font-size:11px;line-height:1.6;margin:10px 0;color:#705b3e}
+#message{color:#795d3c;min-height:17px;margin:9px 0}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kv{background:#faf8f5;border:1px solid var(--line);border-radius:8px;padding:13px;min-width:0;overflow-wrap:anywhere}.kv small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:9px;color:var(--muted);margin-bottom:7px}.kv strong{font-size:13px}.foot{margin:30px 0;font-size:10px;color:var(--muted)}pre{padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf8f4;border-radius:8px;font-size:11px;color:var(--muted)}@media(max-width:700px){main{padding:24px 13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:36px}section.panel{padding:16px}.detail-grid{grid-template-columns:1fr}.controls{align-items:stretch}.controls>*{flex:1}#search{min-width:160px}}
+</style>
+</head>
+<body>
+<header><div class="brand">TORONTO FINANCE COMPANY<small>OPERATIONS DASHBOARD • APPLICATION CRM</small></div><div class="tag">SUPABASE STAGING</div></header>
+<main>
+<div class="sectiontop"><div><div class="sub">CANADIAN CRM • FIREBASE SECURED</div><h1>Administration</h1><div class="sub">A separate staging view for testing the migration. No live Apps Script data or notifications are changed.</div></div><div id="who" class="sub">Not signed in</div></div>
+<section class="panel auth" id="login-view">
+<h2>Administrator sign-in</h2><p class="sub">Use the verified TFC Firebase admin account, info@torontofinancecompany.com. This does not affect your existing admin portal.</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" value="info@torontofinancecompany.com"></div>
+<div class="field"><label for="password">Firebase password</label><input id="password" type="password" autocomplete="current-password"></div>
+<div class="controls"><button id="login">Sign in</button><button class="secondary" id="google-login">Sign in with Google</button></div>
+<p id="auth-message" role="status" class="sub"></p>
+</section>
+<div id="dashboard" class="hidden">
+<div class="sectiontop" style="margin-top:16px"><div class="notice">Staging-only records. Actual historical TFC CRM records have <strong>not</strong> been imported yet. Status changes here do not email clients.</div><button id="logout" class="secondary">Sign out</button></div>
+<div class="grid"><div class="stat"><strong id="n-all">0</strong><span>Applications</span></div><div class="stat"><strong id="n-review">0</strong><span>Under review</span></div><div class="stat"><strong id="n-approved">0</strong><span>Approved / Funded</span></div><div class="stat"><strong id="n-action">0</strong><span>Action required</span></div></div>
+<section class="panel">
+<div class="sectiontop"><div><h2>Client applications</h2><div class="sub">Retrieved securely from Supabase Canada</div></div><button id="refresh" class="secondary">↻ Refresh</button></div>
+<div class="controls" style="margin:17px 0"><input id="search" placeholder="Search client, business or application..." aria-label="Search applications"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>Account Created</option><option>Statements Required</option><option>Ready for Review</option><option>Under Review</option><option>Additional Documents Required</option><option>Conditional Approval</option><option>Approved</option><option>Declined</option><option>Funded</option></select></div>
+<div class="scroller"><table><thead><tr><th>Reference</th><th>Client</th><th>Business</th><th>Requested</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" class="sub" style="padding:18px 0">No staging applications found. This is expected before importing data.</p>
+</section>
+<section class="panel hidden" id="detail"><div class="sectiontop"><h2>Application details</h2><button class="secondary" id="close-detail">Close</button></div>
+<div id="detail-fields" class="detail-grid" style="margin:18px 0"></div>
+<div class="notice">Testing only: changing status here saves to the staging Supabase database and creates an audit entry, but does <strong>not</strong> send an email or update Apps Script.</div>
+<div class="controls"><select id="status-select" aria-label="New status"><option>Account Created</option><option>Statements Required</option><option>Ready for Review</option><option>Under Review</option><option>Additional Documents Required</option><option>Conditional Approval</option><option>Approved</option><option>Declined</option><option>Funded</option></select><button id="save-status">Save staging status</button></div>
+</section>
+<p id="message" role="status" aria-live="polite"></p>
+</div>
+<div class="foot">TORONTO FINANCE COMPANY • STAGING. Existing production admin: <a href="/admin.html">admin.html</a>. This testing page is not a production CRM replacement.</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",authDomain:"toronto-finance-company-auth.firebaseapp.com",projectId:"toronto-finance-company-auth",appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c",messagingSenderId:"494379883061"};
+const auth=getAuth(initializeApp(firebaseConfig,"tfc-admin-staging"));
+const API="https://rhevzapnzfceecfwvicp.supabase.co/functions/v1/tfc-crm-staging";
+const el=id=>document.getElementById(id);
+let data=[],selected=null,allowed=false,loading=false;
+function msg(s){el("message").textContent=s;el("auth-message").textContent=s}
+function cell(s){return String(s??"—")}
+function dollars(n){return n===null||n===undefined?"—":new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD",maximumFractionDigits:0}).format(Number(n))}
+function date(s){return s?new Date(s).toLocaleString("en-CA",{year:"numeric",month:"short",day:"numeric"}):"—"}
+async function api(path,method="GET",body) {
+ const u=auth.currentUser;if(!u)throw Error("Sign in first.");
+ const jwt=await u.getIdToken();
+ const res=await fetch(API+path,{method,cache:"no-store",headers:{"authorization":"Bearer "+jwt,"content-type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+ let response;try{response=await res.json()}catch{throw Error("Unexpected backend response ("+res.status+").")}
+ if(!res.ok||!response.ok)throw Error((response.error||"Request failed")+" (HTTP "+res.status+")"+(response.current_status?" — current status: "+response.current_status:""));
+ return response;
+}
+function td(tr,value,small){const node=document.createElement("td"),strong=document.createElement("strong");strong.textContent=cell(value);node.append(strong);if(small){const caption=document.createElement("small");caption.textContent=cell(small);node.append(caption)}tr.append(node);return node}
+function render(){
+ const term=el("search").value.trim().toLowerCase(),filter=el("filter").value;
+ const found=data.filter(a=>(!filter||a.status===filter)&&(!term||[a.application_ref,a.client_name,a.client_email,a.business_name,a.status].join(" ").toLowerCase().includes(term)));
+ el("n-all").textContent=data.length;el("n-review").textContent=data.filter(a=>a.status==="Under Review").length;
+ el("n-approved").textContent=data.filter(a=>["Approved","Funded"].includes(a.status)).length;
+ el("n-action").textContent=data.filter(a=>["Account Created","Statements Required","Additional Documents Required"].includes(a.status)).length;
+ const body=el("rows");body.replaceChildren();
+ for(const a of found){const tr=document.createElement("tr");td(tr,a.application_ref,date(a.created_at));td(tr,a.client_name,a.client_email);td(tr,a.business_name);td(tr,dollars(a.requested_amount));td(tr,a.status);td(tr,date(a.updated_at));
+ const actions=document.createElement("td"),btn=document.createElement("button");btn.className="secondary";btn.textContent="Open file";btn.onclick=()=>openFile(a.id);actions.append(btn);tr.append(actions);body.append(tr);}
+ el("empty").classList.toggle("hidden",found.length!==0);el("empty").textContent=data.length?"No applications match your search.":"No staging applications found. Existing Apps Script records have not been migrated.";
+}
+async function refresh(){if(loading||!allowed)return;loading=true;el("refresh").disabled=true;try{const r=await api("/admin/applications");data=r.applications||[];render();msg("Staging applications loaded ("+data.length+").");}catch(e){msg(e.message)}finally{loading=false;el("refresh").disabled=false}}
+async function openFile(id){try{const r=await api("/admin/applications/"+encodeURIComponent(id));selected=r.application;const grid=el("detail-fields");grid.replaceChildren();for(const [k,v] of [["Application reference",selected.application_ref],["Client",selected.client_name],["Email",selected.client_email],["Business",selected.business_name],["Phone",selected.phone],["Requested",dollars(selected.requested_amount)],["Current status",selected.status],["Created",date(selected.created_at)]]){const wrap=document.createElement("div");wrap.className="kv";const label=document.createElement("small");label.textContent=k;const val=document.createElement("strong");val.textContent=cell(v);wrap.append(label,val);grid.append(wrap)}el("status-select").value=selected.status;el("detail").classList.remove("hidden");el("detail").scrollIntoView({behavior:"smooth",block:"start"});msg("");}catch(e){msg(e.message)}}
+el("save-status").onclick=async()=>{if(!selected||!allowed)return;const next=el("status-select").value;if(next===selected.status){msg("No status change to save.");return}if(!confirm("Save this STAGING status change? No client email will be sent."))return;el("save-status").disabled=true;try{const out=await api("/admin/applications/"+selected.id+"/status","PATCH",{expected_status:selected.status,new_status:next});msg("Staging status saved: "+out.status+". No email sent.");await refresh();await openFile(selected.id);}catch(e){msg(e.message);await refresh()}finally{el("save-status").disabled=false}};
+el("close-detail").onclick=()=>el("detail").classList.add("hidden");
+el("refresh").onclick=refresh;el("search").oninput=render;el("filter").onchange=render;
+el("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);el("password").value=""}catch(e){msg(e.code||"Firebase login failed")}};
+el("google-login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg(e.code||"Google login failed")}};
+el("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{allowed=false;selected=null;data=[];el("detail").classList.add("hidden");el("dashboard").classList.add("hidden");el("login-view").classList.toggle("hidden",!!u);el("who").textContent=u?.email||"Not signed in";if(!u){msg("Please sign in with the authorized TFC Firebase administrator account.");return}
+try{const s=await api("/admin/status");if(!s.admin){await signOut(auth);msg("This account is not authorized for the TFC staging administrator dashboard.");return}allowed=true;el("dashboard").classList.remove("hidden");el("login-view").classList.add("hidden");await refresh()}catch(e){msg(e.message)}});
+</script>
+</body></html>
