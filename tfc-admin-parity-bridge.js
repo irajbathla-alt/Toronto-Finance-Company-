@@ -124,29 +124,53 @@ async function call(action,payload={}){
    }
    case "adminListLenders":{
     const r=await request("/admin/lenders");
-    return {ok:true,data:r.lenders};
+    return {ok:true,data:r.lenders.filter(x=>x.active).map(x=>({
+     lenderId:x.id,name:x.name,email:x.submission_email||"",
+     contactName:x.guidelines?.contactName||"",notes:x.guidelines?.notes||"",
+     active:x.active
+    }))};
    }
    case "adminSaveLender":{
-    const r=await request("/admin/lenders","POST",{
-      name:String(payload.name||""),submission_email:String(payload.submissionEmail||""),
-      guidelines:payload.guidelines||{}
-    });
-    return {ok:true,id:r.lender_id};
+    const existing=String(payload.lenderId||"").trim();
+    const data={
+     name:String(payload.name||""),
+     submission_email:String(payload.email||""),
+     guidelines:{contactName:String(payload.contactName||"").slice(0,200),
+       notes:String(payload.notes||"").slice(0,5000)}
+    };
+    const r=existing?
+      await request("/admin/lenders/"+encodeURIComponent(existing),"PATCH",data):
+      await request("/admin/lenders","POST",data);
+    return {ok:true,lenderId:r.lender_id};
+   }
+   case "adminDeleteLender":{
+    const id=String(payload.lenderId||"");
+    await request("/admin/lenders/"+encodeURIComponent(id),"DELETE");
+    return {ok:true};
    }
    case "adminSendLenderPackage":{
-    const ids=payload.selectedDocumentIds||payload.documentIds||[];
-    const docIds=Array.isArray(ids)?ids:JSON.parse(String(ids||"[]"));
-    const r=await request("/admin/applications/"+idFor(payload.applicationId)+"/lender-submissions","POST",{
-      lender_id:payload.lenderId,selected_document_ids:docIds,
-      idempotency_key:payload.idempotencyKey||crypto.randomUUID()
-    });
-    return {ok:true,data:r,notification:{sent:false,
-      error:"Lender package stored; email delivery is not configured"}};
+    const lenderIds=typeof payload.lenderIds==="string"?
+      JSON.parse(payload.lenderIds):payload.lenderIds;
+    const fileIds=typeof payload.fileIds==="string"?
+      JSON.parse(payload.fileIds):payload.fileIds;
+    if(!Array.isArray(lenderIds)||!lenderIds.length||
+       !Array.isArray(fileIds)||!fileIds.length)
+      throw Error("Choose a lender and at least one document.");
+    const outcomes=[];
+    for(const lenderId of lenderIds){
+      const r=await request("/admin/applications/"+idFor(payload.applicationId)+"/lender-submissions","POST",{
+       lender_id:lenderId,selected_document_ids:fileIds,
+       idempotency_key:"tfc-"+crypto.randomUUID()
+      });
+      outcomes.push({lenderId,submissionId:r.submission_id,queued:!!r.email_queued});
+    }
+    // Never label queued staging messages as "sent" or clear the selected files.
+    return {ok:true,sent:[],failed:[{error:
+      "Lender packages recorded for "+outcomes.length+" lender(s), but email delivery is not enabled in staging. No lender emails were sent."}],
+      documentCount:fileIds.length,queued:outcomes};
    }
    case "adminEnsureDrive":
     return {ok:false,error:"Documents are now in private Supabase folders; the old Google Drive button is inactive in staging."};
-   case "adminDeleteLender":
-    return {ok:false,error:"Lender deletion is not enabled in staging."};
    default:
     return {ok:false,error:"Staging backend does not support the legacy action: "+action};
   }
