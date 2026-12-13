@@ -45,22 +45,17 @@ async function findApplication(ref){
 async function getClient(ref){
  const a=await findApplication(ref);
  if(!a)throw Error("Your financing application was not found in your account.");
- const [detail,docs,signed,msg]=await Promise.all([
-  request("/applications/"+a.id+"/client-detail"),
-  request("/applications/"+a.id+"/documents"),
-  request("/applications/"+a.id+"/signed"),
-  request("/applications/"+a.id+"/messages")
- ]);
- const row=detail.application,meta=row.application_data||{};
- const messages=(msg.messages||[]).map(m=>({
+ const snapshot=await request("/applications/"+a.id+"/dashboard");
+ const row=snapshot.application,meta=row.application_data||{};
+ const messages=(snapshot.messages||[]).map(m=>({
   id:m.id,sender:m.sender_role==="client"?"CLIENT":"ADVISOR",
   message:m.body,at:m.created_at}));
  return {
   applicationId:row.application_ref,name:row.client_name,email:row.client_email,
   phone:row.phone||"",business:row.business_name||"",requested:row.requested_amount||0,
   status:row.status||"Account Created",created:row.created_at,updated:row.updated_at,
-  signatureConfirmed:(signed.signed_applications||[]).length>0,
-  statements:(docs.documents||[]).filter(d=>d.category==="Bank Statements").length,
+  signatureConfirmed:snapshot.signature_confirmed===true,
+  statements:Number(snapshot.statements_count||0),
   chatHistory:JSON.stringify(messages),advisor:meta.advisor||"",
   messageTitle:meta.messageTitle||"",messageBody:meta.messageBody||"",
   approvedAmount:meta.approvedAmount||"",quote:meta.quote||"",term:meta.term||"",
@@ -70,9 +65,10 @@ async function getClient(ref){
   additionalDocsEnabled:meta.additionalDocsEnabled===true,
   clientDecision:meta.clientDecision||"",clientDecisionNote:meta.clientDecisionNote||"",
   clientDecisionAt:meta.clientDecisionAt||"",notes:"",
-  documents:(docs.documents||[]).map(d=>({name:d.document_label||d.original_name,
-   category:d.category,date:d.created_at}))
+  documents:(snapshot.documents||[]).map(d=>({name:d.document_label||d.original_name,
+    category:d.category,date:d.created_at}))
  };
+
 }
 async function authorizeCurrentClient(){
  const {auth}=await firebase();
