@@ -214,6 +214,11 @@
           <input id="name" autocomplete="name" placeholder="Your full legal name">
           <div class="field-error">Please enter your full name.</div>
         </div>
+        <div class="field full" id="businessField">
+          <label>Business Name</label>
+          <input id="business" autocomplete="organization" placeholder="Legal or operating business name" maxlength="200" required>
+          <div class="field-error">Please enter your business name.</div>
+        </div>
         <div class="field full" id="phoneField">
           <label>Phone Number</label>
           <input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 416-555-0123" required>
@@ -368,7 +373,7 @@ function markFieldError(id){
   const field=document.getElementById(id+"Field");
   if(field) field.classList.add("invalid");
 }
-["name","phone","email","password"].forEach(id=>{
+["name","business","phone","email","password"].forEach(id=>{
   const el=$("#"+id);
   if(el) el.addEventListener("input",()=>clearFieldError(id));
 });
@@ -391,6 +396,7 @@ function friendlyError(error){
 function details(){
   return {
     name:$("#name").value.trim(),
+    business:$("#business").value.trim(),
     email:$("#email").value.trim().toLowerCase(),
     phone:$("#phone").value.trim(),
     password:$("#password").value
@@ -400,6 +406,7 @@ function validateProfile(){
   const d=details();
   let valid=true;
   if(!d.name){markFieldError("name");valid=false}else clearFieldError("name");
+  if(d.business.length<2){markFieldError("business");valid=false}else clearFieldError("business");
   if(d.phone.replace(/\D/g,"").length<7){markFieldError("phone");valid=false}else clearFieldError("phone");
   if(!valid){
     const first=document.querySelector(".field.invalid input");
@@ -407,7 +414,7 @@ function validateProfile(){
     show("Missing Information","Complete the highlighted field"+(document.querySelectorAll(".field.invalid").length>1?"s":"")+" to continue.","bad");
     return null;
   }
-  return {name:d.name,phone:d.phone};
+  return {name:d.name,business:d.business,phone:d.phone};
 }
 function requestId(){
   if(globalThis.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g,"");
@@ -449,14 +456,15 @@ async function bridge(action,payload={}){
    file=current.applications?.find(a=>a.id===created.application_id)||current.applications?.[0];
  }
  if(!file)throw new Error("Could not confirm your new application.");
- if(payload.phone){
-  await submit("/applications/"+file.id+"/client-form","POST",{
-    fields:{phone:String(payload.phone).slice(0,60)}
+ if(payload.business&&payload.phone){
+  await submit("/applications/"+file.id+"/business-profile","POST",{
+    business_name:String(payload.business).trim().slice(0,200),
+    phone:String(payload.phone).trim().slice(0,40)
   });
  }
  return {ok:true,data:{
    applicationId:file.application_ref,email:auth.currentUser?.email||"",
-   name:file.client_name,business:file.business_name||"",
+   name:file.client_name,business:payload.business||file.business_name||"",phone:payload.phone||file.phone||"",
    status:file.status||"Account Created",statements:0,signatureConfirmed:false
  }};
 }
@@ -466,6 +474,7 @@ async function syncUser(user,profile){
   return bridge("createAccountFirebaseTest",{
     firebaseIdToken:token,
     name:profile.name,
+    business:profile.business,
     phone:profile.phone
   });
 }
@@ -495,7 +504,7 @@ function savePortalSession(data){
   localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
 }
 function openClientDashboard(){
-  window.location.replace("client-supabase-parity.html");
+  window.location.replace("client-supabase-parity-v5.html");
 }
 
 createButton.addEventListener("click",async()=>{
@@ -542,6 +551,7 @@ createButton.addEventListener("click",async()=>{
       // on the verification link cannot race the local profile write.
       localStorage.setItem(EMAIL_VERIFY_PROFILE_KEY,JSON.stringify({
         name:profile.name,
+        business:profile.business,
         phone:profile.phone,
         email:current.email||d.email
       }));
