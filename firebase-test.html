@@ -5,19 +5,20 @@
 <style>
 :root{color-scheme:light;font-family:Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#f7f6f3;color:#191919}main{width:min(650px,calc(100% - 32px));margin:40px auto;background:white;border:1px solid #ddd;border-radius:12px;padding:28px;box-shadow:0 6px 28px #0000000d}h1{font-size:24px;line-height:1.2}p{line-height:1.55;color:#555}label{display:block;margin-top:12px;font-weight:600;font-size:13px}input{display:block;width:100%;padding:12px;margin-top:6px;border:1px solid #aaa;border-radius:6px;font:inherit}button{font:inherit;background:#181818;color:white;padding:11px 16px;border:none;border-radius:6px;margin:10px 7px 0 0;cursor:pointer}button.secondary{background:white;color:#191919;border:1px solid #888}button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f1f1;padding:16px;border-radius:6px;font-size:12px;min-height:80px}small{color:#777}#status{font-weight:600}hr{border:none;border-top:1px solid #ddd;margin:20px 0}
 </style></head><body><main><small>TORONTO FINANCE COMPANY • STAGING ONLY</small><h1>Firebase → Supabase authentication test</h1>
-<p>Independent Firebase + Supabase connection test. This does not replace the existing website login and does not send emails. The admin-access test is read-only; it never grants administrator permissions.</p>
+<p>Independent Firebase + Supabase connection test. This does not replace the existing website login or CRM notifications. The verification button can send a Firebase email to your signed-in account. The admin-access test is read-only and never grants administrator permissions.</p>
 <p id="status" role="status">Loading Firebase…</p>
 <section><label for="email">Test Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="test@example.com">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Existing Firebase test-account password">
 <div><button id="email-login" disabled>Sign in with email</button><button id="google-login" class="secondary" disabled>Sign in with Google</button><button id="reset-password" class="secondary" disabled>Reset Firebase password</button><button id="logout" class="secondary" disabled>Sign out</button></div></section>
 <hr><p><strong>Authentication diagnostics</strong></p>
+<div><button id="send-verification" class="secondary" disabled>Send verification email</button><button id="refresh-verification" class="secondary" disabled>Refresh verification status</button></div>
 <div><button id="check" disabled>Check authenticated API</button><button id="enroll" class="secondary" disabled>Enroll test profile</button><button id="list" class="secondary" disabled>List my applications</button><button id="admin-status" class="secondary" disabled>Check TFC admin access</button></div>
 <p><small>The password is sent only to Firebase Authentication. Supabase receives the Firebase ID token, which is never displayed. This page is separate from your live CRM.</small></p>
 <pre id="output" aria-live="polite">Waiting for sign-in…</pre>
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail,sendEmailVerification} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 const config = Object.freeze({
   apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
   authDomain:"toronto-finance-company-auth.firebaseapp.com",
@@ -35,7 +36,8 @@ onAuthStateChanged(auth,user=>{
   current=user;
   $("status").textContent=user?"Signed in: "+(user.email||"Firebase UID "+user.uid):"Not signed in";
   for(const id of ["email-login","google-login","reset-password"]) $(id).disabled=false;
-  for(const id of ["logout","check","enroll","list","admin-status"]) $(id).disabled=!user;
+  for(const id of ["logout","check","enroll","list","admin-status","refresh-verification"]) $(id).disabled=!user;
+  $("send-verification").disabled=!user || user.emailVerified;
   if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test your Firebase sign-in. No Cloud Functions role claim is needed for this server-side gateway."});
 });
 function authMessage(code) {
@@ -56,6 +58,28 @@ $("email-login").onclick=async()=>{try{
 }catch(e){$("password").value="";show({step:"Firebase sign-in",code:e.code||"unknown",explanation:authMessage(e.code),project:"toronto-finance-company-auth",supabaseContacted:false});}};
 $("google-login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());show("Firebase Google sign-in succeeded. Next check API.");}catch(e){show({step:"Google Firebase sign-in",code:e.code||"unknown",explanation:authMessage(e.code),supabaseContacted:false});}};
 $("reset-password").onclick=async()=>{const email=$("email").value.trim();if(!email){show("Enter your Firebase account email first.");return;}try{await sendPasswordResetEmail(auth,email);show({step:"Firebase password reset",message:"If this address has an eligible Firebase email/password account, check its inbox and spam folder for reset instructions. No password was changed on this page."});}catch(e){show({step:"Firebase password reset",code:e.code||"unknown",explanation:authMessage(e.code)});}};
+$("send-verification").onclick=async()=> {
+  const user=auth.currentUser;
+  if(!user){show("Sign in with your Firebase admin account first.");return;}
+  if(user.emailVerified){show("This Firebase account's email is already verified.");return;}
+  const button=$("send-verification");button.disabled=true;
+  try {
+    await sendEmailVerification(user);
+    show({step:"Firebase email verification",sent:true,to:user.email,
+      message:"Firebase accepted the verification email request. Check the inbox and spam folder, click the verification link, then return and click Refresh verification status. This does not authorize admin access by itself."});
+  } catch(e) {
+    show({step:"Firebase email verification",sent:false,code:e.code||"unknown",
+      explanation:e.code==="auth/too-many-requests"?"Firebase rate-limited verification emails. Avoid repeated requests; try again later.":authMessage(e.code)});
+  } finally {button.disabled=false;}
+};
+$("refresh-verification").onclick=async()=> {
+  const user=auth.currentUser;if(!user){show("Sign in first.");return;}
+  try {await user.reload();const refreshed=auth.currentUser;await refreshed.getIdToken(true);
+    $("send-verification").disabled=refreshed.emailVerified;
+    show({email:refreshed.email,emailVerified:refreshed.emailVerified,
+      message:refreshed.emailVerified?"Email verification confirmed. Now run Check authenticated API and Check TFC admin access.":"Email is still unverified. Click the verification link in your inbox before refreshing again."});
+  } catch(e){show({step:"Refresh verification",code:e.code||"unknown",explanation:authMessage(e.code)});}
+};
 $("logout").onclick=async()=>{await signOut(auth);$("password").value="";show("Signed out");};
 async function request(path,method="GET"){
   const user=auth.currentUser;
