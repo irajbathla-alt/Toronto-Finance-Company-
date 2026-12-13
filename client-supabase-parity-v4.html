@@ -4465,6 +4465,7 @@ document.getElementById('tfcGoogleBusinessForm').addEventListener('submit',async
     if(!updated?.ok||!updated.data)throw new Error(updated?.error||'Unable to save business details.');
     googleBusinessPending=null;
     document.getElementById('tfcGoogleBusinessOverlay').hidden=true;
+    sessionStorage.removeItem('tfc-stage-google-profile-required');
     pending.resolve(updated.data);
   }catch(e){error.textContent=e.message||'Unable to save business details.'}
   finally{save.disabled=false}
@@ -4551,7 +4552,19 @@ async function initCurrentCrmBridge(){
       });
       if(!latest?.ok)throw new Error(latest?.error||'Unable to open your client file.');
       crmHealthReady=true;
-      showCandidatePortal(latest.data);
+      let clientData=latest.data;
+      // Google popup users land here after the standalone login redirect.
+      // Complete their business details before opening the dashboard.
+      const pendingGoogle=sessionStorage.getItem('tfc-stage-google-profile-required');
+      if(pendingGoogle===String(clientData.applicationId) &&
+         (!clientData.business?.trim() ||
+          String(clientData.phone||'').replace(/[^0-9]/g,'').length<7)){
+        clientData=await requireGoogleBusinessProfile({
+          data:clientData,needsBusinessProfile:true
+        });
+      }
+      sessionStorage.removeItem('tfc-stage-google-profile-required');
+      showCandidatePortal(clientData);
     }catch(error){
       // A stored client reference is not proof of current Firebase ownership:
       // never show cached confidential approval data after a failed check.
