@@ -218,7 +218,7 @@ Deno.serve(async(req: Request) => {
         return respond({ok:false,error:"Application access denied"},403);
       if(req.method==="GET") {
         const {data,error}=await db.from("tfc_messages")
-          .select("id,author_uid,sender_role,body,created_at")
+          .select("id,author_uid,sender_role,body,idempotency_key,created_at")
           .eq("application_id",appId).order("created_at",{ascending:true}).limit(200);
         if(error) throw error;
         return respond({ok:true,messages:data||[],email_delivery_enabled:false});
@@ -393,7 +393,7 @@ Deno.serve(async(req: Request) => {
       const [docs,msgs]=await Promise.all([
         db.from("tfc_documents").select("id,original_name,document_label,category,created_at")
           .eq("application_id",id).order("created_at",{ascending:false}).limit(200),
-        db.from("tfc_messages").select("id,sender_role,body,created_at")
+        db.from("tfc_messages").select("id,sender_role,body,idempotency_key,created_at")
           .eq("application_id",id).order("created_at",{ascending:true}).limit(200)
       ]);
       if(docs.error||msgs.error)throw docs.error||msgs.error;
