@@ -364,7 +364,7 @@ const googleButton=$("#googleLogin");
 const emailVerifyModal=document.getElementById("emailVerifyModal");
 const emailVerifyAddress=document.getElementById("emailVerifyAddress");
 const emailVerifyOk=document.getElementById("emailVerifyOk");
-const allButtons=[...document.querySelectorAll("button")];
+const allButtons=[...document.querySelectorAll("button")].filter(button=>button.id!=="tfcGoogleApplySave");
 
 const googleInlineLoading=document.getElementById("googleInlineLoading");
 function showGoogleLoading(){
