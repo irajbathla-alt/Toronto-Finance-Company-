@@ -1,3 +1,11 @@
+## Document folder and history policy (2026-12-12)
+- Owner clarified: **only TFC admin sees the application activity history**. Clients must not see the admin's internal history, audit log, staff actions, or uploader UIDs.
+- Client and admin upload to the **same logical document folders** attached to the same `tfc_applications.id` in the shared private `tfc-client-documents` bucket; no duplication or cross-project storage. Folder/category is the document's `category` metadata, with a unique private storage object path per upload. Identical filenames remain distinct.
+- `GET /applications/:id/history` is **403 for non-admin clients** even if they own the application. File list `GET /applications/:id/documents` is readable by the owner, but strips `uploaded_by_uid` for clients. Only admins see uploader UIDs and the timeline.
+- Both roles may upload to permitted categories via authenticated intent+completion flow. New uploads require descriptive `document_label`, may include explanatory `document_note`; original filename/date/size remain stored. Current test client file list has **no history section** and no uploader identity.
+- Admin test portal has document labels, uploader identity and full activity history for authorized admin only.
+- Supabase Edge Function version 12 active. These are staging implementations; complete authenticated browser upload/download and cross-client denial tests remain necessary before any production integration.
+
 ## Zero-history migration update (2026-12-12)
 - User confirmed no actual historical TFC clients to migrate; only test records. Do not import prior Sheets/Drive data. See ZERO-DATA-CUTOVER-ACCEPTANCE.md.
 - Existing production Admin Portal and Client Dashboard visual/layout assets **must remain exactly unchanged**. New standalone diagnostics are not intended as replacements.
