@@ -184,10 +184,33 @@
   }
 
   function renderDocs(docs = []) {
-    $('#documentCount').textContent = `${docs.length} file${docs.length === 1 ? '' : 's'}`;
-    $('#documents').innerHTML = docs.length
-      ? docs.map(doc => `<li><span>${escapeHtml(doc.name || 'Document')}</span><span>${escapeHtml(formatDate(doc.date || doc.created))}</span></li>`).join('')
-      : '<li><span class="subtle">No documents uploaded yet.</span></li>';
+    const host=$('#documents');
+    $('#documentCount').textContent=`${docs.length} file${docs.length===1?'':'s'}`;
+    host.replaceChildren();
+    if(!docs.length){
+      const li=document.createElement('li'),span=document.createElement('span');
+      span.className='subtle';span.textContent='No documents uploaded yet.';
+      li.append(span);host.append(li);return;
+    }
+    for(const doc of docs){
+      const li=document.createElement('li');
+      const name=document.createElement('span');
+      const link=document.createElement('a');
+      link.href='#';link.style.cssText='color:inherit;text-decoration:none;cursor:pointer';
+      link.textContent=doc.name||'Document';
+      link.title='Open private TFC document';
+      link.onclick=async event=>{
+        event.preventDefault();
+        try{
+          const result=await window.TFC_STAGE_API('adminGetDocumentLink',{documentId:doc.id});
+          if(!result?.ok)throw Error(result?.error||'Document unavailable');
+          window.open(result.url,'_blank','noopener,noreferrer');
+        }catch(error){toast(error.message||'Document preview failed')}
+      };
+      name.append(link);
+      const when=document.createElement('span');when.textContent=formatDate(doc.date||doc.created);
+      li.append(name,when);host.append(li);
+    }
   }
 
   async function loadDocuments(applicationId) {
