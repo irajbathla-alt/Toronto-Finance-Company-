@@ -2514,6 +2514,17 @@ button,input{font:inherit}
     white-space:nowrap;
   }
 }
+/* First Google login onboarding: minimal modal, consistent with TFC client styling. */
+.tfc-profile-overlay{position:fixed;inset:0;z-index:850;display:grid;place-items:center;padding:18px;background:rgba(18,13,10,.55);backdrop-filter:blur(5px)}
+.tfc-profile-overlay[hidden]{display:none!important}
+.tfc-profile-card{width:min(440px,100%);padding:27px 25px;background:#fff;border:1px solid rgba(185,137,63,.28);border-radius:16px;box-shadow:0 25px 90px rgba(0,0,0,.25)}
+.tfc-profile-card h2{font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:400;text-align:center;margin:5px 0 8px}
+.tfc-profile-card p{font-size:12px;line-height:1.55;color:#786f65;text-align:center;margin:0 0 17px}
+.tfc-profile-card label{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+.tfc-profile-card input{display:block;width:100%;padding:12px 13px;border-radius:8px;border:1px solid #d4c8bb;background:#fbf7f0;color:#17130f;font:inherit}
+.tfc-profile-card button{width:100%;margin-top:20px;border:0;border-radius:999px;background:#17130f;color:white;padding:14px;cursor:pointer}
+.tfc-profile-card button:disabled{opacity:.55}
+.tfc-profile-error{font-size:12px;color:#a13f33;min-height:14px;margin-top:10px;text-align:center}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -2563,6 +2574,21 @@ button,input{font:inherit}
   </div>
 </section>
 
+<div id="tfcGoogleBusinessOverlay" class="tfc-profile-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tfcProfileTitle">
+  <div class="tfc-profile-card">
+    <div class="candidate-login-eyebrow">Complete Your Client Profile</div>
+    <h2 id="tfcProfileTitle">Business Details</h2>
+    <p>Welcome to Toronto Finance Company. Please confirm your business name and phone number to finish setting up your secure file.</p>
+    <form id="tfcGoogleBusinessForm">
+      <label for="tfcProfileBusiness">Business Name</label>
+      <input id="tfcProfileBusiness" name="business" autocomplete="organization" maxlength="200" required>
+      <label for="tfcProfilePhone">Phone Number</label>
+      <input id="tfcProfilePhone" name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required>
+      <button type="submit" id="tfcProfileSave">Save &amp; Continue</button>
+      <div id="tfcProfileError" class="tfc-profile-error" role="alert"></div>
+    </form>
+  </div>
+</div>
 <div class="shell" id="portalShell" hidden>
   <header class="top">
     <div>
@@ -4400,6 +4426,49 @@ async function candidateLoginSubmit(){
     candidateLoginBtn.textContent='Log In';
   }
 }
+let googleBusinessPending=null;
+function requireGoogleBusinessProfile(result){
+  if(!result?.needsBusinessProfile)return Promise.resolve(result.data);
+  if(!result.data?.applicationId)return Promise.reject(new Error('Application identity is unavailable.'));
+  const overlay=document.getElementById('tfcGoogleBusinessOverlay');
+  const business=document.getElementById('tfcProfileBusiness');
+  const phone=document.getElementById('tfcProfilePhone');
+  const error=document.getElementById('tfcProfileError');
+  business.value=result.data.business||'';
+  phone.value=result.data.phone||'';
+  error.textContent='';
+  overlay.hidden=false;
+  portalBoot.hidden=true;
+  candidateLogin.hidden=false;
+  business.focus();
+  return new Promise((resolve,reject)=>{
+    googleBusinessPending={resolve,reject,applicationId:result.data.applicationId};
+  });
+}
+document.getElementById('tfcGoogleBusinessForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
+  const pending=googleBusinessPending;
+  if(!pending)return;
+  const business=document.getElementById('tfcProfileBusiness').value.trim();
+  const phone=document.getElementById('tfcProfilePhone').value.trim();
+  const error=document.getElementById('tfcProfileError');
+  const save=document.getElementById('tfcProfileSave');
+  if(business.length<2||phone.replace(/[^0-9]/g,'').length<7){
+    error.textContent='Enter your business name and a valid phone number.';return;
+  }
+  save.disabled=true;
+  error.textContent='';
+  try{
+    const updated=await window.TFC_STAGE_CLIENT.action('completeBusinessProfile',{
+      applicationId:pending.applicationId,business,phone
+    });
+    if(!updated?.ok||!updated.data)throw new Error(updated?.error||'Unable to save business details.');
+    googleBusinessPending=null;
+    document.getElementById('tfcGoogleBusinessOverlay').hidden=true;
+    pending.resolve(updated.data);
+  }catch(e){error.textContent=e.message||'Unable to save business details.'}
+  finally{save.disabled=false}
+});
 async function candidateGoogleLoginSubmit(){
   if(!crmHealthReady){
     candidateLoginMsg.textContent='The secure portal is still connecting. Please try again.';
@@ -4414,9 +4483,10 @@ async function candidateGoogleLoginSubmit(){
     if(!result?.ok)throw new Error(result?.error||'Google sign-in failed.');
     if(result.redirecting)return;
     if(!result.data)throw new Error('Google did not return your client application.');
-    writeCurrentClientSession(result.data);
+    const data=await requireGoogleBusinessProfile(result);
+    writeCurrentClientSession(data);
     candidatePassword.value='';
-    showCandidatePortal(result.data);
+    showCandidatePortal(data);
     // Fresh dashboard snapshot already includes the current approval state.
   }catch(error){
     candidateLoginMsg.textContent=error?.message||'Google sign-in failed.';
@@ -4450,8 +4520,9 @@ async function initCurrentCrmBridge(){
   try{
     const redirected=await window.TFC_STAGE_CLIENT.action('clientGoogleRedirectResult');
     if(redirected?.ok && redirected?.data){
-      writeCurrentClientSession(redirected.data);
-      showCandidatePortal(redirected.data);
+      const data=await requireGoogleBusinessProfile(redirected);
+      writeCurrentClientSession(data);
+      showCandidatePortal(data);
       // Fresh dashboard snapshot already includes the current approval state.
       return;
     }
