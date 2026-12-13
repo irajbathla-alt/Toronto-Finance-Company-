@@ -223,6 +223,129 @@ Deno.serve(async(req: Request) => {
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);
       return respond({ok:true,events:entries,source:"supabase_staging"});
     }
+    // Signed PDF receipt API: the original client jsPDF generator remains unchanged.
+    // Uploads are private, bound to a verified Firebase client UID and an
+    // application, and confirmed only after server-side PDF integrity checks.
+    const signRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/signed(?:/(intent|complete))?$","i"));
+    if(signRoute){
+      const appId=signRoute[1],operation=signRoute[2]||"list";
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      const {data:app,error:appError}=await db.from("tfc_applications")
+        .select("id,client_uid").eq("id",appId).maybeSingle();
+      if(appError)throw appError;
+      if(!app)return respond({ok:false,error:"Application not found"},404);
+      if(!admin&&app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
+      if(req.method==="GET" && operation==="list"){
+        const {data:docs,error}=await db.from("tfc_documents")
+          .select("id,original_name,document_label,size_bytes,created_at")
+          .eq("application_id",appId).eq("category","Signed Applications")
+          .order("created_at",{ascending:false}).limit(50);
+        if(error)throw error;
+        return respond({ok:true,signed_applications:docs||[]});
+      }
+      if(req.method==="POST" && (operation==="intent"||operation==="complete")){
+        if(admin||app.client_uid!==user.uid)
+          return respond({ok:false,error:"Only the client may sign their application"},403);
+        if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+        const raw=await req.text();
+        if(raw.length>6000)return respond({ok:false,error:"Request too large"},413);
+        let v:Record<string,unknown>;
+        try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+        if(operation==="intent"){
+          const docId=typeof v.document_id==="string"?v.document_id.trim():"";
+          const signer=typeof v.signer_name==="string"?v.signer_name.trim():"";
+          const method=v.signature_method,consent=v.consent_accepted;
+          const version=typeof v.consent_version==="string"?v.consent_version.trim():"";
+          const bytes=Number(v.size_bytes);
+          if(!/^[A-Za-z0-9_-]{12,160}$/.test(docId)||signer.length<2||signer.length>200||
+             !["typed","drawn"].includes(String(method))||consent!==true||
+             version.length<2||version.length>64||
+             !Number.isSafeInteger(bytes)||bytes<1024||bytes>26214400)
+            return respond({ok:false,error:"Invalid signed document or consent evidence"},400);
+          const {data:previous,error:prevErr}=await db.from("tfc_signature_upload_intents")
+            .select("id,completed_at,signed_document_id,storage_path")
+            .eq("application_id",appId).eq("document_id",docId).maybeSingle();
+          if(prevErr)throw prevErr;
+          if(previous){
+            if(previous.completed_at)return respond({ok:true,already_submitted:true,document_id:previous.signed_document_id});
+            return respond({ok:false,error:"A signed PDF submission with this document ID is already pending. Check its status before retrying."},409);
+          }
+          const storagePath=appId+"/"+crypto.randomUUID()+".pdf";
+          const {data:intent,error:intentErr}=await db.from("tfc_signature_upload_intents")
+            .insert({application_id:appId,signer_uid:user.uid,
+              document_id:docId,storage_path:storagePath,
+              signed_name:docId+".pdf",signer_name:signer,
+              signature_method:method,consent_accepted:true,consent_version:version,
+              declared_size:bytes}).select("id").single();
+          if(intentErr){
+            if(intentErr.code==="23505")return respond({ok:false,error:"Signing request already exists"},409);
+            throw intentErr;
+          }
+          const {data:signed,error:signErr}=await db.storage.from("tfc-signed-applications")
+            .createSignedUploadUrl(storagePath,{upsert:false});
+          if(signErr)throw signErr;
+          return respond({ok:true,intent_id:intent.id,signed_url:signed.signedUrl,
+            expires_in_minutes:30,already_submitted:false},201);
+        }
+        if(typeof v.intent_id!=="string"||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v.intent_id))
+          return respond({ok:false,error:"Invalid signing request"},400);
+        const {data:intent,error:intentErr}=await db.from("tfc_signature_upload_intents")
+          .select("*").eq("id",v.intent_id).eq("application_id",appId)
+          .eq("signer_uid",user.uid).maybeSingle();
+        if(intentErr)throw intentErr;
+        if(!intent)return respond({ok:false,error:"Signing request not found"},404);
+        if(intent.completed_at)return respond({ok:true,already_submitted:true,
+          document_id:intent.signed_document_id,signature_event_id:intent.signature_event_id});
+        if(new Date(intent.expires_at).getTime()<Date.now())
+          return respond({ok:false,error:"Signing request expired"},410);
+        const {data:blob,error:downloadError}=await db.storage.from("tfc-signed-applications")
+          .download(intent.storage_path);
+        if(downloadError||!blob)return respond({ok:false,error:"Signed PDF upload not found"},409);
+        const binary=new Uint8Array(await blob.arrayBuffer());
+        if(binary.length!==Number(intent.declared_size) || binary.length>26214400 ||
+           binary.length<1024 ||
+           new TextDecoder().decode(binary.slice(0,5))!=="%PDF-")
+          return respond({ok:false,error:"Signed PDF failed file validation"},409);
+        const bytesHash=new Uint8Array(await crypto.subtle.digest("SHA-256",binary));
+        const sha256=[...bytesHash].map(x=>x.toString(16).padStart(2,"0")).join("");
+        const evidence={
+          server_identity_verified:true,client_firebase_uid:user.uid,
+          server_authenticated_email:user.email,
+          // IP address is derived from the edge request, never from user input.
+          request_ip:req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()?.slice(0,64)||null,
+          request_user_agent:req.headers.get("user-agent")?.slice(0,512)||null
+        };
+        const {data:receipt,error:receiptErr}=await db.rpc("tfc_finalize_signature_receipt",{
+          p_intent_id:intent.id,p_signer_uid:user.uid,p_sha256:sha256,p_server_evidence:evidence
+        });
+        if(receiptErr)throw receiptErr;
+        if(!receipt?.ok)return respond({ok:false,error:receipt?.reason||"Unable to finalize"},409);
+        return respond({ok:true,already_submitted:receipt.duplicate,
+          document_id:receipt.document_id,signature_event_id:receipt.signature_event_id,
+          pdf_sha256:sha256,email_sent:false});
+      }
+      return respond({ok:false,error:"Unsupported signing operation"},405);
+    }
+    const signedDownload=url.pathname.match(new RegExp("/signed-documents/([0-9a-f-]{36})/download$","i"));
+    if(signedDownload && req.method==="GET"){
+      const {data:doc,error:docErr}=await db.from("tfc_documents")
+        .select("id,application_id,storage_path,original_name,category")
+        .eq("id",signedDownload[1]).maybeSingle();
+      if(docErr)throw docErr;
+      if(!doc||doc.category!=="Signed Applications")
+        return respond({ok:false,error:"Signed document not found"},404);
+      const {data:app,error:appErr}=await db.from("tfc_applications")
+        .select("client_uid").eq("id",doc.application_id).single();
+      if(appErr)throw appErr;
+      if(!admin && app.client_uid!==user.uid)
+        return respond({ok:false,error:"Document access denied"},403);
+      const {data:link,error:linkErr}=await db.storage.from("tfc-signed-applications")
+        .createSignedUrl(doc.storage_path,60,{download:doc.original_name});
+      if(linkErr)throw linkErr;
+      return respond({ok:true,signed_url:link.signedUrl,expires_in_seconds:60});
+    }
     // Server-gated upload intents for PRIVATE Supabase Storage. No browser
     // storage table privileges; all access is bound to the Firebase UID.
     const docRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/documents(?:/(intent|complete))?$","i"));
