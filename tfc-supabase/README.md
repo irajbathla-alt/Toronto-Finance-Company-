@@ -1,3 +1,11 @@
+## Phase 3 admin CRM slice (2026-12-12)
+- Live-site GitHub `main` now contains a **separate** `admin-supabase-test.html` at `https://torontofinancecompany.com/admin-supabase-test.html`. Existing `admin.html`, `admin.js`, Apps Script, signup emails and client portal were not modified.
+- Standalone admin view authenticates via Firebase project `toronto-finance-company-auth`, confirms the server-only TFC allowlist, and reads Canadian Supabase application list, individual details and updates a staging status with an audit trail.
+- Supabase Edge Function `tfc-crm-staging` **version 7** is ACTIVE. New endpoints: GET `/admin/applications`; GET `/admin/applications/:id`; PATCH `/admin/applications/:id/status` with `expected_status` and `new_status`. All require verified Firebase identity AND pinned UID allowlist, otherwise 403. No email events are triggered.
+- SQL migration `schema/admin-staging-status-rpc.sql` applied. Database update and audit insertion are atomic; stale expected status returns conflict. Function EXECUTE granted only to `service_role` (verified `anon=false`, `authenticated=false`). A SQL transaction-based synthetic status test was rolled back.
+- One permanently labeled, synthetic **STAGING DEMO — NOT A REAL CLIENT** application exists for UI testing: reference `TFC-3f62923a-3a35-4e4a-b69f-945234b4f122`, fake client email at example.invalid, `application_data.staging_demo=true`. It must be removed before any real migration rehearsal.
+- No historical CRM data imported, no document, PDF, lender, email or notification workflows migrated. No actual signed-in browser QA of this *new* admin view yet. Production remains Apps Script; no automatic switchover.
+
 ## Standalone GitHub Pages test site (2026-12-12)
 - Separate `gh-pages` branch created in the existing TFC GitHub repository. Its tree contains **only** `index.html` (Firebase-to-Supabase diagnostic) and `.nojekyll`; the live site's `main` branch was not edited.
 - Intended GitHub Pages URL: `https://irajbathla-alt.github.io/Toronto-Finance-Company-/`, **not verified as live yet**. The connected GitHub application cannot enable the repository's Pages source. To activate, open repo `Settings > Pages`, select `Deploy from a branch`, choose `gh-pages` and `/(root)`, Save. Verify Pages URL appears before claiming success.
