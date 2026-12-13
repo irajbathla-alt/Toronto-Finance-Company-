@@ -142,6 +142,51 @@ Deno.serve(async(req: Request) => {
       }
       return respond({ok:false,error:"Invalid method"},405);
     }
+    // In-app messages in staging: server-authorized, idempotent, transactionally
+    // stored with notification and audit record. Email delivery is NOT enabled.
+    const messageMatch=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/messages$", "i"));
+    if (messageMatch && (req.method==="GET" || req.method==="POST")) {
+      const appId=messageMatch[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(appId))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      const {data:application,error:accessError}=await db.from("tfc_applications")
+        .select("id,client_uid").eq("id",appId).maybeSingle();
+      if(accessError) throw accessError;
+      if(!application) return respond({ok:false,error:"Application not found"},404);
+      if(!admin && application.client_uid!==user.uid)
+        return respond({ok:false,error:"Application access denied"},403);
+      if(req.method==="GET") {
+        const {data,error}=await db.from("tfc_messages")
+          .select("id,author_uid,sender_role,body,created_at")
+          .eq("application_id",appId).order("created_at",{ascending:true}).limit(200);
+        if(error) throw error;
+        return respond({ok:true,messages:data||[],email_delivery_enabled:false});
+      }
+      if(!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
+      const raw=await req.text();
+      if(raw.length>22000) return respond({ok:false,error:"Message too large"},413);
+      let value:Record<string,unknown>;
+      try{value=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      if(typeof value.body!=="string"||typeof value.idempotency_key!=="string")
+        return respond({ok:false,error:"Message and unique request ID required"},400);
+      if(value.body.trim().length<1||value.body.trim().length>20000 ||
+         !/^[A-Za-z0-9:_-]{8,128}$/.test(value.idempotency_key))
+        return respond({ok:false,error:"Invalid message or request ID"},400);
+      const {data:result,error}=await db.rpc("tfc_staging_post_message",{
+        p_application_id:appId,p_actor_uid:user.uid,p_sender_role:admin?"admin":"client",
+        p_body:value.body,p_idempotency_key:value.idempotency_key,p_admin_uid:admin?user.uid:null
+      });
+      if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid message"},400);throw error;}
+      if(!result?.ok)return respond({ok:false,error:result?.reason||"Message failed"},result?.reason==="forbidden"?403:404);
+      return respond({ok:true,...result},result.duplicate?200:201);
+    }
+    if(url.pathname.endsWith("/notifications") && req.method==="GET") {
+      const {data,error}=await db.from("tfc_notifications")
+        .select("id,application_id,event_type,title,is_read,created_at")
+        .eq("recipient_uid",user.uid).order("created_at",{ascending:false}).limit(50);
+      if(error)throw error;
+      return respond({ok:true,notifications:data||[]});
+    }
     if (req.method === "POST" && url.pathname.endsWith("/profile")) {
       if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
       const {data: existing,error:readError} = await db.from("tfc_profiles").select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
