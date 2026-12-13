@@ -1,6 +1,6 @@
 // Private TFC migration preview only. Never calls Google Apps Script.
 window.TFC_CONFIG={
- apiUrl:"",
+ apiUrl:"https://rhevzapnzfceecfwvicp.supabase.co/functions/v1/tfc-crm-staging",
  minimumStatements:6,
  demoMode:false,
  requestTimeout:30000,
