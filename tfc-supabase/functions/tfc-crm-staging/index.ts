@@ -377,6 +377,33 @@ Deno.serve(async(req: Request) => {
     }
     // Client-specific dashboard data is never resolved by a browser email
     // string or guessed reference; only the verified Firebase owner can read.
+    // One authenticated round trip for the full mobile dashboard: no flash
+    // from stale approval data while documents and chat are loaded separately.
+    const dashboardRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/dashboard$","i"));
+    if(dashboardRoute && req.method==="GET"){
+      const id=dashboardRoute[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      const {data:app,error:appError}=await db.from("tfc_applications")
+        .select("id,application_ref,client_uid,client_name,client_email,business_name,phone,requested_amount,status,application_data,created_at,updated_at")
+        .eq("id",id).maybeSingle();
+      if(appError)throw appError;
+      if(!app)return respond({ok:false,error:"Application not found"},404);
+      if(app.client_uid!==user.uid)return respond({ok:false,error:"Application access denied"},403);
+      const [docs,msgs]=await Promise.all([
+        db.from("tfc_documents").select("id,original_name,document_label,category,created_at")
+          .eq("application_id",id).order("created_at",{ascending:false}).limit(200),
+        db.from("tfc_messages").select("id,sender_role,body,created_at")
+          .eq("application_id",id).order("created_at",{ascending:true}).limit(200)
+      ]);
+      if(docs.error||msgs.error)throw docs.error||msgs.error;
+      const documents=docs.data||[];
+      return respond({ok:true,application:app,
+        statements_count:documents.filter(x=>x.category==="Bank Statements").length,
+        signature_confirmed:documents.some(x=>x.category==="Signed Applications"),
+        documents:documents.filter(x=>x.category!=="Signed Applications"),
+        messages:msgs.data||[]});
+    }
     const clientDetail=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/client-detail$","i"));
     if(clientDetail && req.method==="GET"){
       const {data:app,error}=await db.from("tfc_applications")
