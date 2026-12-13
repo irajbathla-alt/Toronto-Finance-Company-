@@ -774,12 +774,16 @@
   };
 
   async function resumeAdminSession() {
-    if (!adminToken()) return;
     try {
-      if (!await window.TFC_STAGE_CHECK()) {
+      // A verified Firebase administrator arriving from the TFC Login
+      // can enter without a second password prompt. The token in session
+      // storage is only a local UI flag: Supabase re-verifies every request.
+      const allowed=await window.TFC_STAGE_CHECK();
+      if(!allowed){
         sessionStorage.removeItem('tfc-admin-stage-token');
         return;
       }
+      sessionStorage.setItem('tfc-admin-stage-token','tfc-firebase-stage');
     } catch (_) {
       sessionStorage.removeItem('tfc-admin-stage-token');
       return;
