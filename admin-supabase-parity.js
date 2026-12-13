@@ -7,7 +7,7 @@
   const $ = selector => document.querySelector(selector);
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const isTrue = value => value === true || ['true','1','yes'].includes(String(value || '').trim().toLowerCase());
-  const adminToken = () => String(sessionStorage.getItem('tfc-admin-token') || '').trim();
+  const adminToken = () => String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
   let applications = [];
   let selected = null;
   let loadInFlight = null;
@@ -390,7 +390,7 @@
   });
   function expireAdminSession(token) {
     if (adminToken() !== token) return;
-    sessionStorage.removeItem('tfc-admin-token');
+    sessionStorage.removeItem('tfc-admin-stage-token');
     clearInterval(notificationPoll);
     notificationPoll = null;
     closeDrawer();
@@ -701,7 +701,7 @@
     try {
       const result = await readApi('adminLogin', { email, password });
       if (!result?.ok || !String(result.adminToken || '').trim()) throw new Error(result?.error || 'Login failed.');
-      sessionStorage.setItem('tfc-admin-token', result.adminToken);
+      sessionStorage.setItem('tfc-admin-stage-token', result.adminToken);
       $('#adminPassword').value = '';
       $('#login').classList.add('hidden');
       $('#admin').classList.remove('hidden');
@@ -745,7 +745,7 @@
   $('#portalLink').onclick = () => location.href = 'client-dashboard.html?login=1';
   $('#logoutBtn').onclick = async () => {
     try { await window.TFC_STAGE_SIGNOUT(); } catch(_) {}
-    sessionStorage.removeItem('tfc-admin-token');
+    sessionStorage.removeItem('tfc-admin-stage-token');
     clearInterval(notificationPoll);
     location.reload();
   };
@@ -754,11 +754,11 @@
     if (!adminToken()) return;
     try {
       if (!await window.TFC_STAGE_CHECK()) {
-        sessionStorage.removeItem('tfc-admin-token');
+        sessionStorage.removeItem('tfc-admin-stage-token');
         return;
       }
     } catch (_) {
-      sessionStorage.removeItem('tfc-admin-token');
+      sessionStorage.removeItem('tfc-admin-stage-token');
       return;
     }
     $('#login').classList.add('hidden');
