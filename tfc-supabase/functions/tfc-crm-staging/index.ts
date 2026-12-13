@@ -146,7 +146,7 @@ Deno.serve(async(req: Request) => {
       if (!admin) return respond({ok:false,error:"Administrator access required"},403);
       const {data,error}=await db.from("tfc_applications")
         .select("id,application_ref,client_uid,client_name,client_email,business_name,phone,requested_amount,status,application_data,created_at,updated_at")
-        .order("updated_at",{ascending:false}).limit(200);
+        .order("created_at",{ascending:false}).limit(200);
       if(error) throw error;
       const appIds=(data||[]).map(x=>x.id);
       const chat=new Map<string,unknown[]>();
@@ -374,6 +374,29 @@ Deno.serve(async(req: Request) => {
       if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid lender package"},400);throw error;}
       if(!data?.ok)return respond({ok:false,error:data?.reason||"Lender package rejected"},409);
       return respond({ok:true,...data},data.duplicate?200:201);
+    }
+    // Verified Firebase owner only: complete first Google login's business
+    // information on their EXISTING file. No extra application is created.
+    const profileRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/business-profile$","i"));
+    if(profileRoute && req.method==="POST"){
+      if(!user.emailVerified)return respond({ok:false,error:"Email verification required"},403);
+      const raw=await req.text();
+      if(raw.length>1600)return respond({ok:false,error:"Request too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      const business=typeof v.business_name==="string"?v.business_name.trim():"";
+      const phone=typeof v.phone==="string"?v.phone.trim():"";
+      if(business.length<2||business.length>200||phone.replace(/[^0-9]/g,"").length<7||
+        phone.replace(/[^0-9]/g,"").length>15||phone.length>40)
+        return respond({ok:false,error:"Enter a business name and valid phone number"},400);
+      const {data,error}=await db.rpc("tfc_staging_complete_client_profile",{
+        p_application_id:profileRoute[1],p_client_uid:user.uid,
+        p_business_name:business,p_phone:phone
+      });
+      if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid business profile"},400);throw error;}
+      if(!data?.ok)return respond({ok:false,error:data?.reason||"Profile could not be saved"},
+        data?.reason==="forbidden"?403:404);
+      return respond({ok:true,...data});
     }
     // Client-specific dashboard data is never resolved by a browser email
     // string or guessed reference; only the verified Firebase owner can read.
