@@ -646,14 +646,16 @@ Deno.serve(async(req: Request) => {
     const signedDoc=url.pathname.match(new RegExp("/documents/([0-9a-f-]{36})/download$", "i"));
     if(signedDoc && req.method==="GET") {
       const {data:doc,error:docErr}=await db.from("tfc_documents")
-        .select("id,application_id,storage_path,original_name").eq("id",signedDoc[1]).maybeSingle();
+        .select("id,application_id,storage_path,original_name,category").eq("id",signedDoc[1]).maybeSingle();
       if(docErr)throw docErr;
       if(!doc)return respond({ok:false,error:"Document not found"},404);
       const {data:app,error:appErr}=await db.from("tfc_applications")
         .select("client_uid").eq("id",doc.application_id).single();
       if(appErr)throw appErr;
       if(!admin&&app.client_uid!==user.uid)return respond({ok:false,error:"Document access denied"},403);
-      const {data:signed,error:signErr}=await db.storage.from("tfc-client-documents")
+      const bucket=doc.category==="Signed Applications"?
+        "tfc-signed-applications":"tfc-client-documents";
+      const {data:signed,error:signErr}=await db.storage.from(bucket)
         .createSignedUrl(doc.storage_path,60,{download:doc.original_name});
       if(signErr)throw signErr;
       return respond({ok:true,signed_url:signed.signedUrl,expires_in_seconds:60});
