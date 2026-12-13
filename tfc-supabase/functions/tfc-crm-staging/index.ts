@@ -98,6 +98,50 @@ Deno.serve(async(req: Request) => {
         needs_manual_grant:!admin
       });
     }
+    // Admin CRM staging endpoints are intentionally separate from the live
+    // Apps Script admin portal and never send email or touch production records.
+    if (url.pathname.endsWith("/admin/applications") && req.method === "GET") {
+      if (!admin) return respond({ok:false,error:"Administrator access required"},403);
+      const {data,error}=await db.from("tfc_applications")
+        .select("id,application_ref,client_name,client_email,business_name,phone,requested_amount,status,created_at,updated_at")
+        .order("updated_at",{ascending:false}).limit(200);
+      if(error) throw error;
+      return respond({ok:true,applications:data||[],count:(data||[]).length,source:"supabase_staging"});
+    }
+    const adminAppMatch=url.pathname.match(/\\/admin\\/applications\\/([0-9a-f-]{36})(?:\\/status)?$/i);
+    if (adminAppMatch && (req.method==="GET" || req.method==="PATCH")) {
+      if (!admin) return respond({ok:false,error:"Administrator access required"},403);
+      const id=adminAppMatch[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      if(req.method==="GET" && !url.pathname.endsWith("/status")) {
+        const {data,error}=await db.from("tfc_applications")
+          .select("id,application_ref,client_uid,client_name,client_email,business_name,phone,requested_amount,status,application_data,created_at,updated_at")
+          .eq("id",id).maybeSingle();
+        if(error) throw error;
+        if(!data) return respond({ok:false,error:"Application not found"},404);
+        return respond({ok:true,application:data,source:"supabase_staging"});
+      }
+      if(req.method==="PATCH" && url.pathname.endsWith("/status")) {
+        const raw=await req.text();
+        if(raw.length>1024) return respond({ok:false,error:"Request too large"},413);
+        let data:Record<string,unknown>;
+        try {data=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+        if(typeof data.expected_status!=="string" || typeof data.new_status!=="string")
+          return respond({ok:false,error:"Expected and new statuses required"},400);
+        const {data:result,error}=await db.rpc("tfc_staging_admin_set_status",{
+          p_id:id,p_expected_status:data.expected_status,
+          p_new_status:data.new_status,p_actor_uid:user.uid
+        });
+        if(error) {
+          if(error.code==="22023") return respond({ok:false,error:"Invalid status"},400);
+          throw error;
+        }
+        if(!result?.ok) return respond({ok:false,error:result?.reason||"Update failed",current_status:result?.current_status||null},result?.reason==="conflict"?409:404);
+        return respond({ok:true,changed:result.changed,status:result.status,previous_status:result.previous_status||null,email_sent:false});
+      }
+      return respond({ok:false,error:"Invalid method"},405);
+    }
     if (req.method === "POST" && url.pathname.endsWith("/profile")) {
       if (!user.emailVerified) return respond({ok:false,error:"Email verification required"},403);
       const {data: existing,error:readError} = await db.from("tfc_profiles").select("firebase_uid").eq("firebase_uid",user.uid).maybeSingle();
