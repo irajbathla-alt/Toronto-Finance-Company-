@@ -85,10 +85,11 @@
   function render() {
     const query = $('#search').value.trim().toLowerCase();
     const filter = $('#filter').value;
+    // New signups first, independent of status updates or incoming messages.
     const data = applications.filter(app => {
       const text = [app.applicationId, app.name, app.email, app.business, app.advisor, app.clientDecision].join(' ').toLowerCase();
       return (!filter || app.status === filter) && (!query || text.includes(query));
-    });
+    }).sort((a,b)=>new Date(b.created||0).getTime()-new Date(a.created||0).getTime());
 
     const rows = data.map(app => {
       const appId = escapeHtml(app.applicationId || '—');
