@@ -1,3 +1,10 @@
+## Standalone GitHub Pages test site (2026-12-12)
+- Separate `gh-pages` branch created in the existing TFC GitHub repository. Its tree contains **only** `index.html` (Firebase-to-Supabase diagnostic) and `.nojekyll`; the live site's `main` branch was not edited.
+- Intended GitHub Pages URL: `https://irajbathla-alt.github.io/Toronto-Finance-Company-/`, **not verified as live yet**. The connected GitHub application cannot enable the repository's Pages source. To activate, open repo `Settings > Pages`, select `Deploy from a branch`, choose `gh-pages` and `/(root)`, Save. Verify Pages URL appears before claiming success.
+- Firebase Console > Authentication > Settings > Authorized domains: add `irajbathla-alt.github.io` as an allowed domain to enable browser login and Google popup auth.
+- Supabase staging API version 4 allows the GitHub Pages origin; the standalone Vercel project was paused and Vercel origins removed. Do not resume Vercel for this effort.
+- Real browser login testing still required; do NOT enter production client financial documents in the staging diagnostic.
+
 # TFC Firebase + Supabase integration (staging only)
 
 ## Firebase web configuration integrated (2026-12-12)
