@@ -228,6 +228,65 @@ Deno.serve(async(req: Request) => {
       ].sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,300);
       return respond({ok:true,events:entries,source:"supabase_staging"});
     }
+    // Lender pack workflow: selected document IDs are validated in the
+    // database and retained individually even when filenames coincide.
+    if(url.pathname.endsWith("/admin/lenders") && (req.method==="GET"||req.method==="POST")){
+      if(!admin)return respond({ok:false,error:"Administrator access required"},403);
+      if(req.method==="GET"){
+        const {data,error}=await db.from("tfc_lenders")
+          .select("id,name,submission_email,guidelines,active").order("name");
+        if(error)throw error;
+        return respond({ok:true,lenders:data||[]});
+      }
+      const raw=await req.text();
+      if(raw.length>10000)return respond({ok:false,error:"Request too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      const name=typeof v.name==="string"?v.name.trim():"";
+      const email=typeof v.submission_email==="string"?v.submission_email.trim().toLowerCase():"";
+      if(name.length<2||name.length>150||email.length>320||
+         (email.length>0 && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))||
+         (v.guidelines!==undefined && (typeof v.guidelines!=="object"||Array.isArray(v.guidelines))))
+        return respond({ok:false,error:"Invalid lender details"},400);
+      const {data:lender,error}=await db.from("tfc_lenders")
+        .insert({name,submission_email:email||null,guidelines:v.guidelines||{},active:true})
+        .select("id").single();
+      if(error)throw error;
+      return respond({ok:true,lender_id:lender.id},201);
+    }
+    const lenderRoute=url.pathname.match(new RegExp("/admin/applications/([0-9a-f-]{36})/lender-submissions$","i"));
+    if(lenderRoute&&(req.method==="GET"||req.method==="POST")){
+      if(!admin)return respond({ok:false,error:"Administrator access required"},403);
+      const id=lenderRoute[1];
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))
+        return respond({ok:false,error:"Invalid application ID"},400);
+      if(req.method==="GET"){
+        const {data,error}=await db.from("tfc_lender_submissions")
+          .select("id,lender_id,selected_document_ids,submission_status,created_at")
+          .eq("application_id",id).order("created_at",{ascending:false}).limit(100);
+        if(error)throw error;
+        return respond({ok:true,submissions:data||[]});
+      }
+      const raw=await req.text();
+      if(raw.length>4000)return respond({ok:false,error:"Request too large"},413);
+      let v:Record<string,unknown>;
+      try{v=JSON.parse(raw);}catch{return respond({ok:false,error:"Invalid JSON"},400);}
+      const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if(typeof v.lender_id!=="string"||!uuid.test(v.lender_id)||
+         !Array.isArray(v.selected_document_ids)||v.selected_document_ids.length<1||
+         v.selected_document_ids.length>12||
+         !v.selected_document_ids.every(x=>typeof x==="string"&&uuid.test(x))||
+         typeof v.idempotency_key!=="string"||
+         !/^[A-Za-z0-9:_-]{8,128}$/.test(v.idempotency_key))
+        return respond({ok:false,error:"Invalid lender package selection"},400);
+      const {data,error}=await db.rpc("tfc_staging_create_lender_package",{
+        p_application_id:id,p_admin_uid:user.uid,p_lender_id:v.lender_id,
+        p_document_ids:v.selected_document_ids,p_idempotency_key:v.idempotency_key
+      });
+      if(error){if(error.code==="22023")return respond({ok:false,error:"Invalid lender package"},400);throw error;}
+      if(!data?.ok)return respond({ok:false,error:data?.reason||"Lender package rejected"},409);
+      return respond({ok:true,...data},data.duplicate?200:201);
+    }
     // Complete client/admin form persistence. The caller's Firebase UID is
     // verified above; every mutation is owned and auditable in Postgres.
     const formRoute=url.pathname.match(new RegExp("/applications/([0-9a-f-]{36})/(client-form|admin-update)$","i"));
