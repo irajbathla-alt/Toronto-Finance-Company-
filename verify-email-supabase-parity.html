@@ -61,7 +61,7 @@ a{display:inline-block;margin-top:20px;color:var(--blue);font-size:12px;text-dec
   <h1 id="title">Verifying your email</h1>
   <p id="message">Please keep this page open while we securely finish your account.</p>
   <div class="loader" id="loader"></div>
-  <a id="fallback" href="client-login-supabase-v2.html" aria-disabled="true" class="waiting-link">Please wait…</a>
+  <a id="fallback" href="client-login-supabase-v3.html" aria-disabled="true" class="waiting-link">Please wait…</a>
 </div>
 
 <script src="tfc-stage-config.js"></script>
@@ -264,7 +264,7 @@ try{
       localStorage.removeItem(PROFILE_KEY);
       title.textContent="Account ready";
       message.textContent="Opening your secure client dashboard…";
-      window.location.replace("client-supabase-parity-v5.html");
+      window.location.replace("client-supabase-parity-v4.html?apply=1");
     }
   }
 }catch(error){
