@@ -613,18 +613,14 @@ Deno.serve(async(req: Request) => {
             total+=bytes.length;
             if(bytes.length===0||total>15000000)
               throw new Error("Lender attachment package is too large");
+            // 16,383 bytes is divisible by three; all blocks except the
+            // last encode without padding, yielding one valid base64 stream.
             let base64="";
-            for(let i=0;i<bytes.length;i+=16384){
-              base64+=btoa(String.fromCharCode(...bytes.subarray(i,i+16384)));
-            }
-            // Base64 must encode the entire file, not separately padded chunks.
-            // Re-encode without padding breaks when a block is not multiple of 3.
-            let binary="";
             for(let i=0;i<bytes.length;i+=16383)
-              binary+=String.fromCharCode(...bytes.subarray(i,i+16383));
+              base64+=btoa(String.fromCharCode(...bytes.subarray(i,i+16383)));
             const name=String(file.original_name||"document").replace(/[\\/\\\\]/g,"_").slice(0,160);
             attachments.push({filename:String(index+1).padStart(2,"0")+"-"+name,
-              content:btoa(binary)});
+              content:base64});
           }
         }
         switch(job.template_key){
