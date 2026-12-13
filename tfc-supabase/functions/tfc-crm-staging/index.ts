@@ -13,11 +13,10 @@ const JWKS = createRemoteJWKSet(
 );
 const ALLOWED_ORIGINS = new Set([
   "https://torontofinancecompany.com",
-  "https://tfc-firebase-staging-test.vercel.app",
-  "https://tfc-firebase-staging-test-irajbathla-6257.vercel.app"
+  "https://irajbathla-alt.github.io"
 ]);
 const CORS = {
-  "Access-Control-Allow-Origin": "https://tfc-firebase-staging-test.vercel.app",
+  "Access-Control-Allow-Origin": "https://irajbathla-alt.github.io",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   Vary: "Origin",
