@@ -1,3 +1,27 @@
+## Simplified TFC migration status — December 12, 2026
+
+The user explicitly authorized implementation without step-by-step manual instructions. Original production HTML/CSS/JS files are unmodified and original Apps Script remains operational. No historical client rows are to be imported; only existing test fixtures are present.
+
+### Same-layout preview (GitHub main, independent from production routes)
+- Apply: https://torontofinancecompany.com/apply-supabase-parity.html
+- Email verification: https://torontofinancecompany.com/verify-email-supabase-parity.html
+- Login: https://torontofinancecompany.com/login-supabase-parity.html
+- Client dashboard: https://torontofinancecompany.com/client-supabase-parity.html
+- Admin portal: https://torontofinancecompany.com/admin-supabase-parity.html
+- Companion adapters: tfc-client-parity-bridge.js, tfc-admin-parity-bridge.js, admin-supabase-parity.js, admin-supabase-parity-extensions.js, tfc-stage-config.js.
+
+All five original inline CSS blocks compared byte-for-byte against preview CSS and matched exactly. The original source files remain unchanged. No old Apps Script JSONP/no-cors transport in the cloned pages. Preview links are not inserted into the original site navigation.
+
+### Backend
+Supabase Canadian project rhevzapnzfceecfwvicp, function tfc-crm-staging ACTIVE v22, verified Firebase UID server allowlist. List/detail, client business forms, admin update, per-client messages and statuses, offer decisions, notifications, private document folders, administrator-only history, e-sign PDF receipt, original signed PDF format reuse, lender document package selection, and fail-closed staged mail queue implemented.
+
+### Release blockers — no production cutover yet
+1. Verified real outbound email provider and sender identity for info@torontofinancecompany.com; safe secret setup, delivery/bounce webhooks and scheduled dispatch. No email has been accepted/delivered. All staged jobs have staging_only=true and cannot be sent.
+2. Authenticated iPhone/desktop browser end-to-end regression on complete real workflow including signup verification, 2-client isolation, original carousel, unique-file folders, final signed PDF, lender attachments. The signed PDF and full lender mail flows have **not** passed browser tests.
+3. Complete live AppScript -> Supabase cutover mapping, closing any remaining functionality gaps (including removal of legacy Open Drive control and provider delivery semantics) while keeping ALL original visual CSS, navigation and animations, then verify an immediate rollback path.
+No modifications may be made to the VFC project.
+
+---
 # Phase 3 migration execution checkpoint — 2026-12-12
 
 **User-authorized goal:** Replace only Toronto Finance Company's backend, preserving the existing Admin Portal and Client Dashboard HTML/CSS/carousel/signature PDF layout. No actual client records exist; skip all historical migration. This is NOT the Vancouver Finance Company project.
