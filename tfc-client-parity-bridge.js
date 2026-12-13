@@ -15,9 +15,9 @@ let firebasePromise=null,appCache=[];
 async function firebase(){
  if(!firebasePromise)firebasePromise=(async()=>{
   const [app,lib]=await Promise.all([
-   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-   import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js")]);
-  const auth=lib.getAuth(app.initializeApp(CONFIG,"tfc-original-layout-client-stage"));
+   import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"),
+   import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js")]);
+  const auth=lib.getAuth(app.initializeApp(CONFIG));
   await new Promise(resolve=>{const unsub=lib.onAuthStateChanged(auth,()=>{unsub();resolve()},()=>resolve())});
   return {auth,lib};
  })();
