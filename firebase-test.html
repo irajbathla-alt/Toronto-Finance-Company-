@@ -9,7 +9,7 @@
 <p id="status" role="status">Loading Firebase…</p>
 <section><label for="email">Test Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="test@example.com">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Existing Firebase test-account password">
-<div><button id="email-login" disabled>Sign in with email</button><button id="google-login" class="secondary" disabled>Sign in with Google</button><button id="logout" class="secondary" disabled>Sign out</button></div></section>
+<div><button id="email-login" disabled>Sign in with email</button><button id="google-login" class="secondary" disabled>Sign in with Google</button><button id="reset-password" class="secondary" disabled>Reset Firebase password</button><button id="logout" class="secondary" disabled>Sign out</button></div></section>
 <hr><p><strong>Authentication diagnostics</strong></p>
 <div><button id="check" disabled>Check authenticated API</button><button id="enroll" class="secondary" disabled>Enroll test profile</button><button id="list" class="secondary" disabled>List my applications</button></div>
 <p><small>The password is sent only to Firebase Authentication. Supabase receives the Firebase ID token, which is never displayed. This page is separate from your live CRM.</small></p>
@@ -17,7 +17,7 @@
 </main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 const config = Object.freeze({
   apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
   authDomain:"toronto-finance-company-auth.firebaseapp.com",
@@ -34,15 +34,28 @@ let current=null;
 onAuthStateChanged(auth,user=>{
   current=user;
   $("status").textContent=user?"Signed in: "+(user.email||"Firebase UID "+user.uid):"Not signed in";
-  for(const id of ["email-login","google-login"]) $(id).disabled=false;
+  for(const id of ["email-login","google-login","reset-password"]) $(id).disabled=false;
   for(const id of ["logout","check","enroll","list"]) $(id).disabled=!user;
   if(user) show({uid:user.uid,email:user.email,emailVerified:user.emailVerified,notice:"Use Check authenticated API to test your Firebase sign-in. No Cloud Functions role claim is needed for this server-side gateway."});
 });
+function authMessage(code) {
+  const messages={
+    "auth/invalid-credential":"Firebase could not verify this email/password. Check the Firebase Authentication → Users list to confirm this email exists in project toronto-finance-company-auth. A password from the older Apps Script CRM is not automatically a Firebase password. You can reset the Firebase password or sign in using the provider originally used for this account.",
+    "auth/user-not-found":"No matching email/password Firebase user found in this Firebase project.",
+    "auth/wrong-password":"Incorrect Firebase password. Use Reset Firebase password if this is your Firebase email/password account.",
+    "auth/operation-not-allowed":"Email/password sign-in is not enabled in Firebase Authentication → Sign-in method.",
+    "auth/unauthorized-domain":"This website domain is not authorized in Firebase Authentication → Settings → Authorized domains. Add torontofinancecompany.com.",
+    "auth/account-exists-with-different-credential":"This account may have been created using a different sign-in provider. Try its original sign-in method.",
+    "auth/too-many-requests":"Firebase temporarily restricted attempts. Avoid repeated password guessing; use password reset instead."
+  };
+  return messages[code]||"Firebase authentication failed. Check Firebase Authentication settings and account provider.";
+}
 $("email-login").onclick=async()=>{try{
   await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
   $("password").value="";show("Firebase sign-in succeeded. Next check API.");
-}catch(e){show({error:e.code||"Firebase sign-in failed"});}};
-$("google-login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());show("Firebase Google sign-in succeeded. Next check API.");}catch(e){show({error:e.code||"Google sign-in failed"});}};
+}catch(e){$("password").value="";show({step:"Firebase sign-in",code:e.code||"unknown",explanation:authMessage(e.code),project:"toronto-finance-company-auth",supabaseContacted:false});}};
+$("google-login").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());show("Firebase Google sign-in succeeded. Next check API.");}catch(e){show({step:"Google Firebase sign-in",code:e.code||"unknown",explanation:authMessage(e.code),supabaseContacted:false});}};
+$("reset-password").onclick=async()=>{const email=$("email").value.trim();if(!email){show("Enter your Firebase account email first.");return;}try{await sendPasswordResetEmail(auth,email);show({step:"Firebase password reset",message:"If this address has an eligible Firebase email/password account, check its inbox and spam folder for reset instructions. No password was changed on this page."});}catch(e){show({step:"Firebase password reset",code:e.code||"unknown",explanation:authMessage(e.code)});}};
 $("logout").onclick=async()=>{await signOut(auth);$("password").value="";show("Signed out");};
 async function request(path,method="GET"){
   const user=auth.currentUser;
