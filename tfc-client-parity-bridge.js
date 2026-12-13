@@ -74,6 +74,21 @@ async function getClient(ref){
    category:d.category,date:d.created_at}))
  };
 }
+async function authorizeCurrentClient(){
+ const {auth}=await firebase();
+ if(!auth.currentUser?.emailVerified)
+  throw Error("Please verify your Firebase email to use the portal.");
+ const status=await request("/admin/status");
+ if(status.admin)throw Error("This Firebase account belongs to the TFC Admin Portal.");
+ let r=await request("/applications");
+ if(!(r.applications||[]).length){
+  await request("/session/ensure-client","POST",{display_name:auth.currentUser?.displayName||""});
+  r=await request("/applications");
+ }
+ if(!(r.applications||[]).length)
+  throw Error("Unable to initialize your secure client application.");
+ return {ok:true,data:await getClient(r.applications[0].id)};
+}
 async function action(name,params={}){
  try{
   switch(name){
@@ -81,16 +96,28 @@ async function action(name,params={}){
    case "clientLogin":{
     const {auth,lib}=await firebase();
     await lib.signInWithEmailAndPassword(auth,String(params.email||""),String(params.password||""));
-    if(!auth.currentUser?.emailVerified)throw Error("Please verify your Firebase email to use the portal.");
-    const status=await request("/admin/status");
-    if(status.admin)throw Error("This account belongs to the TFC Admin Portal. Use the administrator login.");
-    let r=await request("/applications");
-    if(!(r.applications||[]).length){
-      await request("/session/ensure-client","POST",{display_name:auth.currentUser?.displayName||""});
-      r=await request("/applications");
+    return await authorizeCurrentClient();
+   }
+   case "clientGoogleLogin":{
+    const {auth,lib}=await firebase();
+    const provider=new lib.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:"select_account"});
+    try{
+     await lib.signInWithPopup(auth,provider);
+    }catch(error){
+     if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(error?.code||"")){
+      await lib.signInWithRedirect(auth,provider);
+      return {ok:true,redirecting:true};
+     }
+     throw error;
     }
-    if(!(r.applications||[]).length)throw Error("Unable to initialize your secure client application.");
-    return {ok:true,data:await getClient(r.applications[0].id)};
+    return await authorizeCurrentClient();
+   }
+   case "clientGoogleRedirectResult":{
+    const {auth,lib}=await firebase();
+    const result=await lib.getRedirectResult(auth);
+    if(result) return await authorizeCurrentClient();
+    return {ok:true,redirecting:false,no_redirect:true};
    }
    case "getClient":
     return {ok:true,data:await getClient(params.applicationId)};
