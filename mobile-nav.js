@@ -18,7 +18,7 @@
     else if (destination === 'privacy') window.location.href = 'privacy.html';
     else if (destination === 'terms') window.location.href = 'terms.html';
     else if (destination === 'login') window.location.href = 'login.html';
-    else if (destination === 'apply') window.location.href = 'apply.html';
+    else if (destination === 'apply') window.location.href = '/apply/';
   };
 
   const enhanceMobileNav = () => {
