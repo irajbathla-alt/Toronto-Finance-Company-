@@ -276,38 +276,42 @@
 .tfc-doc-preview-content iframe,.tfc-doc-preview-content img{width:100%;height:100%;border:0;object-fit:contain}
 .tfc-doc-preview-bottom{padding:10px 16px;display:flex;justify-content:flex-end}
 @media(max-width:550px){.tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tfc-doc-preview-overlay{padding:7px}.tfc-doc-preview-panel{height:96dvh}.tfc-doc-preview-top{padding:12px}.tfc-doc-file-actions{margin-left:0}}
-/* Premium folder tiles and secure folder browsing dialog. */
-#adminDocumentFoldersCard .tfc-doc-root{font-size:11px!important;margin:2px 0 17px!important;color:#796e62!important}
+/* Compact client folders. A folder opens its secure document dialog. */
+#adminDocumentFoldersCard .tfc-doc-root{font-size:10px!important;margin:2px 0 10px!important;color:#796e62!important}
 #adminDocumentFoldersCard .tfc-doc-tabs{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
  padding:0;margin:0;overflow:visible
 }
 #adminDocumentFoldersCard .tfc-doc-tab{
- display:flex;align-items:center;gap:12px;justify-content:flex-start;
- padding:17px 15px;min-height:94px;text-align:left;position:relative;
- border:1px solid #e9dfd0;border-radius:17px;
- background:linear-gradient(140deg,#fff,#fdf9f2);color:#251f19;
- box-shadow:0 3px 12px rgba(30,24,18,.035);
- transition:transform .27s cubic-bezier(.22,1,.36,1),border-color .27s ease,box-shadow .27s ease
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+ gap:8px;padding:8px 10px;min-height:45px;height:auto;position:relative;
+ text-align:left;border:1px solid #e6dac9;border-radius:10px;
+ background:#fffcf8;color:#251f19;box-shadow:none;
+ transition:border-color .22s ease,background .22s ease,transform .22s ease
 }
 #adminDocumentFoldersCard .tfc-doc-tab:hover,
 #adminDocumentFoldersCard .tfc-doc-tab:focus-visible{
- transform:translateY(-2px);border-color:#c6a77b;
- box-shadow:0 12px 28px rgba(43,30,17,.09)
+ transform:translateY(-1px);border-color:#c6a77b;background:#fdf6ec;
+ box-shadow:0 3px 12px rgba(43,30,17,.055)
 }
 #adminDocumentFoldersCard .tfc-doc-tab[aria-selected="true"]{
- color:#251f19;background:linear-gradient(140deg,#fff,#fdf9f2);border-color:#e9dfd0
+ color:#251f19;background:#fffcf8;border-color:#e6dac9
 }
-#adminDocumentFoldersCard .tfc-doc-tab[aria-selected="true"]:hover{border-color:#c6a77b}
 .tfc-folder-symbol{
- width:43px;height:43px;flex:0 0 43px;border-radius:13px;
- display:grid;place-items:center;background:#f4e8d7;color:#9f7844
+ display:grid!important;place-items:center;width:26px;height:26px;
+ flex:0 0 26px;border-radius:7px;background:#f4e8d7;color:#9f7844
 }
-.tfc-folder-symbol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tfc-folder-title{display:block;font-size:13px;font-weight:600;line-height:1.3}
-.tfc-folder-subtitle{display:block;font-size:11px;color:#8a8074;margin-top:5px}
-#adminDocumentFoldersCard .tfc-doc-tab-count{margin-left:auto;border-radius:999px;background:#f4eadb;color:#765631;padding:5px 9px;font-size:11px;opacity:1}
-.tfc-doc-privacy-note{margin-top:15px;font-size:10px;color:#84786a;letter-spacing:.01em}
+.tfc-folder-symbol svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#adminDocumentFoldersCard .tfc-doc-tab>span:nth-child(2){min-width:0;flex:1}
+.tfc-folder-title{display:block;font-size:11px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tfc-folder-subtitle{display:none}
+#adminDocumentFoldersCard .tfc-doc-tab-count{
+ display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 auto;margin-left:auto;border-radius:999px;
+ background:#f4eadb;color:#765631;padding:3px 6px;font-size:10px;opacity:1;
+ position:static
+}
+.tfc-doc-privacy-note{margin-top:9px;font-size:9px;color:#84786a;letter-spacing:.01em}
 .tfc-folder-overlay[hidden]{display:none!important}
 .tfc-folder-overlay{position:fixed;inset:0;z-index:9900;display:grid;place-items:center;padding:22px;
  background:rgba(19,16,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -334,13 +338,13 @@
 @keyframes tfc-folder-backdrop{from{opacity:0}to{opacity:1}}
 @keyframes tfc-folder-enter{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:560px){
- #adminDocumentFoldersCard .tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #adminDocumentFoldersCard .tfc-doc-tab{min-height:104px;flex-direction:column;align-items:flex-start;padding:13px;gap:10px}
- .tfc-folder-symbol{width:34px;height:34px;flex-basis:34px;border-radius:10px}
- .tfc-folder-symbol svg{width:20px;height:20px}
- .tfc-folder-title{font-size:11px}
- .tfc-folder-subtitle{font-size:10px}
- #adminDocumentFoldersCard .tfc-doc-tab-count{position:absolute;right:10px;top:12px;padding:4px 7px}
+ #adminDocumentFoldersCard .tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #adminDocumentFoldersCard .tfc-doc-tab{min-height:44px;flex-direction:row;align-items:center;padding:7px 8px;gap:6px}
+ .tfc-folder-symbol{width:22px;height:22px;flex-basis:22px;border-radius:6px}
+ .tfc-folder-symbol svg{width:14px;height:14px}
+ .tfc-folder-title{font-size:10px}
+ .tfc-folder-subtitle{display:none}
+ #adminDocumentFoldersCard .tfc-doc-tab-count{position:static;margin-left:auto;padding:3px 5px}
  .tfc-folder-overlay{padding:10px}
  .tfc-folder-modal{max-height:92dvh;border-radius:17px}
  .tfc-folder-modal-header{padding:20px 17px 16px}
