@@ -175,10 +175,40 @@ async function call(action,payload={}){
     await request("/admin/lenders/"+encodeURIComponent(id),"DELETE");
     return {ok:true};
    }
-   case "adminSendLenderPackage":
-    // Lender directory is available now; actual email integration is intentionally deferred.
-    // Do not create misleading queued or 'sent' lender submissions until delivery is configured.
-    return {ok:false,error:"Lender directory is ready. Email submissions will be enabled after the mail integration. No documents have been sent."};
+   case "adminSendLenderPackage":{
+    let lenderIds,fileIds;
+    try{
+      lenderIds=JSON.parse(String(payload.lenderIds||"[]"));
+      fileIds=JSON.parse(String(payload.fileIds||"[]"));
+    }catch{return {ok:false,error:"Invalid lender or document selection"};}
+    if(!Array.isArray(lenderIds)||!Array.isArray(fileIds)||
+       lenderIds.length<1||lenderIds.length>4||fileIds.length<1||
+       fileIds.length>12||new Set(lenderIds).size!==lenderIds.length||
+       new Set(fileIds).size!==fileIds.length)
+       return {ok:false,error:"Select up to four lenders and twelve documents without duplicates."};
+    const appId=idFor(payload.applicationId);
+    const sent=[],failed=[];
+    const attachments=[];
+    for(const lenderId of lenderIds){
+      try{
+        const key="lender:"+crypto.randomUUID().replace(/-/g,"");
+        const r=await request("/admin/applications/"+appId+"/lender-submissions","POST",{
+          lender_id:String(lenderId),selected_document_ids:fileIds,
+          idempotency_key:key,
+          company_name:String(payload.companyName||""),
+          subject:String(payload.subject||""),
+          body:String(payload.body||"")
+        });
+        if(r.email_sent!==true)throw Error("SMTP did not confirm acceptance");
+        const lender=String(lenderId);
+        sent.push({id:lender,name:r.lender_name||r.recipient,email:r.recipient});
+        if(Array.isArray(r.attachments))
+          r.attachments.forEach(name=>{if(!attachments.some(a=>a.outgoingName===name))attachments.push({outgoingName:name});});
+      }catch(error){failed.push({lenderId:String(lenderId),error:error.message||"SMTP send failed"});}
+    }
+    return {ok:sent.length>0,sent,failed,documentCount:fileIds.length,attachments,
+      error:sent.length?"":(failed[0]?.error||"No lender email accepted")};
+   }
    case "adminEnsureDrive":
     return {ok:false,error:"Documents are now in private Supabase folders; the old Google Drive button is inactive in staging."};
    default:
