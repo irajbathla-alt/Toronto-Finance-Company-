@@ -577,6 +577,8 @@
   let documentLoadSequence = 0;
   let lendersLoadedAt = 0;
   let lendersLoadInFlight = null;
+  let submissionHistory = [];
+  let historyRequestSequence = 0;
 
   function adminToken() {
     return String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
@@ -611,6 +613,27 @@
       .lender-picker.open .lender-picker-chevron,.document-picker.open .document-picker-chevron{transform:rotate(180deg)}
       .lender-picker-panel,.document-picker-panel{position:relative;margin-top:6px;max-height:320px;overflow:auto;border:1px solid #ded4c8;border-radius:10px;background:#fff;padding:7px;box-shadow:0 10px 24px rgba(35,29,23,.09)}
       .lender-picker-panel.hidden,.document-picker-panel.hidden{display:none}
+      /* The lender choices float above the page rather than pushing the send form down. */
+      .lender-picker{z-index:2}
+      .lender-picker.open{z-index:30}
+      .lender-picker-panel{position:absolute;left:0;right:0;top:100%;max-height:min(280px,44vh);overflow-y:auto;overscroll-behavior:contain;z-index:31;box-shadow:0 14px 32px rgba(35,29,23,.18)}
+      .lender-picker .lender-option{grid-template-columns:auto minmax(0,1fr);padding:9px 11px}
+      .lender-picker .lender-row-actions{display:none}
+      .lender-picker .lender-option-main small{font-size:9px}
+      .lender-selected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+      .lender-selected-chip{display:inline-flex;gap:7px;align-items:center;border:1px solid #d8cbb7;background:#faf5eb;padding:6px 9px;border-radius:999px;font-size:10px;color:#463a2e}
+      .lender-selected-chip button{border:0;background:transparent;color:#7d6550;font-size:15px;line-height:1;cursor:pointer;padding:0 2px}
+      .lender-submission-history{margin-top:17px;border-top:1px solid rgba(23,19,15,.12);padding-top:14px}
+      .lender-history-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px}
+      .lender-history-heading strong{font-size:10px;text-transform:uppercase;letter-spacing:.09em}
+      .lender-history-list{display:grid;gap:8px}
+      .lender-history-row{display:flex;align-items:center;justify-content:space-between;gap:9px;border:1px solid #e4dacf;border-radius:10px;padding:11px;background:#fff}
+      .lender-history-row strong{display:block;font-size:11px}
+      .lender-history-row small{display:block;color:#786f65;font-size:9px;margin-top:3px}
+      .lender-history-state{border-radius:999px;padding:6px 9px;font-size:9px;white-space:nowrap;background:#f7efe5;color:#6e533a}
+      .lender-history-state.sent{background:#e8f5ed;color:#28684c}
+      .lender-history-state.failed{background:#fff1ec;color:#ad4535}
+      @media(max-width:760px){.lender-picker-panel{max-height:min(265px,42vh)}}
       .document-picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 9px;border-bottom:1px solid #eee;margin-bottom:7px}
       .document-picker-toolbar span{font-size:9px;color:#786f65}
       .lender-option,.lender-doc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid rgba(23,19,15,.11);border-radius:9px;padding:10px 11px;background:#fff}
@@ -672,6 +695,7 @@
             <div class="lender-checklist" id="lenderList"><div class="lender-empty">Loading lenders…</div></div>
           </div>
         </div>
+        <div class="lender-selected-list" id="lenderSelectedList" aria-live="polite"></div>
       </div>
 
       <div class="lender-block">
@@ -706,6 +730,15 @@
         <span class="subtle">Each lender receives a separate email.</span>
       </div>
       <div class="lender-status" id="lenderSendStatus"></div>
+      <div class="lender-submission-history" id="lenderSubmissionHistory">
+        <div class="lender-history-heading">
+          <strong>Previously Submitted Lenders</strong>
+          <button class="lender-mini" id="lenderHistoryRefresh" type="button">Refresh History</button>
+        </div>
+        <div class="lender-history-list" id="lenderHistoryList">
+          <div class="lender-empty">Open a client file to view lender submissions.</div>
+        </div>
+      </div>
     `;
     documentsSection.insertAdjacentElement('afterend',card);
 
@@ -738,6 +771,7 @@
     $('#lenderCancelEdit').onclick = resetLenderForm;
     $('#lenderSelectAll').onclick = toggleAllDocuments;
     $('#lenderSend').onclick = sendPackage;
+    $('#lenderHistoryRefresh').onclick = () => loadSubmissionHistory();
   }
 
   function formatBytes(bytes) {
@@ -787,22 +821,74 @@
   }
 
   function updateLenderPickerLabel() {
-    const selectedIds = [...document.querySelectorAll('[data-lender-choice]:checked')].map(input => input.value);
-    const label = $('#lenderPickerLabel');
-    if (!label) return;
-
-    if (!selectedIds.length) {
-      label.textContent = 'Select lender(s)';
-      return;
+    const selectedIds=[...document.querySelectorAll('[data-lender-choice]:checked')].map(input=>input.value);
+    const names=selectedIds.map(id=>lenders.find(item=>String(item.lenderId)===String(id))?.name).filter(Boolean);
+    const label=$('#lenderPickerLabel');
+    if(label)label.textContent=names.length===0?'Select lender(s)':
+      names.length===1?names[0]:names.length+' lenders selected';
+    const chips=$('#lenderSelectedList');
+    if(!chips)return;
+    chips.replaceChildren();
+    for(const id of selectedIds){
+      const lender=lenders.find(item=>String(item.lenderId)===String(id));
+      if(!lender)continue;
+      const chip=document.createElement('span');
+      chip.className='lender-selected-chip';
+      const name=document.createElement('span');name.textContent=lender.name;
+      const remove=document.createElement('button');
+      remove.type='button';remove.textContent='×';
+      remove.setAttribute('aria-label','Deselect '+lender.name);
+      remove.onclick=()=>{
+        const input=[...document.querySelectorAll('[data-lender-choice]')].find(item=>item.value===id);
+        if(input)input.checked=false;
+        updateLenderPickerLabel();
+      };
+      chip.append(name,remove);chips.appendChild(chip);
     }
-
-    const selectedNames = selectedIds
-      .map(id => lenders.find(lender => String(lender.lenderId) === String(id))?.name)
-      .filter(Boolean);
-
-    label.textContent = selectedNames.length === 1
-      ? selectedNames[0]
-      : selectedNames.length + ' lenders selected';
+  }
+  function renderSubmissionHistory(){
+    const host=$('#lenderHistoryList');
+    if(!host)return;
+    host.replaceChildren();
+    if(!submissionHistory.length){
+      const empty=document.createElement('div');
+      empty.className='lender-empty';
+      empty.textContent='No lender submissions recorded for this application.';
+      host.appendChild(empty);return;
+    }
+    for(const item of submissionHistory){
+      const row=document.createElement('div');row.className='lender-history-row';
+      const info=document.createElement('div');
+      const title=document.createElement('strong');title.textContent=item.lenderName||'Lender';
+      const meta=document.createElement('small');
+      const time=item.createdAt?new Date(item.createdAt):null;
+      const date=time&&!Number.isNaN(time.getTime())?
+        time.toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';
+      meta.textContent=date+' · '+Number(item.documentCount||0)+' document(s)';
+      info.append(title,meta);
+      const status=String(item.status||'unknown').toLowerCase();
+      const pill=document.createElement('span');
+      pill.className='lender-history-state '+(status==='sent'?'sent':status==='failed'?'failed':'');
+      pill.textContent=status==='sent'?'Sent ✓':status==='failed'?'Failed':
+        status==='pending'||status==='queued'?'Pending':status==='sending'?'Sending':status.replace(/_/g,' ');
+      row.append(info,pill);host.appendChild(row);
+    }
+  }
+  async function loadSubmissionHistory(){
+    if(!currentApplicationId||!adminToken())return;
+    const ref=currentApplicationId,sequence=++historyRequestSequence;
+    const host=$('#lenderHistoryList');
+    if(host)host.textContent='Loading submission history…';
+    try{
+      const result=await jsonp('adminLenderSubmissionHistory',{adminToken:adminToken(),applicationId:ref});
+      if(sequence!==historyRequestSequence||ref!==currentApplicationId)return;
+      if(!result?.ok)throw Error(result?.error||'Could not load submission history.');
+      submissionHistory=Array.isArray(result.data)?result.data:[];
+      renderSubmissionHistory();
+    }catch(error){
+      if(sequence!==historyRequestSequence||ref!==currentApplicationId)return;
+      if(host)host.textContent=error.message||'Could not load submission history.';
+    }
   }
 
   function closeLenderPicker() {
@@ -847,7 +933,10 @@
       checkbox.type = 'checkbox';
       checkbox.value = lender.lenderId;
       checkbox.dataset.lenderChoice = 'true';
-      checkbox.onchange = updateLenderPickerLabel;
+      checkbox.onchange = () => {
+        updateLenderPickerLabel();
+        closeLenderPicker();
+      };
 
       const main = document.createElement('span');
       main.className = 'lender-option-main';
@@ -1166,6 +1255,7 @@
           failed.length ? '' : 'success'
         );
         const successfulIds = new Set(sent.map(item => String(item.id || '')));
+        await loadSubmissionHistory();
         document.querySelectorAll('[data-lender-choice]:checked').forEach(input => {
           if (successfulIds.has(String(input.value))) input.checked = false;
         });
@@ -1196,11 +1286,17 @@
     ensureUi();
     if (changed) {
       documents = [];
+      submissionHistory = [];
+      ++historyRequestSequence;
       renderDocuments();
+      renderSubmissionHistory();
+      closeLenderPicker();
+      closeDocumentPicker();
       defaultCompose();
     }
     loadLenders();
     loadDocuments();
+    if(changed)loadSubmissionHistory();
   }
 
   document.addEventListener('click',event => {
