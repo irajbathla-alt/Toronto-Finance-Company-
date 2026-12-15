@@ -461,7 +461,9 @@
   }
 
   function updateDriveButton() {
-    $('#drive').textContent = selected?.driveUrl ? 'Open Drive Folder' : 'Create & Open Drive Folder';
+    // This portal uses private Supabase Storage, not the legacy Google Drive workflow.
+    $('#drive').textContent = 'View Client Folders';
+    $('#drive').disabled = !selected;
   }
 
   function parseChatHistoryValue(value) {
@@ -923,25 +925,16 @@
     }
   }
 
-  async function openDrive() {
+  function openDrive() {
     if (!selected) return;
-    if (selected.driveUrl) return window.open(selected.driveUrl, '_blank', 'noopener');
-    const applicationId = selected.applicationId;
-    const token = adminToken();
-    $('#drive').disabled = true;
-    $('#drive').textContent = 'Creating Folder…';
-    try {
-      const result = await readApi('adminEnsureDrive', { applicationId, adminToken:token }, 35000);
-      if (!result?.ok || !result.data?.driveUrl) throw new Error(result?.error || 'Drive folder could not be created.');
-      if (!applySavedRecord(result.data, token)) return;
-      updateDriveButton();
-      window.open(selected.driveUrl, '_blank', 'noopener');
-    } catch (error) {
-      toast(error.message);
-    } finally {
-      $('#drive').disabled = false;
-      updateDriveButton();
+    const folders=$('#adminDocumentFoldersCard');
+    if (!folders) {
+      toast('Client folders are not available in this view.');
+      return;
     }
+    folders.scrollIntoView({behavior:'smooth',block:'start'});
+    folders.setAttribute('tabindex','-1');
+    folders.focus({preventScroll:true});
   }
 
   async function login() {
