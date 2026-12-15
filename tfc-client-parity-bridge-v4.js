@@ -38,9 +38,10 @@ async function request(path,method="GET",body,publicPath=false){
  return data;
 }
 async function findApplication(ref){
- // Client forms must not accidentally inherit an administrator's Firebase session.
- const role=await request("/admin/status");
- if(role.admin)throw Error("An administrator account is signed in here. Please sign out of the client portal and sign in with the client's Google account to complete this application.");
+ // Validate the current Firebase session before reading or changing this client's file.
+ // Never expose internal account roles or administrative details in client messages.
+ const session=await request("/admin/status");
+ if(session.admin)throw Error("Please sign in with the Google account used to create this application.");
  const r=await request("/applications");
  appCache=r.applications||[];
  return appCache.find(a=>String(a.id)===String(ref)||String(a.application_ref)===String(ref));
@@ -83,7 +84,7 @@ async function authorizeCurrentClient(){
  if(!auth.currentUser?.emailVerified)
   throw Error("Please verify your Firebase email to use the portal.");
  const status=await request("/admin/status");
- if(status.admin)throw Error("This Firebase account belongs to the TFC Admin Portal.");
+ if(status.admin)throw Error("Please sign in with the account used for your financing application.");
  let r=await request("/applications");
  if(!(r.applications||[]).length){
   await request("/session/ensure-client","POST",{display_name:auth.currentUser?.displayName||""});
