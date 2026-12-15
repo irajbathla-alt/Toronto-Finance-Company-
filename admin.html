@@ -118,79 +118,12 @@
 
 <div class="backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer" inert>
-  <header class="drawer-head"><div><div class="eyebrow">Application File</div><h2 id="dTitle">Application</h2></div><button class="close" id="close">×</button></header>
+  <header class="drawer-head"><div><div class="eyebrow">Application File</div><h2 id="dTitle">Application</h2><button id="lenderJump" class="tfc-lender-jump" type="button">Lender Package ↓</button></div><button class="close" id="close">×</button></header>
   <div class="drawer-body">
     <section class="summary-grid">
       <article class="summary-card card"><small>Status</small><strong id="summaryStatus">—</strong></article>
       <article class="summary-card card"><small>Statements</small><strong id="summaryStatements">0 / 6</strong></article>
       <article class="summary-card card"><small>Advisor</small><strong id="summaryAdvisor">Unassigned</strong></article>
-    </section>
-
-
-
-    <section class="section card">
-      <div class="section-title"><h3>Client & Application</h3><button class="quick" id="copyId">Copy ID</button></div>
-      <div id="details"></div>
-    </section>
-
-    <section class="section card">
-      <div class="section-title"><h3>Advisor & Client Conversation</h3></div>
-      <div class="admin-conversation" id="adminConversation"><div class="admin-chat-empty">No conversation yet.</div></div>
-      <div class="conversation-compose">
-        <label for="messageBody">Message to Client</label>
-        <textarea id="messageBody" rows="4" placeholder="Write a message to the client..."></textarea>
-        <div class="conversation-compose-actions">
-          <button class="btn gold" id="saveNotify" type="button">Send Message to Client</button>
-          <div id="messageSendMsg" class="notice"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section card">
-      <div class="section-title"><h3>Client Response</h3></div>
-      <div class="client-response" id="clientResponse"><strong>Awaiting Response</strong><p>When the client chooses Proceed or Request More Information, the response will appear here.</p></div>
-    </section>
-
-    <section class="section card client-update-card">
-      <div class="section-title"><h3>Client Update</h3></div>
-      <div class="form-grid">
-        <div class="field"><label>Status</label><select id="status"><option>Account Created</option><option>Statements Required</option><option>Ready for Review</option><option>Under Review</option><option>Additional Documents Required</option><option>Conditional Approval</option><option>Approved</option><option>Funded</option><option>Declined</option></select></div>
-        <div class="field"><label>Assigned Advisor</label><input id="advisor"></div>
-        <div class="field"><label>Approved Amount</label><input id="approvedAmount" type="number" min="0"></div>
-        <div class="field"><label>Product / Terms</label><input id="quote" placeholder="Financing Available"></div>
-        <div class="field"><label>Term</label><input id="term" placeholder="e.g. 12 months"></div>
-        <div class="field"><label>Payment Frequency</label><input id="paymentFrequency" placeholder="e.g. Weekly"></div>
-        <div class="field"><label>Payment Amount</label><input id="paymentAmount" type="number" min="0" step="0.01"></div>
-        <div class="field"><label>Number of Payments</label><input id="numberPayments" type="number" min="0"></div>
-        <div class="field"><label>Total Repayment</label><input id="totalRepayment" type="number" min="0" step="0.01"></div>
-        <div class="field full">
-          <div class="docs-toggle-row">
-            <div>
-              <label style="margin:0">Additional Document Upload</label>
-              <div class="subtle">Turn on when the client should see the additional-document upload section.</div>
-            </div>
-            <label class="switch-control" aria-label="Show additional document upload in client portal">
-              <input id="additionalDocsEnabled" type="checkbox">
-              <span class="switch-track"></span>
-            </label>
-          </div>
-        </div>
-        <div class="field full"><label>Additional Documents Requested</label><textarea id="documentsRequested" rows="3" placeholder="Example: Driver’s licence for each signer, void cheque, latest financial statements"></textarea></div>
-        <div class="field full"><label>Internal / Advisor Notes</label><textarea id="notes" rows="5"></textarea></div>
-      </div>
-      <div class="drawer-buttons">
-        <button class="btn gold" id="save" type="button">Save Client Update</button>
-        <button class="btn secondary" id="saveEmailUpdate" type="button">Save & Send Email Update</button>
-        <button class="btn secondary" id="drive" type="button">Open Drive Folder</button>
-      </div>
-      <div id="saveMsg" class="notice client-update-save-msg"></div>
-    </section>
-
-    <section class="section card" id="adminDocumentFoldersCard">
-      <div class="section-title"><h3>Client Folders</h3><span class="subtle" id="documentCount" hidden>0 files</span></div>
-      <div class="tfc-doc-root" id="tfcAdminDocRoot">Select a client file to view private documents.</div>
-      <div class="tfc-doc-tabs" id="tfcAdminDocTabs" aria-label="Client document folders"></div>
-      <div class="tfc-doc-privacy-note">Private, organized client records · Select a folder to view documents.</div>
     </section>
 
     <div id="lenderSubmissionMount" aria-label="Lender submission workspace">
@@ -272,6 +205,73 @@
 
       </section>
     </div>
+
+
+    <section class="section card">
+      <div class="section-title"><h3>Client & Application</h3><button class="quick" id="copyId">Copy ID</button></div>
+      <div id="details"></div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h3>Advisor & Client Conversation</h3></div>
+      <div class="admin-conversation" id="adminConversation"><div class="admin-chat-empty">No conversation yet.</div></div>
+      <div class="conversation-compose">
+        <label for="messageBody">Message to Client</label>
+        <textarea id="messageBody" rows="4" placeholder="Write a message to the client..."></textarea>
+        <div class="conversation-compose-actions">
+          <button class="btn gold" id="saveNotify" type="button">Send Message to Client</button>
+          <div id="messageSendMsg" class="notice"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card">
+      <div class="section-title"><h3>Client Response</h3></div>
+      <div class="client-response" id="clientResponse"><strong>Awaiting Response</strong><p>When the client chooses Proceed or Request More Information, the response will appear here.</p></div>
+    </section>
+
+    <section class="section card client-update-card">
+      <div class="section-title"><h3>Client Update</h3></div>
+      <div class="form-grid">
+        <div class="field"><label>Status</label><select id="status"><option>Account Created</option><option>Statements Required</option><option>Ready for Review</option><option>Under Review</option><option>Additional Documents Required</option><option>Conditional Approval</option><option>Approved</option><option>Funded</option><option>Declined</option></select></div>
+        <div class="field"><label>Assigned Advisor</label><input id="advisor"></div>
+        <div class="field"><label>Approved Amount</label><input id="approvedAmount" type="number" min="0"></div>
+        <div class="field"><label>Product / Terms</label><input id="quote" placeholder="Financing Available"></div>
+        <div class="field"><label>Term</label><input id="term" placeholder="e.g. 12 months"></div>
+        <div class="field"><label>Payment Frequency</label><input id="paymentFrequency" placeholder="e.g. Weekly"></div>
+        <div class="field"><label>Payment Amount</label><input id="paymentAmount" type="number" min="0" step="0.01"></div>
+        <div class="field"><label>Number of Payments</label><input id="numberPayments" type="number" min="0"></div>
+        <div class="field"><label>Total Repayment</label><input id="totalRepayment" type="number" min="0" step="0.01"></div>
+        <div class="field full">
+          <div class="docs-toggle-row">
+            <div>
+              <label style="margin:0">Additional Document Upload</label>
+              <div class="subtle">Turn on when the client should see the additional-document upload section.</div>
+            </div>
+            <label class="switch-control" aria-label="Show additional document upload in client portal">
+              <input id="additionalDocsEnabled" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+        <div class="field full"><label>Additional Documents Requested</label><textarea id="documentsRequested" rows="3" placeholder="Example: Driver’s licence for each signer, void cheque, latest financial statements"></textarea></div>
+        <div class="field full"><label>Internal / Advisor Notes</label><textarea id="notes" rows="5"></textarea></div>
+      </div>
+      <div class="drawer-buttons">
+        <button class="btn gold" id="save" type="button">Save Client Update</button>
+        <button class="btn secondary" id="saveEmailUpdate" type="button">Save & Send Email Update</button>
+        <button class="btn secondary" id="drive" type="button">Open Drive Folder</button>
+      </div>
+      <div id="saveMsg" class="notice client-update-save-msg"></div>
+    </section>
+
+    <section class="section card" id="adminDocumentFoldersCard">
+      <div class="section-title"><h3>Client Folders</h3><span class="subtle" id="documentCount" hidden>0 files</span></div>
+      <div class="tfc-doc-root" id="tfcAdminDocRoot">Select a client file to view private documents.</div>
+      <div class="tfc-doc-tabs" id="tfcAdminDocTabs" aria-label="Client document folders"></div>
+      <div class="tfc-doc-privacy-note">Private, organized client records · Select a folder to view documents.</div>
+    </section>
+
 
     <section class="card audit-card" id="auditCard">
       <button class="audit-toggle-row" id="auditToggle" type="button" aria-expanded="false">
@@ -462,10 +462,21 @@
  .tfc-folder-modal{max-height:78dvh!important}
  .tfc-folder-overlay{padding:10px!important}
 }
+/* Persistent action: the lender package is above application details. */
+.tfc-lender-jump{margin-top:8px;background:#c99c56;color:#201812;border:0;border-radius:999px;padding:7px 12px;font-size:10px;font-weight:700;letter-spacing:.035em;cursor:pointer}
+.tfc-lender-jump:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#lenderSubmissionMount{display:block!important;visibility:visible!important;opacity:1!important;position:relative;min-height:90px}
+#lenderSubmissionCard{display:block!important;visibility:visible!important;opacity:1!important}
+#lenderSubmissionCard:focus{outline:2px solid #b8893f;outline-offset:2px}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-lender3"></script>
-<script src="admin.js?v=20261215-lender3"></script>
-<script src="admin-extensions.js?v=20261215-lender3"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-lender4"></script>
+<script src="admin.js?v=20261215-lender4"></script>
+<script src="admin-extensions.js?v=20261215-lender4"></script><script>
+document.getElementById('lenderJump')?.addEventListener('click',()=>{
+  const panel=document.getElementById('lenderSubmissionCard');
+  if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}
+});
+</script>
 </body>
 </html>
