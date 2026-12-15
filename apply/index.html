@@ -671,8 +671,8 @@ async function completeGoogleCredential(credential){
   const user=credential.user;
   const googleEmail=String(user.email||'').trim().toLowerCase();
   const googleName=String(user.displayName||'').trim();
-  if(!googleEmail||!googleName)
-    throw new Error('Google did not return your name and email. Please choose a Google account with a name.');
+  if(!googleEmail)
+    throw new Error('Google did not return your email address. Please choose another Google account.');
   const existing=await existingGoogleApplication(user);
   if(existing){
     // Existing application: no profile popup, no create request and no overwrites.
@@ -688,6 +688,7 @@ async function completeGoogleCredential(credential){
     return;
   }
   // Only first-time Google clients provide company and phone details.
+  if(!googleName)throw new Error('Google did not return your name. Please select a Google account with a name.');
   const details=await promptGoogleBusinessDetails();
   const synced=await syncUser(user,{name:googleName,business:details.business,phone:details.phone});
   savePortalSession(synced.data);
