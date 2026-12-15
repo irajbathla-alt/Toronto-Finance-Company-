@@ -184,50 +184,197 @@
     return loadInFlight;
   }
 
-  function renderDocs(docs = []) {
-    const host=$('#documents');
-    $('#documentCount').textContent=`${docs.length} file${docs.length===1?'':'s'}`;
-    host.replaceChildren();
-    if(!docs.length){
-      const li=document.createElement('li'),span=document.createElement('span');
-      span.className='subtle';span.textContent='No documents uploaded yet.';
-      li.append(span);host.append(li);return;
+  // Private, per-client document browser. Every file URL is obtained only after
+  // the admin has authenticated, via the existing short-lived Supabase API.
+  const TFC_DOC_FOLDERS = ['All Documents','Bank Statements','Identification',
+    'Financial Statements','Other Documents','Signed Applications','Business Registration',
+    'Tax Documents','Property Documents','Applications'];
+  let currentDocFolder = 'All Documents';
+  let currentDocRows = [];
+  let activePreviewDocument = null;
+  let previousPreviewFocus = null;
+
+  function canonicalDocFolder(value) {
+    const name=String(value||'').trim().toLowerCase();
+    const matching=TFC_DOC_FOLDERS.find(folder=>folder.toLowerCase()===name);
+    if(matching)return matching;
+    if(name==='statement')return 'Bank Statements';
+    if(name==='financial')return 'Financial Statements';
+    if(name==='document'||name==='other')return 'Other Documents';
+    return 'Other Documents';
+  }
+
+  function safeDocumentLink(url) {
+    const value=new URL(String(url||''));
+    if(value.protocol!=='https:' || value.hostname!=='rhevzapnzfceecfwvicp.supabase.co')
+      throw new Error('The secure document link is invalid.');
+    return value.href;
+  }
+
+  async function documentLink(doc,preview) {
+    const result=await window.TFC_STAGE_API('adminGetDocumentLink',{
+      documentId:doc.id,preview:!!preview
+    });
+    if(!result?.ok)throw Error(result?.error||'Document link could not be created.');
+    return safeDocumentLink(result.url);
+  }
+
+  function closeAdminDocPreview() {
+    const dialog=$('#tfcAdminDocPreview');
+    if(!dialog || dialog.hidden)return;
+    dialog.hidden=true;
+    $('#tfcDocPreviewContent').replaceChildren();
+    activePreviewDocument=null;
+    if(previousPreviewFocus?.isConnected)previousPreviewFocus.focus();
+    previousPreviewFocus=null;
+  }
+
+  async function downloadAdminDoc(doc,button) {
+    if(!doc)return;
+    const original=button?.textContent;
+    if(button){button.disabled=true;button.textContent='Preparing…'}
+    try{
+      const signed=await documentLink(doc,false);
+      const anchor=document.createElement('a');
+      anchor.href=signed;
+      anchor.target='_blank';
+      anchor.rel='noopener noreferrer';
+      anchor.download=doc.fileName||doc.name||'document';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    }catch(error){toast(error.message||'Document download failed')}
+    finally{if(button){button.disabled=false;button.textContent=original||'Download'}}
+  }
+
+  async function previewAdminDoc(doc,button) {
+    const type=String(doc.mimeType||'').toLowerCase();
+    const file=String(doc.fileName||doc.name||'');
+    const isImage=type.startsWith('image/')||/\.(png|jpe?g|heic|heif)$/i.test(file);
+    const isPdf=type==='application/pdf'||/\.pdf$/i.test(file);
+    if(!isPdf&&!isImage){
+      toast('Preview is available for PDFs and images. Use Download for this file.');
+      return;
     }
-    for(const doc of docs){
+    const original=button?.textContent;
+    if(button){button.disabled=true;button.textContent='Opening…'}
+    try{
+      const signed=await documentLink(doc,true);
+      const content=$('#tfcDocPreviewContent');
+      const modal=$('#tfcAdminDocPreview');
+      if(!modal||!content)throw Error('Preview panel unavailable.');
+      content.replaceChildren();
+      const viewer=document.createElement(isImage?'img':'iframe');
+      viewer.src=signed;
+      viewer.referrerPolicy='no-referrer';
+      if(isImage)viewer.alt=file||'Document image';
+      else viewer.title='Private PDF preview';
+      content.appendChild(viewer);
+      $('#tfcDocPreviewTitle').textContent=file||'Document';
+      previousPreviewFocus=button||document.activeElement;
+      activePreviewDocument=doc;
+      modal.hidden=false;
+      $('#tfcDocPreviewClose').focus();
+    }catch(error){toast(error.message||'Document preview failed')}
+    finally{if(button){button.disabled=false;button.textContent=original||'Preview'}}
+  }
+
+  $('#tfcDocPreviewClose')?.addEventListener('click',closeAdminDocPreview);
+  $('#tfcAdminDocPreview')?.addEventListener('click',event=>{
+    if(event.target===event.currentTarget)closeAdminDocPreview();
+  });
+  $('#tfcDocPreviewDownload')?.addEventListener('click',event=>{
+    if(activePreviewDocument)downloadAdminDoc(activePreviewDocument,event.currentTarget);
+  });
+  document.addEventListener('keydown',event=>{
+    const preview=$('#tfcAdminDocPreview');
+    if(!preview||preview.hidden)return;
+    if(event.key==='Escape'){event.preventDefault();closeAdminDocPreview()}
+    if(event.key==='Tab'){
+      const controls=[...preview.querySelectorAll('button:not([disabled])')];
+      if(!controls.length)return;
+      const first=controls[0],last=controls[controls.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    }
+  });
+
+  function renderDocs(docs = currentDocRows) {
+    currentDocRows=Array.isArray(docs)?docs:[];
+    const host=$('#documents');
+    const tabs=$('#tfcAdminDocTabs');
+    if(!host||!tabs)return;
+    const totals=Object.fromEntries(TFC_DOC_FOLDERS.map(folder=>[folder,0]));
+    for(const doc of currentDocRows){
+      totals['All Documents']++;
+      totals[canonicalDocFolder(doc.category||doc.type)]++;
+    }
+    $('#documentCount').textContent=currentDocRows.length+
+      (currentDocRows.length===1?' file':' files');
+    const root=selected?.applicationId?
+      selected.applicationId+' - '+(selected.name||'Client'):'Select a client file';
+    $('#tfcAdminDocRoot').textContent=root;
+    tabs.replaceChildren();
+    TFC_DOC_FOLDERS.forEach(folder=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='tfc-doc-tab';button.setAttribute('role','tab');
+      button.setAttribute('aria-selected',String(folder===currentDocFolder));
+      button.textContent=folder;
+      const count=document.createElement('span');count.className='tfc-doc-tab-count';
+      count.textContent=String(totals[folder]);button.appendChild(count);
+      button.addEventListener('click',()=>{currentDocFolder=folder;renderDocs()});
+      tabs.appendChild(button);
+    });
+    const showing=currentDocFolder==='All Documents'?
+      currentDocRows:currentDocRows.filter(doc=>canonicalDocFolder(doc.category||doc.type)===currentDocFolder);
+    $('#tfcAdminDocFolderTitle').textContent=currentDocFolder;
+    $('#tfcAdminDocFolderCount').textContent=showing.length+
+      (showing.length===1?' file':' files');
+    host.replaceChildren();
+    if(!showing.length){
       const li=document.createElement('li');
-      const name=document.createElement('span');
-      const link=document.createElement('a');
-      link.href='#';link.style.cssText='color:inherit;text-decoration:none;cursor:pointer';
-      link.textContent=doc.name||'Document';
-      link.title='Open private TFC document';
-      link.onclick=async event=>{
-        event.preventDefault();
-        try{
-          const result=await window.TFC_STAGE_API('adminGetDocumentLink',{documentId:doc.id});
-          if(!result?.ok)throw Error(result?.error||'Document unavailable');
-          window.open(result.url,'_blank','noopener,noreferrer');
-        }catch(error){toast(error.message||'Document preview failed')}
-      };
-      name.append(link);
-      const when=document.createElement('span');when.textContent=formatDate(doc.date||doc.created);
-      li.append(name,when);host.append(li);
+      const label=document.createElement('span');label.className='subtle';
+      label.textContent=currentDocRows.length?'No files in this folder yet.':'No documents uploaded yet.';
+      li.appendChild(label);host.appendChild(li);return;
+    }
+    for(const doc of showing){
+      const li=document.createElement('li');
+      const main=document.createElement('div');main.className='tfc-doc-file-main';
+      const name=document.createElement('span');name.className='tfc-doc-file-name';
+      name.textContent=doc.fileName||doc.name||'Document';
+      const when=document.createElement('span');when.className='tfc-doc-file-meta';
+      when.textContent=formatDate(doc.date||doc.created)+
+        (currentDocFolder==='All Documents'?' · '+canonicalDocFolder(doc.category||doc.type):'');
+      main.append(name,when);
+      const actions=document.createElement('div');actions.className='tfc-doc-file-actions';
+      const preview=document.createElement('button');preview.type='button';
+      preview.className='tfc-doc-action';preview.textContent='Preview';
+      preview.addEventListener('click',()=>previewAdminDoc(doc,preview));
+      const download=document.createElement('button');download.type='button';
+      download.className='tfc-doc-action';download.textContent='Download';
+      download.addEventListener('click',()=>downloadAdminDoc(doc,download));
+      actions.append(preview,download);
+      li.append(main,actions);host.appendChild(li);
     }
   }
 
   async function loadDocuments(applicationId) {
-    const requestApplicationId = String(applicationId || '');
-    const token = adminToken();
-    const request = ++documentRequest;
-    const isCurrent = () => request === documentRequest && adminToken() === token &&
-      String(selected?.applicationId || '') === requestApplicationId;
-    $('#documentCount').textContent = 'Loading…';
-
-    try {
-      const result = await readApi('getDocuments', { applicationId:requestApplicationId, adminToken:token });
-      if (!isCurrent()) return;
-      renderDocs(result?.ok ? result.data || [] : []);
-    } catch (_) {
-      if (isCurrent()) renderDocs([]);
+    const requestApplicationId=String(applicationId||'');
+    const token=adminToken(),request=++documentRequest;
+    const isCurrent=()=>request===documentRequest&&adminToken()===token&&
+      String(selected?.applicationId||'')===requestApplicationId;
+    $('#documentCount').textContent='Loading…';
+    try{
+      const result=await readApi('getDocuments',{applicationId:requestApplicationId,adminToken:token});
+      if(!isCurrent())return;
+      if(!result?.ok)throw Error(result?.error||'Document folder could not be opened.');
+      renderDocs(result.data||[]);
+    }catch(error){
+      if(isCurrent()){
+        renderDocs([]);
+        $('#tfcAdminDocFolderTitle').textContent='Documents unavailable';
+        $('#tfcAdminDocFolderCount').textContent=error.message||'Please refresh.';
+      }
     }
   }
 
@@ -477,6 +624,7 @@
     if (!record) return;
     selected = record;
     const switchedApplication = String(previousApplicationId) !== String(selected.applicationId);
+    if(switchedApplication){currentDocFolder='All Documents';closeAdminDocPreview();currentDocRows=[];}
     if (switchedApplication) dirtyFields.clear();
     const businessDraft = dirtyFields.has('business') ? $('#business').value : selected.business;
     $('#drawer').inert = false;
@@ -542,6 +690,7 @@
   }
 
   function closeDrawer() {
+    closeAdminDocPreview();
     const focusedInside = $('#drawer').contains(document.activeElement);
     $('#drawer').classList.remove('show');
     $('#drawer').inert = true;
