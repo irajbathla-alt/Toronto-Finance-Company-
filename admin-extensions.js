@@ -5,43 +5,8 @@
   const $ = selector => document.querySelector(selector);
   const applicationId = () => $('#dTitle')?.dataset.applicationId || '';
 
-  function jsonp(action, payload = {}, timeout = 45000) {
-    return new Promise((resolve, reject) => {
-      if (!cfg.apiUrl) return reject(new Error('CRM endpoint is not configured.'));
-      const callback = `tfc_notify_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const params = new URLSearchParams({ action, callback, _: String(Date.now()) });
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) params.set(key, String(value));
-      });
-
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('The message request timed out.'));
-      }, timeout);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[callback] = data => {
-        cleanup();
-        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
-          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
-        }
-        resolve(data);
-      };
-
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('The messaging service could not be reached.'));
-      };
-
-      script.src = `${cfg.apiUrl}?${params.toString()}`;
-      document.head.appendChild(script);
-    });
+  function jsonp(action,payload={}) {
+    return window.TFC_STAGE_API(action,payload);
   }
 
   async function sendClientMessage() {
@@ -57,7 +22,7 @@
       applicationId: applicationId(),
       message: messageBody,
       messageId,
-      adminToken: String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+      adminToken: String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
     };
 
     if (!update.applicationId) {
@@ -103,7 +68,7 @@
 
       if (!result?.ok) throw new Error(result?.error || 'The message could not be sent.');
 
-      if (update.adminToken === String(sessionStorage.getItem('tfc-admin-token') || '').trim()) {
+      if (update.adminToken === String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()) {
         document.dispatchEvent(new Event('tfc:admin-message-saved'));
       }
       if (applicationId() !== update.applicationId) return;
@@ -207,35 +172,8 @@
     $('#docActivityRefresh').onclick = () => refreshDocuments(true);
   }
 
-  function jsonp(action, payload = {}, timeout = 30000) {
-    return new Promise((resolve, reject) => {
-      if (!cfg.apiUrl) return reject(new Error('CRM endpoint is not configured.'));
-      const callback = `tfc_docs_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const params = new URLSearchParams({ action, callback, _: String(Date.now()) });
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) params.set(key, String(value));
-      });
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('Drive check timed out.'));
-      }, timeout);
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-      window[callback] = data => {
-        cleanup();
-        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
-          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
-        }
-        resolve(data);
-      };
-      script.onerror = () => { cleanup(); reject(new Error('Drive check could not be completed.')); };
-      script.src = `${cfg.apiUrl}?${params.toString()}`;
-      document.head.appendChild(script);
-    });
+  function jsonp(action,payload={}) {
+    return window.TFC_STAGE_API(action,payload);
   }
 
   function bucketDocuments(docs = []) {
@@ -294,7 +232,7 @@
     try {
       const result = await jsonp('getDocuments', {
         applicationId:requestApplicationId,
-        adminToken:String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+        adminToken:String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
       });
       if (!result?.ok) throw new Error(result?.error || 'Drive documents could not be loaded.');
       if (currentApplicationId !== requestApplicationId) return;
@@ -369,43 +307,8 @@
   let loading = false;
   let auditPending = false;
 
-  function jsonp(action, payload = {}, timeout = 30000) {
-    return new Promise((resolve, reject) => {
-      if (!cfg.apiUrl) return reject(new Error('CRM endpoint is not configured.'));
-      const callback = `tfc_audit_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const params = new URLSearchParams({ action, callback, _: String(Date.now()) });
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) params.set(key, String(value));
-      });
-
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('Audit trail request timed out.'));
-      }, timeout);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[callback] = data => {
-        cleanup();
-        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
-          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
-        }
-        resolve(data);
-      };
-
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('Audit trail service could not be reached.'));
-      };
-
-      script.src = `${cfg.apiUrl}?${params.toString()}`;
-      document.head.appendChild(script);
-    });
+  function jsonp(action,payload={}) {
+    return window.TFC_STAGE_API(action,payload);
   }
 
   function formatDate(value) {
@@ -561,7 +464,7 @@
     try {
       const result = await jsonp('adminGetAudit', {
         applicationId:requestApplicationId,
-        adminToken:String(sessionStorage.getItem('tfc-admin-token') || '').trim()
+        adminToken:String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
       });
       if (!result?.ok) throw new Error(result?.error || 'Audit history could not be loaded.');
       if (currentApplicationId !== requestApplicationId) return;
@@ -676,46 +579,11 @@
   let lendersLoadInFlight = null;
 
   function adminToken() {
-    return String(sessionStorage.getItem('tfc-admin-token') || '').trim();
+    return String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
   }
 
-  function jsonp(action, payload = {}, timeout = 60000) {
-    return new Promise((resolve, reject) => {
-      if (!cfg.apiUrl) return reject(new Error('CRM endpoint is not configured.'));
-      const callback = `tfc_lender_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const params = new URLSearchParams({ action, callback, _: String(Date.now()) });
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) params.set(key, String(value));
-      });
-
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('The lender submission request timed out.'));
-      }, timeout);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[callback] = data => {
-        cleanup();
-        if (payload.adminToken && /admin session expired/i.test(data?.error || '')) {
-          document.dispatchEvent(new CustomEvent('tfc:admin-session-expired', { detail:payload.adminToken }));
-        }
-        resolve(data);
-      };
-
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('The lender submission service could not be reached.'));
-      };
-
-      script.src = `${cfg.apiUrl}?${params.toString()}`;
-      document.head.appendChild(script);
-    });
+  function jsonp(action,payload={}) {
+    return window.TFC_STAGE_API(action,payload);
   }
 
   function ensureUi() {
