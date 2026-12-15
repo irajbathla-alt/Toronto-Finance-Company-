@@ -189,9 +189,8 @@
     <section class="section card" id="adminDocumentFoldersCard">
       <div class="section-title"><h3>Client Folders</h3><span class="subtle" id="documentCount" hidden>0 files</span></div>
       <div class="tfc-doc-root" id="tfcAdminDocRoot">Select a client file to view private documents.</div>
-      <div class="tfc-doc-tabs" id="tfcAdminDocTabs" role="tablist" aria-label="Client document folders"></div>
-      <div class="tfc-doc-folder-head"><strong id="tfcAdminDocFolderTitle">Select Folder</strong><span class="subtle" id="tfcAdminDocFolderCount"></span></div>
-      <ul id="documents" class="list tfc-doc-list"></ul>
+      <div class="tfc-doc-tabs" id="tfcAdminDocTabs" aria-label="Client document folders"></div>
+      <div class="tfc-doc-privacy-note">Private, organized client records · Select a folder to view documents.</div>
     </section>
 
     <section class="card audit-card" id="auditCard">
@@ -224,6 +223,20 @@
     </section>
   </div>
 </aside>
+<div class="tfc-folder-overlay" id="tfcFolderModal" hidden aria-hidden="true">
+  <section class="tfc-folder-modal" role="dialog" aria-modal="true" aria-labelledby="tfcAdminDocFolderTitle">
+    <div class="tfc-folder-modal-header">
+      <div>
+        <div class="tfc-folder-eyebrow">Private Client Documents</div>
+        <h3 id="tfcAdminDocFolderTitle">Bank Statements</h3>
+        <span class="tfc-folder-document-count" id="tfcAdminDocFolderCount">0 files</span>
+      </div>
+      <button class="tfc-folder-close" type="button" id="tfcFolderClose" aria-label="Close folder">×</button>
+    </div>
+    <div class="tfc-folder-modal-body"><ul id="documents" class="list tfc-doc-list"></ul></div>
+    <div class="tfc-folder-modal-footer">Documents are held securely in the client’s private file.</div>
+  </section>
+</div>
 <div class="tfc-doc-preview-overlay" id="tfcAdminDocPreview" hidden>
   <div class="tfc-doc-preview-panel" role="dialog" aria-modal="true" aria-labelledby="tfcDocPreviewTitle">
     <div class="tfc-doc-preview-top">
@@ -263,6 +276,82 @@
 .tfc-doc-preview-content iframe,.tfc-doc-preview-content img{width:100%;height:100%;border:0;object-fit:contain}
 .tfc-doc-preview-bottom{padding:10px 16px;display:flex;justify-content:flex-end}
 @media(max-width:550px){.tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tfc-doc-preview-overlay{padding:7px}.tfc-doc-preview-panel{height:96dvh}.tfc-doc-preview-top{padding:12px}.tfc-doc-file-actions{margin-left:0}}
+/* Premium folder tiles and secure folder browsing dialog. */
+#adminDocumentFoldersCard .tfc-doc-root{font-size:11px!important;margin:2px 0 17px!important;color:#796e62!important}
+#adminDocumentFoldersCard .tfc-doc-tabs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ padding:0;margin:0;overflow:visible
+}
+#adminDocumentFoldersCard .tfc-doc-tab{
+ display:flex;align-items:center;gap:12px;justify-content:flex-start;
+ padding:17px 15px;min-height:94px;text-align:left;position:relative;
+ border:1px solid #e9dfd0;border-radius:17px;
+ background:linear-gradient(140deg,#fff,#fdf9f2);color:#251f19;
+ box-shadow:0 3px 12px rgba(30,24,18,.035);
+ transition:transform .27s cubic-bezier(.22,1,.36,1),border-color .27s ease,box-shadow .27s ease
+}
+#adminDocumentFoldersCard .tfc-doc-tab:hover,
+#adminDocumentFoldersCard .tfc-doc-tab:focus-visible{
+ transform:translateY(-2px);border-color:#c6a77b;
+ box-shadow:0 12px 28px rgba(43,30,17,.09)
+}
+#adminDocumentFoldersCard .tfc-doc-tab[aria-selected="true"]{
+ color:#251f19;background:linear-gradient(140deg,#fff,#fdf9f2);border-color:#e9dfd0
+}
+#adminDocumentFoldersCard .tfc-doc-tab[aria-selected="true"]:hover{border-color:#c6a77b}
+.tfc-folder-symbol{
+ width:43px;height:43px;flex:0 0 43px;border-radius:13px;
+ display:grid;place-items:center;background:#f4e8d7;color:#9f7844
+}
+.tfc-folder-symbol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tfc-folder-title{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.tfc-folder-subtitle{display:block;font-size:11px;color:#8a8074;margin-top:5px}
+#adminDocumentFoldersCard .tfc-doc-tab-count{margin-left:auto;border-radius:999px;background:#f4eadb;color:#765631;padding:5px 9px;font-size:11px;opacity:1}
+.tfc-doc-privacy-note{margin-top:15px;font-size:10px;color:#84786a;letter-spacing:.01em}
+.tfc-folder-overlay[hidden]{display:none!important}
+.tfc-folder-overlay{position:fixed;inset:0;z-index:9900;display:grid;place-items:center;padding:22px;
+ background:rgba(19,16,13,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+ animation:tfc-folder-backdrop .28s ease both}
+.tfc-folder-modal{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(86dvh,800px);
+ background:#fbf7f1;border:1px solid rgba(207,184,151,.6);border-radius:22px;overflow:hidden;
+ box-shadow:0 26px 90px rgba(0,0,0,.32);
+ animation:tfc-folder-enter .42s cubic-bezier(.22,1,.36,1) both}
+.tfc-folder-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+ padding:25px 26px 20px;border-bottom:1px solid #e8dfd3}
+.tfc-folder-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#aa8552;font-weight:600}
+.tfc-folder-modal-header h3{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,6vw,41px);font-weight:400;margin:7px 0 3px;line-height:1.05}
+.tfc-folder-document-count{font-size:12px;color:#776a60}
+.tfc-folder-close{border:1px solid #e1d6c9;border-radius:50%;width:39px;height:39px;flex:0 0 39px;
+ background:#fff;color:#332921;font-size:24px;cursor:pointer}
+.tfc-folder-close:focus-visible{outline:2px solid #aa8552;outline-offset:3px}
+.tfc-folder-modal-body{padding:13px 25px 20px;overflow-y:auto;min-height:90px;overscroll-behavior:contain}
+.tfc-folder-modal .tfc-doc-list li{border:1px solid #ebe0d2;background:#fff;border-radius:13px;padding:15px;margin-top:10px;gap:12px}
+.tfc-folder-modal .tfc-doc-file-name{font-size:13px}
+.tfc-folder-modal .tfc-doc-file-meta{font-size:11px}
+.tfc-folder-modal .tfc-doc-file-actions{gap:8px}
+.tfc-folder-modal .tfc-doc-action{padding:9px 12px;border-radius:999px}
+.tfc-folder-modal-footer{padding:13px 25px 17px;border-top:1px solid #e8dfd3;font-size:10px;color:#84786a}
+@keyframes tfc-folder-backdrop{from{opacity:0}to{opacity:1}}
+@keyframes tfc-folder-enter{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){
+ #adminDocumentFoldersCard .tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #adminDocumentFoldersCard .tfc-doc-tab{min-height:104px;flex-direction:column;align-items:flex-start;padding:13px;gap:10px}
+ .tfc-folder-symbol{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+ .tfc-folder-symbol svg{width:20px;height:20px}
+ .tfc-folder-title{font-size:11px}
+ .tfc-folder-subtitle{font-size:10px}
+ #adminDocumentFoldersCard .tfc-doc-tab-count{position:absolute;right:10px;top:12px;padding:4px 7px}
+ .tfc-folder-overlay{padding:10px}
+ .tfc-folder-modal{max-height:92dvh;border-radius:17px}
+ .tfc-folder-modal-header{padding:20px 17px 16px}
+ .tfc-folder-modal-body{padding:10px 13px 16px}
+ .tfc-folder-modal-footer{padding:12px 17px}
+ .tfc-folder-modal .tfc-doc-file-actions{width:100%;margin:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .tfc-folder-overlay,.tfc-folder-modal{animation:none!important}
+ #adminDocumentFoldersCard .tfc-doc-tab{transition:none!important}
+}
 </style>
 <script src="crm-config.js"></script>
 <script src="tfc-admin-parity-bridge.js"></script>
