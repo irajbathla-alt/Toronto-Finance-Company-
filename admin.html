@@ -214,10 +214,10 @@
     </section>
 
     <section class="section card" id="adminDocumentFoldersCard">
-      <div class="section-title"><h3>Client Document Folders</h3><span class="subtle" id="documentCount">0 files</span></div>
+      <div class="section-title"><h3>Client Folders</h3><span class="subtle" id="documentCount" hidden>0 files</span></div>
       <div class="tfc-doc-root" id="tfcAdminDocRoot">Select a client file to view private documents.</div>
       <div class="tfc-doc-tabs" id="tfcAdminDocTabs" role="tablist" aria-label="Client document folders"></div>
-      <div class="tfc-doc-folder-head"><strong id="tfcAdminDocFolderTitle">All Documents</strong><span class="subtle" id="tfcAdminDocFolderCount"></span></div>
+      <div class="tfc-doc-folder-head"><strong id="tfcAdminDocFolderTitle">Select Folder</strong><span class="subtle" id="tfcAdminDocFolderCount"></span></div>
       <ul id="documents" class="list tfc-doc-list"></ul>
     </section>
   </div>
@@ -235,19 +235,19 @@
 <div class="toast" id="toast"></div>
 
 <style id="tfc-folder-preview-styles">
-#adminDocumentFoldersCard .tfc-doc-root{font-size:11px;color:#8d7a62;overflow-wrap:anywhere;margin:0 0 12px}
-.tfc-doc-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 11px;margin-bottom:9px}
-.tfc-doc-tab{border:1px solid #e3d7c5;border-radius:8px;background:#fcfaf7;color:#4b4036;padding:9px 11px;white-space:nowrap;font-size:12px;cursor:pointer;display:flex;gap:6px;align-items:center}
+#adminDocumentFoldersCard .tfc-doc-root{font-size:10px;color:#8d7a62;overflow-wrap:anywhere;margin:0 0 7px}
+.tfc-doc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:1px 0 7px;margin-bottom:5px;overflow:visible}
+.tfc-doc-tab{border:1px solid #e3d7c5;border-radius:6px;background:#fcfaf7;color:#4b4036;padding:6px 7px;min-width:0;font-size:10px;line-height:1.3;cursor:pointer;display:flex;gap:4px;align-items:center;justify-content:space-between;text-align:left;overflow-wrap:anywhere}
 .tfc-doc-tab[aria-selected="true"]{background:#201c18;color:#fff;border-color:#201c18}
-.tfc-doc-tab-count{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
-.tfc-doc-folder-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin:7px 0}
+.tfc-doc-tab-count{font-size:10px;opacity:.75;font-variant-numeric:tabular-nums;flex-shrink:0}
+.tfc-doc-folder-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;margin:5px 0}
 .tfc-doc-list{list-style:none;padding:0;margin:0}
-.tfc-doc-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ece6dc;padding:11px 0}
+.tfc-doc-list li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ece6dc;padding:7px 0}
 .tfc-doc-file-main{min-width:0;flex:1 1 150px;display:flex;flex-direction:column;gap:3px}
 .tfc-doc-file-name{font-size:12px;font-weight:600;overflow-wrap:anywhere}
 .tfc-doc-file-meta{font-size:11px;color:#85766a}
 .tfc-doc-file-actions{display:flex;gap:6px;margin-left:auto}
-.tfc-doc-action{border:1px solid #d9cbb5;background:#fff;color:#2b2420;border-radius:7px;cursor:pointer;font-size:11px;padding:8px 10px;white-space:nowrap}
+.tfc-doc-action{border:1px solid #d9cbb5;background:#fff;color:#2b2420;border-radius:6px;cursor:pointer;font-size:10px;padding:6px 8px;white-space:nowrap}
 .tfc-doc-action:focus-visible,.tfc-doc-tab:focus-visible{outline:2px solid #ba9058;outline-offset:2px}
 .tfc-doc-action:disabled{opacity:.55;cursor:wait}
 .tfc-doc-preview-overlay[hidden]{display:none!important}
@@ -258,7 +258,7 @@
 .tfc-doc-preview-content{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#e9e3dc}
 .tfc-doc-preview-content iframe,.tfc-doc-preview-content img{width:100%;height:100%;border:0;object-fit:contain}
 .tfc-doc-preview-bottom{padding:10px 16px;display:flex;justify-content:flex-end}
-@media(max-width:550px){.tfc-doc-preview-overlay{padding:7px}.tfc-doc-preview-panel{height:96dvh}.tfc-doc-preview-top{padding:12px}.tfc-doc-file-actions{margin-left:0}}
+@media(max-width:550px){.tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tfc-doc-preview-overlay{padding:7px}.tfc-doc-preview-panel{height:96dvh}.tfc-doc-preview-top{padding:12px}.tfc-doc-file-actions{margin-left:0}}
 </style>
 <script src="crm-config.js"></script>
 <script src="tfc-admin-parity-bridge.js"></script>
