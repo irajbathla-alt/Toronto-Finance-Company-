@@ -845,6 +845,24 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .tfc-compact-toolbar #filter{height:35px!important}
  #admin .tfc-compact-toolbar #clearFilters{height:35px!important}
 }
+/* Match editable values to the approved Client & Application detail text (12px). */
+#drawer .business-inline input,
+#drawer .client-update-card .field input:not([type="checkbox"]):not([type="radio"]),
+#drawer .client-update-card .field select,
+#drawer .client-update-card .field textarea{
+  font-size:12px!important;
+  line-height:1.4;
+}
+/* iOS Safari requires a 16px focused field to avoid automatic focus zoom.
+   Keep the compact typography when the field is not being edited. */
+@supports (-webkit-touch-callout:none){
+  @media (hover:none) and (pointer:coarse){
+    #drawer .business-inline input:focus,
+    #drawer .client-update-card .field input:not([type="checkbox"]):not([type="radio"]):focus,
+    #drawer .client-update-card .field select:focus,
+    #drawer .client-update-card .field textarea:focus{font-size:16px!important}
+  }
+}
 /* Keep the application-file title proportional to the surrounding interface. */
 #drawer .drawer-head h2#dTitle{
   font-size:clamp(17px,2.15vw,23px)!important;
