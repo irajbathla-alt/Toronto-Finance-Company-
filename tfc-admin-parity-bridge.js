@@ -99,7 +99,7 @@ async function call(action,payload={}){
     const updated={...fresh.application,chat_history:raw.chat_history||[]};
     rawByRef.set(String(payload.applicationId),updated);
     return {ok:true,data:legacy(updated),notification:notify?
-      {attempted:true,sent:false,error:"Email is queued but provider delivery has not been enabled"}:
+      (r.notification||{attempted:true,sent:false,error:"Email delivery has not been confirmed."}):
       {attempted:false,sent:false}};
    }
    case "adminGetDocumentLink":{
@@ -142,8 +142,8 @@ async function call(action,payload={}){
       body:String(payload.message||payload.messageBody||""),
       idempotency_key:String(payload.messageId||crypto.randomUUID())
     });
-    return {ok:true,duplicate:!!r.duplicate,notification:{
-      attempted:true,sent:false,error:"Email sending is not configured"}};
+    return {ok:true,duplicate:!!r.duplicate,
+      notification:r.notification||{attempted:true,sent:false,error:"Email delivery has not been confirmed."}};
    }
    case "adminListLenders":{
     const r=await request("/admin/lenders");
