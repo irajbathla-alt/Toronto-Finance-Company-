@@ -204,10 +204,6 @@
 .tfc-google-details-card button:disabled{opacity:.55;cursor:wait}
 .tfc-google-details-error{min-height:16px;color:#a13f33;text-align:center;margin-top:10px;font-size:12px}
 @media(max-width:480px){.tfc-google-details-modal{align-items:center}.tfc-google-details-card{width:100%;border-radius:14px}}
-.google-first-caption{font-size:12px;line-height:1.6;color:#625b53;text-align:center;margin:16px auto 18px;max-width:480px}
-#emailSignupFields[hidden]{display:none!important}
-#emailSignupFields{margin-top:18px}
-#showEmailSignup{font-size:12px;text-decoration:underline;text-underline-offset:3px}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -224,32 +220,6 @@
       <h2>Create Your Account</h2>
       <p>Create your secure client account. After account creation, you will be guided through two steps: review and sign your application, then upload six bank statements.</p>
 
-      <p class="google-first-caption">Your full name and email will be taken directly from your Google account. Business Name and Phone Number are collected securely after sign-in.</p>
-
-
-      <div style="display:flex;justify-content:center;width:100%">
-      <button class="google-signup" id="googleLogin" type="button">
-        <svg class="google-logo" viewBox="0 0 18 18" aria-hidden="true">
-          <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
-          <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.91-2.258c-.806.54-1.835.859-3.046.859-2.344 0-4.328-1.584-5.037-3.711H.956v2.332A9 9 0 0 0 9 18Z"/>
-          <path fill="#FBBC05" d="M3.963 10.709A5.42 5.42 0 0 1 3.682 9c0-.593.102-1.169.281-1.709V4.959H.956A9 9 0 0 0 0 9c0 1.451.347 2.824.956 4.041l3.007-2.332Z"/>
-          <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .956 4.959l3.007 2.332C4.672 5.164 6.656 3.58 9 3.58Z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-      </div>
-
-      <div class="google-inline-loading" id="googleInlineLoading" role="status" aria-live="polite" aria-label="Loading">
-        <div class="google-inline-track"></div>
-        <div class="google-inline-label">Loading</div>
-      </div>
-
-
-      <div class="firebase-auth-divider"><span>or</span></div>
-      <div style="display:flex;justify-content:center">
-        <button id="showEmailSignup" class="linkbtn" type="button" aria-expanded="false" aria-controls="emailSignupFields">Create account with email instead</button>
-      </div>
-      <div id="emailSignupFields" hidden>
       <div class="grid">
         <div class="field full" id="nameField">
           <label>Full Name</label>
@@ -290,6 +260,23 @@
         <button class="darkbtn" id="createEmail" type="button">Create Account</button>
       </div>
 
+      <div class="firebase-auth-divider"><span>or</span></div>
+
+      <div style="display:flex;justify-content:center;width:100%">
+      <button class="google-signup" id="googleLogin" type="button">
+        <svg class="google-logo" viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.91-2.258c-.806.54-1.835.859-3.046.859-2.344 0-4.328-1.584-5.037-3.711H.956v2.332A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.963 10.709A5.42 5.42 0 0 1 3.682 9c0-.593.102-1.169.281-1.709V4.959H.956A9 9 0 0 0 0 9c0 1.451.347 2.824.956 4.041l3.007-2.332Z"/>
+          <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .956 4.959l3.007 2.332C4.672 5.164 6.656 3.58 9 3.58Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      </div>
+
+      <div class="google-inline-loading" id="googleInlineLoading" role="status" aria-live="polite" aria-label="Loading">
+        <div class="google-inline-track"></div>
+        <div class="google-inline-label">Loading</div>
       </div>
 
       <div id="status" role="status" aria-live="polite"></div>
@@ -374,16 +361,6 @@ const $=s=>document.querySelector(s);
 const statusBox=$("#status");
 const createButton=$("#createEmail");
 const googleButton=$("#googleLogin");
-const emailSignupToggle=document.getElementById("showEmailSignup");
-const emailSignupFields=document.getElementById("emailSignupFields");
-emailSignupToggle?.addEventListener("click",()=>{
-  const showing=emailSignupFields.hidden;
-  emailSignupFields.hidden=!showing;
-  emailSignupToggle.setAttribute("aria-expanded",String(showing));
-  emailSignupToggle.textContent=showing?"Hide email signup":"Create account with email instead";
-  if(showing)document.getElementById("name")?.focus();
-});
-
 const emailVerifyModal=document.getElementById("emailVerifyModal");
 const emailVerifyAddress=document.getElementById("emailVerifyAddress");
 const emailVerifyOk=document.getElementById("emailVerifyOk");
@@ -691,8 +668,6 @@ async function completeGoogleCredential(credential){
 }
 
 googleButton.addEventListener("click",async()=>{
-  // Google is a separate sign-in path: never validate or highlight email-form fields.
-  for(const field of document.querySelectorAll("#emailSignupFields .field.invalid"))field.classList.remove("invalid");
 
   busy(true);
   show("Google Sign-In","","");
