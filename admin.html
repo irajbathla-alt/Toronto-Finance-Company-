@@ -85,17 +85,29 @@
 </section>
 
 <main id="admin" class="shell hidden">
+  <!-- Navigation follows the existing Vancouver Finance Company admin rail pattern. -->
+  <aside id="tfcAdminRail" aria-label="Admin navigation">
+    <div class="tfc-rail-brand" aria-label="Toronto Finance Company">
+      <span class="tfc-rail-monogram">TFC</span><span class="tfc-rail-brandline">ADMIN</span>
+    </div>
+    <nav aria-label="Workspace options">
+      <button type="button" id="tfcRailDashboard" aria-current="page" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span>
+      </button>
+      <button type="button" id="tfcRailApplications" aria-haspopup="dialog" aria-label="Application overview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 5V3h8v2M3 11h18m-10 4h4"/></svg><span>Applications</span>
+      </button>
+      <button type="button" id="tfcRailFiles" aria-label="Client files">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg><span>Client Files</span>
+      </button>
+      <button type="button" id="tfcRailMessages" aria-label="Client message notifications">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 10h8M8 13h6"/></svg><span>Messages</span>
+      </button>
+    </nav>
+  </aside>
   <section class="hero-row">
     <div><div class="eyebrow">Operations Dashboard</div><h1>Application CRM</h1><p>One source of truth for client stages, messages and financing decisions.</p></div>
     <div class="hero-actions"><div class="sync" id="lastSync">Not refreshed yet</div><button class="btn secondary" id="refresh">Refresh Applications</button><button class="btn secondary" id="tfcSmtpTest" type="button" title="Send a test email only to the TFC company mailbox">Test Email</button></div>
-  </section>
-
-  <section class="metrics">
-    <article class="metric card"><span>All Applications</span><strong id="mAll">0</strong></article>
-    <article class="metric card"><span>Action Required</span><strong id="mAction">0</strong></article>
-    <article class="metric card"><span>Ready for Review</span><strong id="mReady">0</strong></article>
-    <article class="metric card"><span>Under Review</span><strong id="mReview">0</strong></article>
-    <article class="metric card"><span>Decisions</span><strong id="mDecision">0</strong></article>
   </section>
 
   <section class="workspace card">
@@ -115,6 +127,24 @@
     </div>
   </section>
 </main>
+<dialog id="tfcApplicationsDialog" aria-labelledby="tfcApplicationsTitle">
+  <div class="tfc-overview-head">
+    <div><div class="eyebrow">Operations Overview</div><h2 id="tfcApplicationsTitle">Applications</h2></div>
+    <button class="quick" type="button" id="tfcOverviewClose">Close ×</button>
+  </div>
+  <p class="tfc-overview-description">Live application pipeline and status counts.</p>
+  <section class="metrics">
+    <article class="metric card"><span>All Applications</span><strong id="mAll">0</strong></article>
+    <article class="metric card"><span>Action Required</span><strong id="mAction">0</strong></article>
+    <article class="metric card"><span>Ready for Review</span><strong id="mReady">0</strong></article>
+    <article class="metric card"><span>Under Review</span><strong id="mReview">0</strong></article>
+    <article class="metric card"><span>Decisions</span><strong id="mDecision">0</strong></article>
+  </section>
+  <div class="tfc-overview-actions">
+    <button class="btn gold" type="button" id="tfcOverviewViewFiles">View Client Files</button>
+    <button class="btn secondary" type="button" id="tfcOverviewRefresh">Refresh Applications</button>
+  </div>
+</dialog>
 
 <div class="backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer" inert>
@@ -537,11 +567,66 @@ html,body{max-width:100%;overflow-x:clip}
    -webkit-text-size-adjust:100%;
  }
 }
+/* VFC-inspired admin navigation rail, adapted to TFC's bronze identity. */
+:root{--tfc-rail-width:78px}
+#tfcAdminRail{position:fixed;left:0;top:72px;bottom:0;width:var(--tfc-rail-width);background:#1b1713;
+ color:#fff;z-index:40;border-top:1px solid rgba(255,255,255,.1);padding:12px 5px;
+ overflow-y:auto;overscroll-behavior:contain}
+.tfc-rail-brand{display:flex;flex-direction:column;align-items:center;gap:5px;
+ padding:7px 0 15px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.tfc-rail-monogram{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid #d6ac70;
+ color:#e8c78f;background:rgba(198,150,78,.16);box-shadow:0 0 0 4px rgba(198,150,78,.055);
+ border-radius:15px;font:600 13px 'DM Sans',Arial,sans-serif;letter-spacing:.05em}
+.tfc-rail-brandline{color:#bd9460;font:600 8px 'DM Sans',Arial,sans-serif;letter-spacing:.18em}
+#tfcAdminRail nav{display:flex;flex-direction:column;gap:5px}
+#tfcAdminRail nav button{width:100%;min-height:67px;border:0;border-radius:10px;background:transparent;color:#cfc5b7;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;
+ font:500 9px/1.2 'DM Sans',Arial,sans-serif;padding:7px 2px;cursor:pointer;transition:background .2s ease,color .2s ease}
+#tfcAdminRail nav svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#tfcAdminRail nav button[aria-current="page"]{background:#b8893f;color:#16120e;font-weight:700}
+#tfcAdminRail nav button:hover:not([aria-current="page"]){background:#342b22;color:#fff}
+#tfcAdminRail nav button:focus-visible{outline:2px solid #e0b775;outline-offset:2px}
+#admin.shell{width:min(1320px,calc(100% - var(--tfc-rail-width) - 36px));
+ max-width:calc(100vw - var(--tfc-rail-width) - 36px);
+ margin:24px 18px 80px calc(var(--tfc-rail-width) + 18px)}
+#admin .workspace{min-width:0}
+#admin .tablewrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#tfcApplicationsDialog{width:min(880px,94vw);max-width:94vw;max-height:87dvh;overflow:auto;
+ border:1px solid #e3d3be;border-radius:17px;background:#fffaf3;color:#17130f;
+ box-shadow:0 24px 80px rgba(0,0,0,.22);padding:22px}
+#tfcApplicationsDialog::backdrop{background:rgba(18,15,12,.60);backdrop-filter:blur(3px)}
+.tfc-overview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tfc-overview-head h2{font-size:clamp(28px,5vw,39px);margin:4px 0 0}
+.tfc-overview-description{font-size:12px;color:#786f65;margin:8px 0 14px}
+#tfcApplicationsDialog .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#tfcApplicationsDialog .metric{padding:15px;min-width:0}
+#tfcApplicationsDialog .metric strong{font-size:34px}
+.tfc-overview-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){
+ :root{--tfc-rail-width:57px}
+ #tfcAdminRail{top:var(--tfc-admin-header-height,72px);padding:7px 3px}
+ .tfc-rail-monogram{width:36px;height:36px;border-radius:11px;font-size:11px}
+ .tfc-rail-brandline{font-size:7px}
+ #tfcAdminRail nav button{min-height:57px;gap:4px;font-size:8px;padding:5px 1px}
+ #tfcAdminRail nav svg{width:19px;height:19px}
+ #admin.shell{width:calc(100% - var(--tfc-rail-width) - 16px);
+  max-width:calc(100vw - var(--tfc-rail-width) - 16px);
+  margin:16px 8px 60px calc(var(--tfc-rail-width) + 8px)}
+ #admin .hero-row{align-items:flex-start;gap:9px}
+ #admin .hero-row h1{font-size:clamp(27px,6vw,40px)}
+ #admin .toolbar{grid-template-columns:minmax(0,1fr)}
+ #tfcApplicationsDialog{width:calc(100vw - 22px);max-width:calc(100vw - 22px);padding:14px}
+ #tfcApplicationsDialog .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tfcApplicationsDialog .metric{padding:11px}
+ #tfcApplicationsDialog .metric strong{font-size:28px}
+}
+@media(max-width:390px){#tfcApplicationsDialog .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#tfcAdminRail nav button{transition:none}}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-stable3"></script>
-<script src="admin.js?v=20261215-stable3"></script>
-<script src="admin-extensions.js?v=20261215-stable3"></script><script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-vfclayout1"></script>
+<script src="admin.js?v=20261215-vfclayout1"></script>
+<script src="admin-extensions.js?v=20261215-vfclayout1"></script><script>
 document.getElementById('lenderJump')?.addEventListener('click',()=>{
   const panel=document.getElementById('lenderSubmissionCard');
   if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}
