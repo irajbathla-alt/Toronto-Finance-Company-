@@ -818,6 +818,41 @@ html,body{max-width:100%;overflow-x:clip}
  #drawer #adminDocumentFoldersCard .tfc-doc-tab,
  #admin .tfc-search-toggle{transition:none!important}
 }
+/* Mobile application cards retain the existing table data and Open File handler. */
+@media(max-width:760px){
+ #admin .tablewrap{overflow-x:visible!important;padding:7px!important}
+ #admin .tablewrap table{display:block;width:100%;min-width:0!important;border-collapse:separate}
+ #admin .tablewrap thead{position:absolute!important;width:1px!important;height:1px!important;
+   padding:0!important;margin:-1px!important;overflow:hidden!important;
+   clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+ #admin .tablewrap tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%}
+ #admin .tablewrap tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:8px 10px;padding:12px;border:1px solid #e6dac9;border-radius:13px;
+  background:#fffdf9;box-shadow:0 2px 7px rgba(30,19,9,.025);min-width:0}
+ #admin .tablewrap tbody td{display:block!important;border:0!important;padding:0!important;
+  min-width:0;overflow-wrap:anywhere;font-size:11px;line-height:1.35}
+ #admin .tablewrap tbody td::before{display:block;font-size:8px;color:#857667;
+  font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+ #admin .tablewrap tbody td:nth-child(1){grid-column:1/2}
+ #admin .tablewrap tbody td:nth-child(1)::before{content:'Application'}
+ #admin .tablewrap tbody td:nth-child(2){grid-column:1/-1;grid-row:2}
+ #admin .tablewrap tbody td:nth-child(2)::before{content:'Client'}
+ #admin .tablewrap tbody td:nth-child(3){grid-column:1/-1;grid-row:3}
+ #admin .tablewrap tbody td:nth-child(3)::before{content:'Business'}
+ #admin .tablewrap tbody td:nth-child(4){grid-column:1/2}
+ #admin .tablewrap tbody td:nth-child(4)::before{content:'Status'}
+ #admin .tablewrap tbody td:nth-child(5){grid-column:2/3}
+ #admin .tablewrap tbody td:nth-child(5)::before{content:'Statements'}
+ #admin .tablewrap tbody td:nth-child(6)::before{content:'Advisor'}
+ #admin .tablewrap tbody td:nth-child(7)::before{content:'Updated'}
+ #admin .tablewrap tbody td:nth-child(8){grid-column:1/-1;margin-top:2px}
+ #admin .tablewrap tbody td:nth-child(8) button{width:100%;min-height:37px;
+  padding:8px 12px;border:1px solid #d9c5a7;background:#f8ecda;color:#46341e;
+  border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.07em}
+ #admin .tablewrap tbody td:nth-child(2) strong{font-size:12px}
+ #admin .tablewrap tbody td .subtle{font-size:10px;line-height:1.35}
+ #admin #empty{padding:24px 11px;font-size:12px}
+}
 </style>
 <script src="crm-config.js"></script>
 <script src="tfc-admin-parity-bridge.js?v=20261215-polish6"></script>
