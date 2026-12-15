@@ -7,7 +7,7 @@
   const $ = selector => document.querySelector(selector);
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const isTrue = value => value === true || ['true','1','yes'].includes(String(value || '').trim().toLowerCase());
-  const adminToken = () => String(sessionStorage.getItem('tfc-admin-token') || '').trim();
+  const adminToken = () => String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
   let applications = [];
   let selected = null;
   let loadInFlight = null;
@@ -28,48 +28,8 @@
     setTimeout(() => el.classList.remove('show'), 2400);
   }
 
-  function jsonp(action, payload = {}, mode = 'direct', timeout = DEFAULT_TIMEOUT) {
-    return new Promise((resolve, reject) => {
-      if (!cfg.apiUrl) return reject(new Error('CRM endpoint is not configured.'));
-      const callback = `tfc_admin_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const params = new URLSearchParams({ action, callback, _: String(Date.now()) });
-
-      if (mode === 'payload') {
-        params.set('payload', JSON.stringify({ action, ...payload }));
-      } else {
-        Object.entries(payload).forEach(([key, value]) => {
-          if (value !== undefined && value !== null) params.set(key, String(value));
-        });
-      }
-
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('CRM request timed out while Google Apps Script was starting.'));
-      }, timeout);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[callback]; } catch (_) { window[callback] = undefined; }
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[callback] = data => {
-        cleanup();
-        if (!data?.ok && payload.adminToken && /admin session expired/i.test(data?.error || '')) {
-          expireAdminSession(payload.adminToken);
-        }
-        resolve(data);
-      };
-
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('CRM endpoint could not be reached.'));
-      };
-
-      script.src = `${cfg.apiUrl}?${params.toString()}`;
-      document.head.appendChild(script);
-    });
+  function jsonp(action,payload={}) {
+    return window.TFC_STAGE_API(action,payload);
   }
 
   const RETRYABLE_READ_ACTIONS = new Set([
@@ -125,10 +85,11 @@
   function render() {
     const query = $('#search').value.trim().toLowerCase();
     const filter = $('#filter').value;
+    // New signups first, independent of status updates or incoming messages.
     const data = applications.filter(app => {
       const text = [app.applicationId, app.name, app.email, app.business, app.advisor, app.clientDecision].join(' ').toLowerCase();
       return (!filter || app.status === filter) && (!query || text.includes(query));
-    });
+    }).sort((a,b)=>new Date(b.created||0).getTime()-new Date(a.created||0).getTime());
 
     const rows = data.map(app => {
       const appId = escapeHtml(app.applicationId || '—');
@@ -224,10 +185,33 @@
   }
 
   function renderDocs(docs = []) {
-    $('#documentCount').textContent = `${docs.length} file${docs.length === 1 ? '' : 's'}`;
-    $('#documents').innerHTML = docs.length
-      ? docs.map(doc => `<li><span>${escapeHtml(doc.name || 'Document')}</span><span>${escapeHtml(formatDate(doc.date || doc.created))}</span></li>`).join('')
-      : '<li><span class="subtle">No documents uploaded yet.</span></li>';
+    const host=$('#documents');
+    $('#documentCount').textContent=`${docs.length} file${docs.length===1?'':'s'}`;
+    host.replaceChildren();
+    if(!docs.length){
+      const li=document.createElement('li'),span=document.createElement('span');
+      span.className='subtle';span.textContent='No documents uploaded yet.';
+      li.append(span);host.append(li);return;
+    }
+    for(const doc of docs){
+      const li=document.createElement('li');
+      const name=document.createElement('span');
+      const link=document.createElement('a');
+      link.href='#';link.style.cssText='color:inherit;text-decoration:none;cursor:pointer';
+      link.textContent=doc.name||'Document';
+      link.title='Open private TFC document';
+      link.onclick=async event=>{
+        event.preventDefault();
+        try{
+          const result=await window.TFC_STAGE_API('adminGetDocumentLink',{documentId:doc.id});
+          if(!result?.ok)throw Error(result?.error||'Document unavailable');
+          window.open(result.url,'_blank','noopener,noreferrer');
+        }catch(error){toast(error.message||'Document preview failed')}
+      };
+      name.append(link);
+      const when=document.createElement('span');when.textContent=formatDate(doc.date||doc.created);
+      li.append(name,when);host.append(li);
+    }
   }
 
   async function loadDocuments(applicationId) {
@@ -430,7 +414,7 @@
   });
   function expireAdminSession(token) {
     if (adminToken() !== token) return;
-    sessionStorage.removeItem('tfc-admin-token');
+    sessionStorage.removeItem('tfc-admin-stage-token');
     clearInterval(notificationPoll);
     notificationPoll = null;
     closeDrawer();
@@ -741,7 +725,7 @@
     try {
       const result = await readApi('adminLogin', { email, password });
       if (!result?.ok || !String(result.adminToken || '').trim()) throw new Error(result?.error || 'Login failed.');
-      sessionStorage.setItem('tfc-admin-token', result.adminToken);
+      sessionStorage.setItem('tfc-admin-stage-token', result.adminToken);
       $('#adminPassword').value = '';
       $('#login').classList.add('hidden');
       $('#admin').classList.remove('hidden');
@@ -782,15 +766,29 @@
   $('#close').onclick = closeDrawer;
   $('#backdrop').onclick = closeDrawer;
   $('#websiteLink').onclick = () => location.href = 'index.html';
-  $('#portalLink').onclick = () => location.href = 'client-dashboard.html?login=1';
-  $('#logoutBtn').onclick = () => {
-    sessionStorage.removeItem('tfc-admin-token');
+  $('#portalLink').onclick = () => location.href = 'login.html';
+  $('#logoutBtn').onclick = async () => {
+    try { await window.TFC_STAGE_SIGNOUT(); } catch(_) {}
+    sessionStorage.removeItem('tfc-admin-stage-token');
     clearInterval(notificationPoll);
     location.reload();
   };
 
   async function resumeAdminSession() {
-    if (!adminToken()) return;
+    try {
+      // A verified Firebase administrator arriving from the TFC Login
+      // can enter without a second password prompt. The token in session
+      // storage is only a local UI flag: Supabase re-verifies every request.
+      const allowed=await window.TFC_STAGE_CHECK();
+      if(!allowed){
+        sessionStorage.removeItem('tfc-admin-stage-token');
+        return;
+      }
+      sessionStorage.setItem('tfc-admin-stage-token','tfc-firebase-stage');
+    } catch (_) {
+      sessionStorage.removeItem('tfc-admin-stage-token');
+      return;
+    }
     $('#login').classList.add('hidden');
     $('#admin').classList.remove('hidden');
     $('#logoutBtn').classList.remove('hidden');

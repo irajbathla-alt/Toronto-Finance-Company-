@@ -64,7 +64,7 @@ a{display:inline-block;margin-top:20px;color:var(--blue);font-size:12px;text-dec
   <a id="fallback" href="login.html" aria-disabled="true" class="waiting-link">Please wait…</a>
 </div>
 
-<script src="crm-config.js?v=20261109-firebase-test-existing-backend"></script>
+<script src="crm-config.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
 import {
@@ -88,9 +88,9 @@ const firebaseConfig={
 
 const EXPECTED_BUILD="20261110-fb-debug-v8";
 const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
-const SESSION_KEY="tfc-client-auth";
-const LEGACY_KEY="tfc-current-application";
-const PROFILE_KEY="tfc-email-verification-profile";
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
+const PROFILE_KEY="tfc-stage-email-verification-profile";
 
 const title=document.getElementById("title");
 const message=document.getElementById("message");
@@ -111,79 +111,41 @@ function requestId(){
   crypto.getRandomValues(bytes);
   return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
 }
-function jsonp(action,payload={},timeout=20000){
-  return new Promise((resolve,reject)=>{
-    if(!API_URL) return reject(new Error("Secure application service is not configured."));
-    const callback="tfc_verify_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-    const script=document.createElement("script");
-    const params=new URLSearchParams({action,callback,_:String(Date.now())});
-    Object.entries(payload).forEach(([key,value])=>{
-      if(value!==undefined&&value!==null) params.set(key,String(value));
-    });
-    const timer=setTimeout(()=>{cleanup();reject(new Error("Secure application service timed out."))},timeout);
-    function cleanup(){
-      clearTimeout(timer);
-      try{delete window[callback]}catch(_){window[callback]=undefined}
-      script.remove();
-    }
-    window[callback]=data=>{cleanup();resolve(data)};
-    script.onerror=()=>{cleanup();reject(new Error("Secure application service could not be reached."))};
-    script.src=API_URL+"?"+params.toString();
-    document.head.appendChild(script);
-  });
-}
-async function preflight(){
-  let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      const health=await jsonp("firebaseTestHealth",{},12000);
-      if(!health?.ok) throw new Error(health?.error||"Secure application service is unavailable.");
-      if(health.build!==EXPECTED_BUILD) throw new Error("Secure application service needs an update.");
-      if(!health.applicationsReady) throw new Error("Applications service is unavailable.");
-      return health;
-    }catch(error){
-      lastError=error;
-      if(attempt<2) await new Promise(resolve=>setTimeout(resolve,900));
-    }
-  }
-  throw lastError||new Error("Secure application service is temporarily unavailable.");
-}
 async function bridge(action,payload){
-  const id=requestId();
-  try{
-    await fetch(API_URL,{
-      method:"POST",
-      mode:"no-cors",
-      headers:{"Content-Type":"text/plain;charset=UTF-8"},
-      body:JSON.stringify({action,requestId:id,...payload})
-    });
-  }catch(_){}
-
-  const deadline=Date.now()+25000;
-  let lastTransientError=null;
-
-  while(Date.now()<deadline){
-    try{
-      const status=await jsonp("firebaseTestRequestStatus",{requestId:id},8000);
-      if(status?.ok===false) throw new Error(status.error||"Secure application service returned an error.");
-      if(status?.ok&&status.pending===false){
-        const result=status.result||{};
-        if(!result.ok) throw new Error(result.error||"Account sync could not be completed.");
-        return result;
-      }
-      lastTransientError=null;
-    }catch(error){
-      const text=String(error?.message||error||"");
-      if(/timed out|could not be reached|network/i.test(text)){
-        lastTransientError=error;
-      }else{
-        throw error;
-      }
-    }
-    await new Promise(resolve=>setTimeout(resolve,300));
-  }
-
-  throw lastTransientError||new Error("Your verified account is taking longer than expected to finish. Please continue to Client Login if needed.");
+ const token=String(payload.firebaseIdToken||"");
+ if(!token)throw new Error("Firebase identity is missing.");
+ const call=async(path,method="GET",data)=>{
+  const response=await fetch(API_URL+path,{method,cache:"no-store",headers:{
+   "Authorization":"Bearer "+token,...(data===undefined?{}:{"Content-Type":"application/json"})},
+   body:data===undefined?undefined:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"Unable to finish your verified account.");
+  return result;
+ };
+ const status=await call("/admin/status");
+ if(status.admin)return {ok:true,admin:true};
+ let list=await call("/applications");
+ let account=list.applications?.[0];
+ if(!account){
+   await call("/session/ensure-client","POST",{
+     display_name:String(payload.name||"").slice(0,200)
+   });
+   list=await call("/applications");
+   account=list.applications?.[0];
+ }
+ if(!account)throw new Error("Unable to prepare the verified TFC client application.");
+ // The email-verified signup details belong to the SAME Supabase file.
+ if(payload.business&&payload.phone){
+   await call("/applications/"+account.id+"/business-profile","POST",{
+     business_name:String(payload.business).trim().slice(0,200),
+     phone:String(payload.phone).trim().slice(0,40)
+   });
+ }
+ return {ok:true,data:{
+  applicationId:account.application_ref,name:account.client_name,
+  business:payload.business||account.business_name||"",phone:payload.phone||account.phone||"",status:account.status||"Account Created",
+  statements:0,signatureConfirmed:false,created:account.created_at
+ }};
 }
 function waitForUser(auth){
   return new Promise(resolve=>{
@@ -280,6 +242,7 @@ try{
         synced=await bridge("createAccountFirebaseTest",{
           firebaseIdToken:token,
           name:String(profile.name||current.displayName||""),
+          business:String(profile.business||""),
           phone:String(profile.phone||"")
         });
       }else{
@@ -289,12 +252,19 @@ try{
       }
 
       clearTimeout(fallbackTimer);
+      if(synced.admin===true){
+        localStorage.removeItem(PROFILE_KEY);
+        title.textContent="Administrator verified";
+        message.textContent="Opening your secure TFC Admin Portal…";
+        window.location.replace("admin.html");
+        return;
+      }
+      synced.data.email=current.email||"";
       savePortalSession(synced.data);
       localStorage.removeItem(PROFILE_KEY);
-      signOut(auth).catch(()=>{});
       title.textContent="Account ready";
       message.textContent="Opening your secure client dashboard…";
-      window.location.replace("client-dashboard.html");
+      window.location.replace("client-dashboard.html?apply=1");
     }
   }
 }catch(error){
