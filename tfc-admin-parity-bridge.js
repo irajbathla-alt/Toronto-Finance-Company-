@@ -47,7 +47,7 @@ function legacy(row){
   name:row.client_name,email:row.client_email,phone:row.phone||"",
   business:row.business_name||"",requested:row.requested_amount||0,
   status:row.status||"Account Created",created:row.created_at,updated:row.updated_at,
-  statements:meta.statements||0,advisor:meta.advisor||"",
+  statements:Number(row.bank_statements_count??0),advisor:meta.advisor||"",
   approvedAmount:meta.approvedAmount||"",quote:meta.quote||"",term:meta.term||"",
   paymentFrequency:meta.paymentFrequency||"",paymentAmount:meta.paymentAmount||"",
   numberPayments:meta.numberPayments||"",totalRepayment:meta.totalRepayment||"",
