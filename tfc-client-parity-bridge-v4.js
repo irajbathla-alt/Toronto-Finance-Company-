@@ -38,6 +38,9 @@ async function request(path,method="GET",body,publicPath=false){
  return data;
 }
 async function findApplication(ref){
+ // Client forms must not accidentally inherit an administrator's Firebase session.
+ const role=await request("/admin/status");
+ if(role.admin)throw Error("An administrator account is signed in here. Please sign out of the client portal and sign in with the client's Google account to complete this application.");
  const r=await request("/applications");
  appCache=r.applications||[];
  return appCache.find(a=>String(a.id)===String(ref)||String(a.application_ref)===String(ref));
