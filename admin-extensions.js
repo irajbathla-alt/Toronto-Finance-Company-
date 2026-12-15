@@ -580,6 +580,8 @@
   let lendersLoadInFlight = null;
   let submissionHistory = [];
   let historyRequestSequence = 0;
+  let documentSelectionInitialized = false;
+  let selectedDocumentIds = new Set();
 
   function adminToken() {
     return String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim();
@@ -615,6 +617,21 @@
       .lender-picker.open .lender-picker-chevron,.document-picker.open .document-picker-chevron{transform:rotate(180deg)}
       .lender-picker-panel,.document-picker-panel{position:relative;margin-top:6px;max-height:320px;overflow:auto;border:1px solid #ded4c8;border-radius:10px;background:#fff;padding:7px;box-shadow:0 10px 24px rgba(35,29,23,.09)}
       .lender-picker-panel.hidden,.document-picker-panel.hidden{display:none}
+      /* Multi-lender selection stays open until Done is chosen. */
+      .lender-picker-panel .lender-multi-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 4px 2px;position:sticky;bottom:0;background:#fff;border-top:1px solid #efe8dd}
+      .lender-multi-footer small{font-size:10px;color:#786f65}
+      .lender-multi-done{padding:8px 16px;border-radius:999px;background:#b8893f;color:#1e1710;border:0;font-size:10px;font-weight:700;cursor:pointer}
+      .lender-option:has(input:checked),.lender-doc-row:has(input:checked){border-color:rgba(184,137,63,.58);background:#fcf5e9}
+      .lender-option input,.lender-doc-row input{accent-color:#b8893f;flex-shrink:0}
+      .lender-folder-heading{display:flex;align-items:center;justify-content:space-between;padding:9px 7px 5px;color:#87683e;background:#fff;font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+      .lender-folder-heading span{color:#877c70;letter-spacing:0;font-size:10px}
+      .lender-doc-row{cursor:pointer}
+      .document-picker-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #eee4d6;padding:8px 7px}
+      .document-picker-panel{max-height:min(365px,50dvh);overflow-y:auto;overscroll-behavior:contain}
+      .lender-document-helper{font-size:10px;color:#786f65;line-height:1.5;margin-top:6px}
+      .lender-selected-summary{font-weight:600;color:#876036}
+      @media(max-width:760px){.document-picker-panel{max-height:min(320px,45dvh)}}
+
       /* The lender choices float above the page rather than pushing the send form down. */
       .lender-picker{z-index:2}
       .lender-picker.open{z-index:30}
@@ -789,6 +806,22 @@
     $('#lenderSelectAll').onclick = toggleAllDocuments;
     $('#lenderSend').onclick = sendPackage;
     $('#lenderHistoryRefresh').onclick = () => loadSubmissionHistory();
+    // Explicit Done action makes selecting multiple lenders natural on mobile.
+    const lenderPanel=$('#lenderPickerPanel');
+    if(lenderPanel&&!lenderPanel.querySelector('.lender-multi-footer')){
+      const footer=document.createElement('div');
+      footer.className='lender-multi-footer';
+      const hint=document.createElement('small');hint.id='lenderMultiCount';hint.textContent='Choose up to 4 lenders';
+      const done=document.createElement('button');done.type='button';done.className='lender-multi-done';
+      done.textContent='Done';done.onclick=closeLenderPicker;
+      footer.append(hint,done);lenderPanel.appendChild(footer);
+    }
+    const docPicker=$('#documentPicker');
+    if(docPicker&&!docPicker.querySelector('.lender-document-helper')){
+      const helper=document.createElement('p');helper.className='lender-document-helper';
+      helper.textContent='Only checked documents are included. Each lender receives its own separate email and attachments.';
+      docPicker.insertAdjacentElement('afterend',helper);
+    }
     lenderUiWired=true;
   }
 
@@ -844,6 +877,8 @@
     const label=$('#lenderPickerLabel');
     if(label)label.textContent=names.length===0?'Select lender(s)':
       names.length===1?names[0]:names.length+' lenders selected';
+    const multiCount=$('#lenderMultiCount');
+    if(multiCount)multiCount.textContent=names.length+' of 4 selected · individual emails';
     const chips=$('#lenderSelectedList');
     if(!chips)return;
     chips.replaceChildren();
@@ -882,7 +917,7 @@
       const time=item.createdAt?new Date(item.createdAt):null;
       const date=time&&!Number.isNaN(time.getTime())?
         time.toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';
-      meta.textContent=date+' · '+Number(item.lenderDocumentCount||0)+' document(s)';
+      meta.textContent=date+' · '+Number(item.documentCount||0)+' document(s)';
       info.append(title,meta);
       const status=String(item.status||'unknown').toLowerCase();
       const pill=document.createElement('span');
@@ -955,8 +990,14 @@
       checkbox.checked=chosen.has(String(lender.lenderId));
       checkbox.dataset.lenderChoice = 'true';
       checkbox.onchange = () => {
+        const selected=[...document.querySelectorAll('[data-lender-choice]:checked')];
+        if(selected.length>4){
+          checkbox.checked=false;
+          setStatus('#lenderSendStatus','Choose up to four lenders in one send. Each will receive its own package.','error');
+        }else{
+          setStatus('#lenderSendStatus','');
+        }
         updateLenderPickerLabel();
-        closeLenderPicker();
       };
 
       const main = document.createElement('span');
@@ -1007,46 +1048,62 @@
   }
 
   function renderDocuments() {
-    const list = $('#lenderDocs');
-    if (!list) return;
+    const list=$('#lenderDocs');
+    if(!list)return;
     list.replaceChildren();
-    if ($('#lenderDocumentCount')) $('#lenderDocumentCount').textContent = documents.length + ' available';
-
-    if (!documents.length) {
-      const empty = document.createElement('div');
-      empty.className = 'lender-empty';
-      empty.textContent = 'No client documents are available in Drive yet.';
+    const count=$('#lenderDocumentCount');
+    if(count)count.textContent=documents.length+' available';
+    if(!documents.length){
+      const empty=document.createElement('div');empty.className='lender-empty';
+      empty.textContent='No client documents are available in secure storage.';
       list.appendChild(empty);
-      updatePackageMeta();
-      return;
+      updatePackageMeta();return;
     }
-
-    documents.forEach(doc => {
-      const row = document.createElement('label');
-      row.className = 'lender-doc-row';
-
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.value = doc.id;
-      checkbox.dataset.lenderDocument = 'true';
-      checkbox.checked = true;
-      checkbox.onchange = updatePackageMeta;
-
-      const main = document.createElement('span');
-      main.className = 'lender-doc-main';
-      const name = document.createElement('strong');
-      name.textContent = doc.name || 'Document';
-      const detail = document.createElement('small');
-      detail.textContent = typeLabel(doc.type) + ' · ' + formatBytes(doc.size);
-      main.append(name,detail);
-
-      const badge = document.createElement('small');
-      badge.textContent = formatBytes(doc.size);
-
-      row.append(checkbox,main,badge);
-      list.appendChild(row);
+    if(!documentSelectionInitialized){
+      selectedDocumentIds=new Set(documents.map(doc=>String(doc.id)));
+      documentSelectionInitialized=true;
+    }else{
+      const valid=new Set(documents.map(doc=>String(doc.id)));
+      selectedDocumentIds=new Set([...selectedDocumentIds].filter(id=>valid.has(id)));
+    }
+    const order=['Bank Statements','Identification','Signed Applications','Financial Statements',
+      'Business Registration','Tax Documents','Property Documents','Applications','Other Documents'];
+    const groups=new Map();
+    for(const doc of documents){
+      const group=String(doc.category||doc.type||'Other Documents').trim()||'Other Documents';
+      if(!groups.has(group))groups.set(group,[]);
+      groups.get(group).push(doc);
+    }
+    const groupNames=[...groups.keys()].sort((a,b)=>{
+      const ia=order.findIndex(v=>v.toLowerCase()===a.toLowerCase());
+      const ib=order.findIndex(v=>v.toLowerCase()===b.toLowerCase());
+      return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);
     });
-
+    for(const group of groupNames){
+      const docs=groups.get(group);
+      const heading=document.createElement('div');heading.className='lender-folder-heading';
+      const title=document.createElement('strong');title.textContent=group;
+      const quantity=document.createElement('span');quantity.textContent=docs.length+' file'+(docs.length===1?'':'s');
+      heading.append(title,quantity);list.appendChild(heading);
+      for(const doc of docs){
+        const row=document.createElement('label');row.className='lender-doc-row';
+        const checkbox=document.createElement('input');checkbox.type='checkbox';
+        checkbox.value=String(doc.id);checkbox.dataset.lenderDocument='true';
+        checkbox.checked=selectedDocumentIds.has(String(doc.id));
+        checkbox.onchange=()=>{
+          if(checkbox.checked)selectedDocumentIds.add(checkbox.value);
+          else selectedDocumentIds.delete(checkbox.value);
+          updatePackageMeta();
+        };
+        const main=document.createElement('span');main.className='lender-doc-main';
+        const name=document.createElement('strong');name.textContent=doc.name||doc.fileName||'Document';
+        const detail=document.createElement('small');detail.textContent=typeLabel(doc.type)+' · '+formatBytes(doc.size);
+        main.append(name,detail);
+        const badge=document.createElement('small');badge.textContent=checkbox.checked?'Selected':'Choose';
+        checkbox.addEventListener('change',()=>{badge.textContent=checkbox.checked?'Selected':'Choose';});
+        row.append(checkbox,main,badge);list.appendChild(row);
+      }
+    }
     updatePackageMeta();
   }
 
@@ -1063,6 +1120,7 @@
 
     $('#lenderPackageMeta').textContent =
       summary + (tooLarge ? ' · package too large for email' : '');
+    $('#lenderPackageMeta').classList.toggle('lender-selected-summary',chosenDocs.length>0&&!tooLarge);
 
     $('#lenderPackageMeta').style.color = tooLarge ? '#a13f33' : '';
     if ($('#documentPickerLabel')) {
@@ -1076,7 +1134,13 @@
     const inputs = [...document.querySelectorAll('[data-lender-document]')];
     if (!inputs.length) return;
     const allSelected = inputs.every(input => input.checked);
-    inputs.forEach(input => { input.checked = !allSelected; });
+    inputs.forEach(input => {
+      input.checked=!allSelected;
+      const badge=input.closest('.lender-doc-row')?.querySelector('small:last-child');
+      if(badge)badge.textContent=input.checked?'Selected':'Choose';
+    });
+    selectedDocumentIds=new Set(inputs.filter(input=>input.checked).map(input=>input.value));
+    documentSelectionInitialized=true;
     updatePackageMeta();
   }
 
@@ -1234,6 +1298,8 @@
 
     if (!businessName) return setStatus('#lenderSendStatus','Enter and save the Business name in Client & Application before sending to a lender.','error');
     if (!lenderIds.length) return setStatus('#lenderSendStatus','Select at least one lender.','error');
+    if (lenderIds.length>4) return setStatus('#lenderSendStatus','Choose no more than four lenders per send.','error');
+    if (fileIds.length>12) return setStatus('#lenderSendStatus','Choose up to twelve documents for the package.','error');
     if (!fileIds.length) return setStatus('#lenderSendStatus','Select at least one document.','error');
     if (!subjectTemplate) return setStatus('#lenderSendStatus','Enter an email subject.','error');
     if (!bodyTemplate) return setStatus('#lenderSendStatus','Enter an email message.','error');
@@ -1315,6 +1381,8 @@
     ensureUi();
     if (changed) {
       documents = [];
+      selectedDocumentIds=new Set();
+      documentSelectionInitialized=false;
       submissionHistory = [];
       ++historyRequestSequence;
       renderDocuments();
