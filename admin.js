@@ -547,6 +547,11 @@
     if (notificationPoll) return;
     notificationPoll = setInterval(() => {
       if (document.visibilityState === 'visible' && adminToken() && !loadInFlight) void load(false,true);
+      // Refresh the currently open client's private document folders from the
+      // same Supabase records used by the applicant portal. No duplicate storage.
+      if (document.visibilityState === 'visible' && adminToken() &&
+          selected?.applicationId && $('#drawer')?.classList.contains('show') &&
+          $('#tfcAdminDocPreview')?.hidden) void loadDocuments(selected.applicationId);
     },25000);
   }
   document.addEventListener('tfc:admin-session-expired', event => expireAdminSession(event.detail));
