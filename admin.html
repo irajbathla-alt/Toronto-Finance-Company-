@@ -111,15 +111,22 @@
   </section>
 
   <section class="workspace card">
-    <div class="toolbar">
-      <input id="search" placeholder="Search client, email, business or application ID">
-      <select id="filter">
+    <div class="toolbar tfc-compact-toolbar" role="search">
+      <div class="tfc-search-control" id="tfcSearchControl">
+        <button id="tfcSearchToggle" class="tfc-search-toggle" type="button" aria-label="Expand client search" aria-expanded="false" aria-controls="tfcSearchField" title="Search applications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.5"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <div id="tfcSearchField" class="tfc-search-field" hidden>
+          <input id="search" type="search" placeholder="Search client, business or application ID" aria-label="Search applications">
+        </div>
+      </div>
+      <select id="filter" aria-label="Filter application status">
         <option value="">All statuses</option>
         <option>Account Created</option><option>Statements Required</option><option>Ready for Review</option>
         <option>Under Review</option><option>Additional Documents Required</option><option>Conditional Approval</option>
         <option>Approved</option><option>Funded</option><option>Declined</option>
       </select>
-      <button class="btn secondary" id="clearFilters">Clear Filters</button>
+      <button class="btn secondary tfc-clear-compact" id="clearFilters" type="button" title="Clear search and status filters">Clear</button>
     </div>
     <div class="tablewrap">
       <table><thead><tr><th>Application</th><th>Client</th><th>Business</th><th>Status</th><th>Statements</th><th>Advisor</th><th>Updated</th><th></th></tr></thead><tbody id="rows"></tbody></table>
@@ -667,11 +674,52 @@ html,body{max-width:100%;overflow-x:clip}
  .tfc-top .tfc-nav button:not(.admin-notify-toggle){font-size:9px;letter-spacing:.035em;padding:7px 9px}
  #admin .workspace{margin-top:0}
 }
+/* Compact expandable search and always-visible status filter. */
+#admin .tfc-compact-toolbar{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+#admin .tfc-search-control{display:flex;align-items:center;gap:7px;min-width:0;flex:0 0 auto}
+#admin .tfc-search-toggle{flex:0 0 41px;width:41px;height:41px;border:1px solid #d9cdbf;
+ border-radius:11px;background:#fffbf5;color:#332820;display:grid;place-items:center;padding:0;cursor:pointer}
+#admin .tfc-search-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#admin .tfc-search-toggle[aria-expanded="true"]{border-color:#b8893f;background:#faf0dd;color:#815b28}
+#admin .tfc-search-field{min-width:0;width:clamp(150px,22vw,320px)}
+#admin .tfc-search-field[hidden]{display:none!important}
+#admin .tfc-search-field input{width:100%;height:41px;font-size:14px;min-width:0}
+#admin .tfc-compact-toolbar #filter{flex:0 1 180px;width:auto;min-width:105px;max-width:195px;height:41px;font-size:12px;padding:8px 9px}
+#admin .tfc-compact-toolbar #clearFilters{flex:0 0 auto;width:auto;min-width:0;padding:10px 13px;font-size:9px}
+@media(max-width:760px){
+ #admin .tfc-compact-toolbar{display:flex!important;grid-template-columns:none!important;gap:6px;padding:9px}
+ #admin .tfc-search-control{flex:0 1 auto;max-width:100%}
+ #admin .tfc-search-control:has(.tfc-search-field:not([hidden])){flex:1 1 100%}
+ #admin .tfc-search-field{width:100%;flex:1;min-width:0}
+ #admin .tfc-compact-toolbar #filter{flex:1 1 118px;min-width:100px;font-size:12px;height:41px}
+ #admin .tfc-compact-toolbar #clearFilters{grid-column:auto!important;padding:10px 9px}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-mobile3"></script>
-<script src="admin.js?v=20261215-mobile3"></script>
-<script src="admin-extensions.js?v=20261215-mobile3"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-searchpack4"></script>
+<script src="admin.js?v=20261215-searchpack4"></script>
+<script src="admin-extensions.js?v=20261215-searchpack4"></script>
+<script id="tfcSearchInteractions">
+(() => {
+  const toggle=document.getElementById('tfcSearchToggle');
+  const field=document.getElementById('tfcSearchField');
+  const input=document.getElementById('search');
+  if(!toggle||!field||!input)return;
+  function showSearch(open,focus){
+    field.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Collapse client search':'Expand client search');
+    if(open&&focus)input.focus({preventScroll:true});
+  }
+  toggle.addEventListener('click',()=>showSearch(field.hidden,true));
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!input.value){
+      showSearch(false,false);toggle.focus({preventScroll:true});
+    }
+  });
+  document.getElementById('clearFilters')?.addEventListener('click',()=>showSearch(false,false));
+})();
+</script>
 <script id="tfcVfcAdminNavigation">
 (() => {
   'use strict';
