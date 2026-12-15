@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>Apply | Toronto Finance Company</title>
+<title>Apply | Toronto Finance Company — Supabase v2</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -192,6 +192,18 @@
   cursor:pointer;
 }
 
+/* Google-first onboarding: only business name + phone are requested after OAuth. */
+.tfc-google-details-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:clamp(12px,4vw,28px);background:rgba(18,13,10,.57);backdrop-filter:blur(5px);overflow-y:auto}
+.tfc-google-details-modal[hidden]{display:none!important}
+.tfc-google-details-card{width:min(440px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border:1px solid rgba(185,137,63,.3);border-radius:16px;padding:clamp(20px,5vw,30px);box-shadow:0 24px 80px rgba(0,0,0,.25);color:#17130f}
+.tfc-google-details-card h2{font-family:"Cormorant Garamond",Georgia,serif;text-align:center;font-size:clamp(27px,7vw,35px);line-height:1.12;font-weight:400;margin:0 0 10px}
+.tfc-google-details-card p{font-size:12px;line-height:1.6;color:#786f65;text-align:center;margin:0 0 15px}
+.tfc-google-details-card label{display:block;font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin:13px 0 6px}
+.tfc-google-details-card input{display:block;width:100%;padding:12px;border:1px solid #d4c8bb;border-radius:7px;background:#fbf7f0;color:#17130f;font:inherit;font-size:14px}
+.tfc-google-details-card button{width:100%;margin-top:19px;padding:13px;border:0;border-radius:999px;background:#17130f;color:#fff;font-size:11px;cursor:pointer}
+.tfc-google-details-card button:disabled{opacity:.55;cursor:wait}
+.tfc-google-details-error{min-height:16px;color:#a13f33;text-align:center;margin-top:10px;font-size:12px}
+@media(max-width:480px){.tfc-google-details-modal{align-items:center}.tfc-google-details-card{width:100%;border-radius:14px}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -213,6 +225,11 @@
           <label>Full Name</label>
           <input id="name" autocomplete="name" placeholder="Your full legal name">
           <div class="field-error">Please enter your full name.</div>
+        </div>
+        <div class="field full" id="businessField">
+          <label>Business Name</label>
+          <input id="business" autocomplete="organization" placeholder="Legal or operating business name" maxlength="200" required>
+          <div class="field-error">Please enter your business name.</div>
         </div>
         <div class="field full" id="phoneField">
           <label>Phone Number</label>
@@ -274,6 +291,20 @@
         </div>
       </div>
 
+      <div id="tfcGoogleApplyDetails" class="tfc-google-details-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tfcGoogleApplyTitle">
+  <div class="tfc-google-details-card">
+    <h2 id="tfcGoogleApplyTitle">Business Details</h2>
+    <p>Your name and email have been received securely from Google. Please complete your business information to continue.</p>
+    <form id="tfcGoogleApplyForm">
+      <label for="tfcGoogleApplyBusiness">Business Name</label>
+      <input id="tfcGoogleApplyBusiness" autocomplete="organization" maxlength="200" required>
+      <label for="tfcGoogleApplyPhone">Phone Number</label>
+      <input id="tfcGoogleApplyPhone" autocomplete="tel" type="tel" inputmode="tel" maxlength="40" required>
+      <button type="submit" id="tfcGoogleApplySave">Save &amp; Continue</button>
+      <div id="tfcGoogleApplyError" class="tfc-google-details-error" role="alert"></div>
+    </form>
+  </div>
+</div>
       <div class="firebase-test-hidden" aria-hidden="true">
         <button id="refreshVerification" type="button"></button>
         <button id="submitTest" type="button"></button>
@@ -283,7 +314,7 @@
   </section>
 </main>
 
-<script src="crm-config.js?v=20261109-firebase-test-existing-backend"></script>
+<script src="tfc-stage-config.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
 import {
@@ -313,10 +344,10 @@ const firebaseConfig={
 
 const EXPECTED_BUILD="20261110-fb-debug-v8";
 const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
-const GOOGLE_PENDING_KEY="tfc-google-signup-profile";
-const SESSION_KEY="tfc-client-auth";
-const LEGACY_KEY="tfc-current-application";
-const EMAIL_VERIFY_PROFILE_KEY="tfc-email-verification-profile";
+const GOOGLE_PENDING_KEY="tfc-stage-google-signup-profile";
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
+const EMAIL_VERIFY_PROFILE_KEY="tfc-stage-email-verification-profile";
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -333,7 +364,7 @@ const googleButton=$("#googleLogin");
 const emailVerifyModal=document.getElementById("emailVerifyModal");
 const emailVerifyAddress=document.getElementById("emailVerifyAddress");
 const emailVerifyOk=document.getElementById("emailVerifyOk");
-const allButtons=[...document.querySelectorAll("button")];
+const allButtons=[...document.querySelectorAll("button")].filter(button=>button.id!=="tfcGoogleApplySave");
 
 const googleInlineLoading=document.getElementById("googleInlineLoading");
 function showGoogleLoading(){
@@ -368,7 +399,7 @@ function markFieldError(id){
   const field=document.getElementById(id+"Field");
   if(field) field.classList.add("invalid");
 }
-["name","phone","email","password"].forEach(id=>{
+["name","business","phone","email","password"].forEach(id=>{
   const el=$("#"+id);
   if(el) el.addEventListener("input",()=>clearFieldError(id));
 });
@@ -391,6 +422,7 @@ function friendlyError(error){
 function details(){
   return {
     name:$("#name").value.trim(),
+    business:$("#business").value.trim(),
     email:$("#email").value.trim().toLowerCase(),
     phone:$("#phone").value.trim(),
     password:$("#password").value
@@ -400,6 +432,7 @@ function validateProfile(){
   const d=details();
   let valid=true;
   if(!d.name){markFieldError("name");valid=false}else clearFieldError("name");
+  if(d.business.length<2){markFieldError("business");valid=false}else clearFieldError("business");
   if(d.phone.replace(/\D/g,"").length<7){markFieldError("phone");valid=false}else clearFieldError("phone");
   if(!valid){
     const first=document.querySelector(".field.invalid input");
@@ -407,7 +440,7 @@ function validateProfile(){
     show("Missing Information","Complete the highlighted field"+(document.querySelectorAll(".field.invalid").length>1?"s":"")+" to continue.","bad");
     return null;
   }
-  return {name:d.name,phone:d.phone};
+  return {name:d.name,business:d.business,phone:d.phone};
 }
 function requestId(){
   if(globalThis.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g,"");
@@ -415,86 +448,51 @@ function requestId(){
   crypto.getRandomValues(bytes);
   return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
 }
-function jsonp(action,payload={},timeout=20000){
-  return new Promise((resolve,reject)=>{
-    if(!API_URL) return reject(new Error("Secure application service is not configured."));
-    const callback="tfc_fb_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-    const script=document.createElement("script");
-    const params=new URLSearchParams({action,callback,_:String(Date.now())});
-    Object.entries(payload).forEach(([key,value])=>{
-      if(value!==undefined&&value!==null) params.set(key,String(value));
-    });
-    const timer=setTimeout(()=>{cleanup();reject(new Error("Secure application service timed out."))},timeout);
-    function cleanup(){
-      clearTimeout(timer);
-      try{delete window[callback]}catch(_){window[callback]=undefined}
-      script.remove();
-    }
-    window[callback]=data=>{cleanup();resolve(data)};
-    script.onerror=()=>{cleanup();reject(new Error("Secure application service could not be reached."))};
-    script.src=API_URL+"?"+params.toString();
-    document.head.appendChild(script);
-  });
-}
-// Warm the existing Apps Script endpoint while the client fills in the form.
-// This is a read-only, non-blocking request; signup never depends on it.
-jsonp("firebaseTestHealth",{},5000).catch(()=>{});
 async function preflight(){
-  let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      const health=await jsonp("firebaseTestHealth",{},12000);
-      if(!health?.ok) throw new Error(health?.error||"Secure application service is unavailable.");
-      if(health.build!==EXPECTED_BUILD){
-        throw new Error("The Apps Script deployment is not the latest Firebase test build. Redeploy the existing Apps Script, then try again.");
-      }
-      if(!health.applicationsReady){
-        throw new Error("The existing Applications sheet could not be reached by Apps Script.");
-      }
-      return health;
-    }catch(error){
-      lastError=error;
-      if(attempt<2) await new Promise(resolve=>setTimeout(resolve,900));
-    }
-  }
-  throw lastError||new Error("Secure application service is temporarily unavailable.");
+ const response=await fetch(API_URL+"/health",{cache:"no-store"});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw new Error("Secure application service is unavailable.");
+ return result;
 }
-async function bridge(action,payload){
-  const id=requestId();
-  try{
-    await fetch(API_URL,{
-      method:"POST",
-      mode:"no-cors",
-      headers:{"Content-Type":"text/plain;charset=UTF-8"},
-      body:JSON.stringify({action,requestId:id,...payload})
-    });
-  }catch(_){}
-
-  const deadline=Date.now()+25000;
-  let lastTransientError=null;
-
-  while(Date.now()<deadline){
-    try{
-      const status=await jsonp("firebaseTestRequestStatus",{requestId:id},8000);
-      if(status?.ok===false) throw new Error(status.error||"Secure application service returned an error.");
-      if(status?.ok&&status.pending===false){
-        const result=status.result||{};
-        if(!result.ok) throw new Error(result.error||"Account sync could not be completed.");
-        return result;
-      }
-      lastTransientError=null;
-    }catch(error){
-      const text=String(error?.message||error||"");
-      if(/timed out|could not be reached|network/i.test(text)){
-        lastTransientError=error;
-      }else{
-        throw error;
-      }
-    }
-    await new Promise(resolve=>setTimeout(resolve,300));
-  }
-
-  throw lastTransientError||new Error("Your account is taking longer than expected to finish. Please try again.");
+async function bridge(action,payload={}){
+ if(action==="stageFirebaseSignupProfile")
+   return {ok:true,pending:true};
+ if(action!=="createAccountFirebaseTest")
+   throw new Error("Unsupported signup action");
+ const headers={"Authorization":"Bearer "+payload.firebaseIdToken,
+   "Content-Type":"application/json"};
+ const submit=async(path,method="GET",body)=>{
+   const response=await fetch(API_URL+path,{
+     method,cache:"no-store",headers,
+     body:body===undefined?undefined:JSON.stringify(body)});
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error(result.error||"Account operation failed");
+   return result;
+ };
+ await submit("/profile","POST");
+ let current=await submit("/applications");
+ let file=current.applications?.[0];
+ if(!file){
+   const created=await submit("/applications","POST",{
+     application_ref:"TFC-"+crypto.randomUUID(),
+     client_name:String(payload.name||auth.currentUser?.displayName||"New Client").slice(0,200),
+     business_name:""
+   });
+   current=await submit("/applications");
+   file=current.applications?.find(a=>a.id===created.application_id)||current.applications?.[0];
+ }
+ if(!file)throw new Error("Could not confirm your new application.");
+ if(payload.business&&payload.phone){
+  await submit("/applications/"+file.id+"/business-profile","POST",{
+    business_name:String(payload.business).trim().slice(0,200),
+    phone:String(payload.phone).trim().slice(0,40)
+  });
+ }
+ return {ok:true,data:{
+   applicationId:file.application_ref,email:auth.currentUser?.email||"",
+   name:file.client_name,business:payload.business||file.business_name||"",phone:payload.phone||file.phone||"",
+   status:file.status||"Account Created",statements:0,signatureConfirmed:false
+ }};
 }
 async function syncUser(user,profile){
   // Newly authenticated users already have a fresh token; Apps Script verifies it server-side.
@@ -502,6 +500,7 @@ async function syncUser(user,profile){
   return bridge("createAccountFirebaseTest",{
     firebaseIdToken:token,
     name:profile.name,
+    business:profile.business,
     phone:profile.phone
   });
 }
@@ -531,7 +530,7 @@ function savePortalSession(data){
   localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
 }
 function openClientDashboard(){
-  window.location.replace("client-dashboard.html");
+  window.location.replace("client-dashboard.html?apply=1");
 }
 
 createButton.addEventListener("click",async()=>{
@@ -578,6 +577,7 @@ createButton.addEventListener("click",async()=>{
       // on the verification link cannot race the local profile write.
       localStorage.setItem(EMAIL_VERIFY_PROFILE_KEY,JSON.stringify({
         name:profile.name,
+        business:profile.business,
         phone:profile.phone,
         email:current.email||d.email
       }));
@@ -612,7 +612,6 @@ createButton.addEventListener("click",async()=>{
 
     savePortalSession(synced.data);
     localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
-    signOut(auth).catch(()=>{});
     $("#password").value="";
     show(
       "Account Ready",
@@ -628,37 +627,59 @@ createButton.addEventListener("click",async()=>{
   }
 });
 
-async function completeGoogleCredential(credential,profile){
+function promptGoogleBusinessDetails(){
+  const overlay=document.getElementById('tfcGoogleApplyDetails');
+  const business=document.getElementById('tfcGoogleApplyBusiness');
+  const phone=document.getElementById('tfcGoogleApplyPhone');
+  const error=document.getElementById('tfcGoogleApplyError');
+  error.textContent='';
+  overlay.hidden=false;
+  business.focus();
+  return new Promise(resolve=>{
+    const form=document.getElementById('tfcGoogleApplyForm');
+    const submit=event=>{
+      event.preventDefault();
+      const value={business:business.value.trim(),phone:phone.value.trim()};
+      const digits=value.phone.replace(/[^0-9]/g,'');
+      if(value.business.length<2||value.business.length>200||digits.length<7||digits.length>15){
+        error.textContent='Enter a business name and a valid phone number.';
+        return;
+      }
+      form.removeEventListener('submit',submit);
+      overlay.hidden=true;
+      resolve(value);
+    };
+    form.addEventListener('submit',submit);
+  });
+}
+async function completeGoogleCredential(credential){
   showGoogleLoading();
   const user=credential.user;
-  const googleEmail=String(user.email||"").trim().toLowerCase();
-  if(!googleEmail) throw new Error("Google did not return an email address.");
-
-  if(!user.displayName&&profile.name) await updateProfile(user,{displayName:profile.name});
-  $("#email").value=googleEmail;
-
-  const synced=await syncUser(user,profile);
+  const googleEmail=String(user.email||'').trim().toLowerCase();
+  const googleName=String(user.displayName||'').trim();
+  if(!googleEmail||!googleName)
+    throw new Error('Google did not return your name and email. Please choose a Google account with a name.');
+  const details=await promptGoogleBusinessDetails();
+  // Google identity, not form inputs, supplies the CRM personal name.
+  const synced=await syncUser(user,{name:googleName,business:details.business,phone:details.phone});
   savePortalSession(synced.data);
-  signOut(auth).catch(()=>{});
-  show("Account Created",successText(synced,googleEmail)+" Opening your client dashboard...","good");
+  show('Account Created',successText(synced,googleEmail)+' Opening your client application...','good');
   openClientDashboard();
 }
 
 googleButton.addEventListener("click",async()=>{
-  const profile=validateProfile();
-  if(!profile)return;
 
   busy(true);
   show("Google Sign-In","","");
   showGoogleLoading();
 
   try{
-    sessionStorage.setItem(GOOGLE_PENDING_KEY,JSON.stringify(profile));
+    sessionStorage.setItem(GOOGLE_PENDING_KEY,"google-oauth-pending");
 
     try{
       const credential=await signInWithPopup(auth,googleProvider);
       sessionStorage.removeItem(GOOGLE_PENDING_KEY);
-      await completeGoogleCredential(credential,profile);
+      await completeGoogleCredential(credential);
     }catch(error){
       const code=String(error?.code||"");
       if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"){
@@ -681,12 +702,10 @@ try{
   if(sessionStorage.getItem(GOOGLE_PENDING_KEY)) showGoogleLoading();
   const redirected=await getRedirectResult(auth);
   if(redirected){
-    const profile=JSON.parse(sessionStorage.getItem(GOOGLE_PENDING_KEY)||"null");
     sessionStorage.removeItem(GOOGLE_PENDING_KEY);
-    if(!profile) throw new Error("Your signup details expired. Enter your name and phone and try Google again.");
     busy(true);
     showGoogleLoading();
-    await completeGoogleCredential(redirected,profile);
+    await completeGoogleCredential(redirected);
     busy(false);
   }
 }catch(error){
