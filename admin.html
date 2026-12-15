@@ -194,10 +194,82 @@
     </section>
 
     <div id="lenderSubmissionMount" aria-label="Lender submission workspace">
-      <section class="section card" id="lenderLoadingCard">
-        <div class="eyebrow">Lender Submission</div>
-        <h3>Send Client Package</h3>
-        <p class="subtle">Loading lender and document controls…</p>
+      <section class="section card lender-submit-card" id="lenderSubmissionCard">
+      <div class="lender-submit-head">
+        <div><div class="eyebrow">Lender Submission</div><h3>Send Client Package</h3></div>
+        <button class="quick" id="lenderManageToggle" type="button">Manage Lenders</button>
+      </div>
+
+      <div class="lender-manage hidden" id="lenderManagePanel">
+        <div class="lender-manage-grid">
+          <div class="field"><label>Lender Name</label><input id="lenderName" maxlength="120" placeholder="Lender name"></div>
+          <div class="field"><label>Submission Email</label><input id="lenderEmail" type="email" maxlength="180" placeholder="submissions@lender.com"></div>
+          <div class="field"><label>Contact Name</label><input id="lenderContact" maxlength="120" placeholder="Optional"></div>
+          <div class="field"><label>Notes</label><input id="lenderNotes" maxlength="240" placeholder="Optional internal note"></div>
+        </div>
+        <div class="lender-manage-actions">
+          <button class="quick" id="lenderSave" type="button">Save Lender</button>
+          <button class="quick hidden" id="lenderCancelEdit" type="button">Cancel Edit</button>
+        </div>
+        <div class="lender-status" id="lenderManageStatus"></div>
+      </div>
+
+      <div class="lender-block">
+        <div class="lender-block-head"><strong>Select Lender(s)</strong><span class="subtle" id="lenderCount">0 saved</span></div>
+        <div class="lender-picker" id="lenderPicker">
+          <button class="lender-picker-toggle" id="lenderPickerToggle" type="button" aria-expanded="false">
+            <span id="lenderPickerLabel">Select lender(s)</span>
+            <span class="lender-picker-chevron">⌄</span>
+          </button>
+          <div class="lender-picker-panel hidden" id="lenderPickerPanel">
+            <div class="lender-checklist" id="lenderList"><div class="lender-empty">Loading lenders…</div></div>
+          </div>
+        </div>
+        <div class="lender-selected-list" id="lenderSelectedList" aria-live="polite"></div>
+      </div>
+
+      <div class="lender-block">
+        <div class="lender-block-head">
+          <strong>Select Documents</strong>
+          <span class="subtle" id="lenderDocumentCount">0 available</span>
+        </div>
+        <div class="document-picker" id="documentPicker">
+          <button class="document-picker-toggle" id="documentPickerToggle" type="button" aria-expanded="false">
+            <span id="documentPickerLabel">Select documents</span>
+            <span class="document-picker-chevron">⌄</span>
+          </button>
+          <div class="document-picker-panel hidden" id="documentPickerPanel">
+            <div class="document-picker-toolbar">
+              <span>Client Documents</span>
+              <button class="lender-mini" id="lenderSelectAll" type="button">Select All</button>
+            </div>
+            <div class="lender-docs" id="lenderDocs"><div class="lender-empty">Open a client file to load secure documents.</div></div>
+          </div>
+        </div>
+        <div class="lender-package-meta" id="lenderPackageMeta">0 documents selected</div>
+      </div>
+
+      <div class="lender-compose">
+        <div><label>Email Subject</label><input id="lenderSubject" maxlength="180"></div>
+        <div><label>Email Message</label><textarea id="lenderBody" maxlength="2000"></textarea></div>
+        <div class="lender-package-meta">Use {Lender Name} and {Company Name}; they are personalized automatically for each lender.</div>
+      </div>
+
+      <div class="lender-send-actions">
+        <button class="btn gold" id="lenderSend" type="button">Send Package</button>
+        <span class="subtle">Each lender receives a separate email.</span>
+      </div>
+      <div class="lender-status" id="lenderSendStatus"></div>
+      <div class="lender-submission-history" id="lenderSubmissionHistory">
+        <div class="lender-history-heading">
+          <strong>Previously Submitted Lenders</strong>
+          <button class="lender-mini" id="lenderHistoryRefresh" type="button">Refresh History</button>
+        </div>
+        <div class="lender-history-list" id="lenderHistoryList">
+          <div class="lender-empty">Open a client file to view lender submissions.</div>
+        </div>
+      </div>
+
       </section>
     </div>
 
