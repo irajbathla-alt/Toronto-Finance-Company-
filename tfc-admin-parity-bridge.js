@@ -175,6 +175,15 @@ async function call(action,payload={}){
     await request("/admin/lenders/"+encodeURIComponent(id),"DELETE");
     return {ok:true};
    }
+   case "adminLenderSubmissionHistory":{
+    const ref=String(payload.applicationId||"");
+    const r=await request("/admin/applications/"+idFor(ref)+"/lender-submissions");
+    return {ok:true,data:(r.submissions||[]).map(item=>({
+      id:item.id,lenderId:item.lender_id,lenderName:item.lender_name,
+      status:item.status||"unknown",documentCount:Number(item.document_count||0),
+      createdAt:item.created_at
+    }))};
+   }
    case "adminSendLenderPackage":{
     let lenderIds,fileIds;
     try{
