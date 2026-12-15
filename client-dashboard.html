@@ -352,9 +352,9 @@ button,input{font:inherit}
 .criteria-card .criteria-product,
 .criteria-card #criteriaNote{
   opacity:0;
-  transform:translate3d(0,8px,0);
-  transition:opacity .72s cubic-bezier(.22,1,.36,1),
-    transform .84s cubic-bezier(.22,1,.36,1);
+  transform:translate3d(0,6px,0);
+  transition:opacity 1.35s cubic-bezier(.25,.1,.25,1),
+    transform 1.5s cubic-bezier(.22,1,.36,1);
   transition-delay:0s;
 }
 .criteria-modal.show .criteria-card .criteria-kicker,
@@ -372,25 +372,25 @@ button,input{font:inherit}
   transform:translate3d(0,0,0);
   transition-delay:var(--reveal-delay,0s);
 }
-.criteria-kicker{--reveal-delay:.09s}
-#criteriaTitle{--reveal-delay:.15s}
-#criteriaIntro{--reveal-delay:.21s}
-.criteria-highlight{--reveal-delay:.27s}
-.criteria-highlight:nth-child(2){--reveal-delay:.32s}
-.criteria-highlight:nth-child(3){--reveal-delay:.37s}
-#nexusReferralStep{--reveal-delay:.35s}
-#criteriaEligibilityTitle{--reveal-delay:.37s}
-.criteria-list li{--reveal-delay:.43s}
-.criteria-list li:nth-child(2){--reveal-delay:.47s}
-.criteria-list li:nth-child(3){--reveal-delay:.51s}
-.criteria-list li:nth-child(4){--reveal-delay:.55s}
-.criteria-list li:nth-child(n+5){--reveal-delay:.59s}
-#criteriaNetworkWrap{--reveal-delay:.60s}
-#criteriaProductsTitle{--reveal-delay:.62s}
-.criteria-product{--reveal-delay:.67s}
-.criteria-product:nth-child(2){--reveal-delay:.72s}
-.criteria-product:nth-child(3){--reveal-delay:.77s}
-#criteriaNote{--reveal-delay:.78s}
+.criteria-kicker{--reveal-delay:.16s}
+#criteriaTitle{--reveal-delay:.34s}
+#criteriaIntro{--reveal-delay:.54s}
+.criteria-highlight{--reveal-delay:.72s}
+.criteria-highlight:nth-child(2){--reveal-delay:.84s}
+.criteria-highlight:nth-child(3){--reveal-delay:.96s}
+#nexusReferralStep{--reveal-delay:.92s}
+#criteriaEligibilityTitle{--reveal-delay:1.05s}
+.criteria-list li{--reveal-delay:1.18s}
+.criteria-list li:nth-child(2){--reveal-delay:1.27s}
+.criteria-list li:nth-child(3){--reveal-delay:1.36s}
+.criteria-list li:nth-child(4){--reveal-delay:1.45s}
+.criteria-list li:nth-child(n+5){--reveal-delay:1.54s}
+#criteriaNetworkWrap{--reveal-delay:1.56s}
+#criteriaProductsTitle{--reveal-delay:1.62s}
+.criteria-product{--reveal-delay:1.72s}
+.criteria-product:nth-child(2){--reveal-delay:1.84s}
+.criteria-product:nth-child(3){--reveal-delay:1.96s}
+#criteriaNote{--reveal-delay:2.05s}
 @media(prefers-reduced-motion:reduce){
   .criteria-modal,.criteria-card,
   .criteria-card .criteria-kicker,
