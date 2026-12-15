@@ -589,8 +589,9 @@
     return window.TFC_STAGE_API(action,payload);
   }
 
+  let lenderUiWired=false;
   function ensureUi() {
-    if ($('#lenderSubmissionCard')) return;
+    if (lenderUiWired) return;
 
     const style = document.createElement('style');
     style.id = 'lenderSubmissionStyles';
@@ -668,7 +669,7 @@
       return;
     }
 
-    const card = document.createElement('section');
+    const card = $('#lenderSubmissionCard') || document.createElement('section');
     card.id = 'lenderSubmissionCard';
     card.className = 'section card lender-submit-card';
     card.innerHTML = `
@@ -788,6 +789,7 @@
     $('#lenderSelectAll').onclick = toggleAllDocuments;
     $('#lenderSend').onclick = sendPackage;
     $('#lenderHistoryRefresh').onclick = () => loadSubmissionHistory();
+    lenderUiWired=true;
   }
 
   function formatBytes(bytes) {
