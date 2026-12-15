@@ -186,10 +186,10 @@
 
   // Private, per-client document browser. Every file URL is obtained only after
   // the admin has authenticated, via the existing short-lived Supabase API.
-  const TFC_DOC_FOLDERS = ['All Documents','Bank Statements','Identification',
+  const TFC_DOC_FOLDERS = ['Bank Statements','Identification',
     'Financial Statements','Other Documents','Signed Applications','Business Registration',
     'Tax Documents','Property Documents','Applications'];
-  let currentDocFolder = 'All Documents';
+  let currentDocFolder = '';
   let currentDocRows = [];
   let activePreviewDocument = null;
   let previousPreviewFocus = null;
@@ -306,7 +306,6 @@
     if(!host||!tabs)return;
     const totals=Object.fromEntries(TFC_DOC_FOLDERS.map(folder=>[folder,0]));
     for(const doc of currentDocRows){
-      totals['All Documents']++;
       totals[canonicalDocFolder(doc.category||doc.type)]++;
     }
     $('#documentCount').textContent=currentDocRows.length+
@@ -314,6 +313,8 @@
     const root=selected?.applicationId?
       selected.applicationId+' - '+(selected.name||'Client'):'Select a client file';
     $('#tfcAdminDocRoot').textContent=root;
+    if(!TFC_DOC_FOLDERS.includes(currentDocFolder))
+      currentDocFolder=TFC_DOC_FOLDERS.find(folder=>totals[folder]>0)||TFC_DOC_FOLDERS[0];
     tabs.replaceChildren();
     TFC_DOC_FOLDERS.forEach(folder=>{
       const button=document.createElement('button');
@@ -325,8 +326,7 @@
       button.addEventListener('click',()=>{currentDocFolder=folder;renderDocs()});
       tabs.appendChild(button);
     });
-    const showing=currentDocFolder==='All Documents'?
-      currentDocRows:currentDocRows.filter(doc=>canonicalDocFolder(doc.category||doc.type)===currentDocFolder);
+    const showing=currentDocRows.filter(doc=>canonicalDocFolder(doc.category||doc.type)===currentDocFolder);
     $('#tfcAdminDocFolderTitle').textContent=currentDocFolder;
     $('#tfcAdminDocFolderCount').textContent=showing.length+
       (showing.length===1?' file':' files');
@@ -344,7 +344,7 @@
       name.textContent=doc.fileName||doc.name||'Document';
       const when=document.createElement('span');when.className='tfc-doc-file-meta';
       when.textContent=formatDate(doc.date||doc.created)+
-        (currentDocFolder==='All Documents'?' · '+canonicalDocFolder(doc.category||doc.type):'');
+        '';
       main.append(name,when);
       const actions=document.createElement('div');actions.className='tfc-doc-file-actions';
       const preview=document.createElement('button');preview.type='button';
@@ -624,7 +624,7 @@
     if (!record) return;
     selected = record;
     const switchedApplication = String(previousApplicationId) !== String(selected.applicationId);
-    if(switchedApplication){currentDocFolder='All Documents';closeAdminDocPreview();currentDocRows=[];}
+    if(switchedApplication){currentDocFolder='';closeAdminDocPreview();currentDocRows=[];}
     if (switchedApplication) dirtyFields.clear();
     const businessDraft = dirtyFields.has('business') ? $('#business').value : selected.business;
     $('#drawer').inert = false;
