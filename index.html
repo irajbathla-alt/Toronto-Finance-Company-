@@ -24,18 +24,13 @@
   <main id="app"></main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="motion.js?v=20260818-animationrestore2" data-tfc-motion defer></script>
-  <script>
-    /* CRM files are intentionally cache-busted on every public visit. */
-    document.write('<script src="crm-config.js?v=' + Date.now() + '"><\/script>');
-  </script>
+
   <script>
     /* Always load the current public navigation bundle so Apply/Login routes cannot stay stale. */
     document.write('<script src="app.js?v=' + Date.now() + '"><\/script>');
   </script>
-  <script src="mobile-nav.js?v=20260906-debug1"></script>
-  <script src="eligibility-launch.js?v=20260906-debug1"></script>
-  <script>
-    document.write('<script src="crm-integration.js?v=' + Date.now() + '"><\/script>');
-  </script>
+  <script src="mobile-nav.js?v=20261212-integrated"></script>
+  <script src="eligibility-launch.js?v=20261212-integrated"></script>
+
 </body>
 </html>
