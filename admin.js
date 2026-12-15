@@ -319,6 +319,46 @@
     }
   });
 
+  let previousFolderFocus=null;
+  function closeAdminFolder(){
+    const modal=$('#tfcFolderModal');
+    if(!modal||modal.hidden)return;
+    closeAdminDocPreview();
+    modal.hidden=true;
+    modal.setAttribute('aria-hidden','true');
+    if(previousFolderFocus?.isConnected)previousFolderFocus.focus({preventScroll:true});
+    previousFolderFocus=null;
+  }
+  function openAdminFolder(folder,trigger){
+    const modal=$('#tfcFolderModal');
+    if(!modal||!selected)return;
+    currentDocFolder=folder;
+    previousFolderFocus=trigger||document.activeElement;
+    renderDocs();
+    modal.hidden=false;
+    modal.setAttribute('aria-hidden','false');
+    $('#tfcFolderClose')?.focus({preventScroll:true});
+  }
+  $('#tfcFolderClose')?.addEventListener('click',closeAdminFolder);
+  $('#tfcFolderModal')?.addEventListener('click',e=>{
+    if(e.target===e.currentTarget)closeAdminFolder();
+  });
+  document.addEventListener('keydown',event=>{
+    const modal=$('#tfcFolderModal');
+    if(!modal||modal.hidden||!$('#tfcAdminDocPreview')?.hidden)return;
+    if(event.key==='Escape'){
+      event.preventDefault();closeAdminFolder();
+    }else if(event.key==='Tab'){
+      const controls=[...modal.querySelectorAll('button:not([disabled])')];
+      if(!controls.length)return;
+      if(event.shiftKey&&document.activeElement===controls[0]){
+        event.preventDefault();controls[controls.length-1].focus();
+      }else if(!event.shiftKey&&document.activeElement===controls[controls.length-1]){
+        event.preventDefault();controls[0].focus();
+      }
+    }
+  });
+
   function renderDocs(docs = currentDocRows) {
     currentDocRows=Array.isArray(docs)?docs:[];
     const host=$('#documents');
@@ -338,12 +378,23 @@
     tabs.replaceChildren();
     TFC_DOC_FOLDERS.forEach(folder=>{
       const button=document.createElement('button');
-      button.type='button';button.className='tfc-doc-tab';button.setAttribute('role','tab');
-      button.setAttribute('aria-selected',String(folder===currentDocFolder));
-      button.textContent=folder;
+      button.type='button';button.className='tfc-doc-tab';
+      button.setAttribute('aria-label','Open '+folder+', '+totals[folder]+' files');
+      button.setAttribute('aria-haspopup','dialog');
+      const symbol=document.createElement('span');
+      symbol.className='tfc-folder-symbol';
+      symbol.setAttribute('aria-hidden','true');
+      symbol.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 7V5.5A2.5 2.5 0 0 1 5.5 3H10l2.4 2.5h6.1A2.5 2.5 0 0 1 21 8v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V7Z"/><path d="M3 9h18"/></svg>';
+      const label=document.createElement('span');
+      const name=document.createElement('strong');name.className='tfc-folder-title';
+      name.textContent=folder;
+      const caption=document.createElement('small');caption.className='tfc-folder-subtitle';
+      caption.textContent=totals[folder]===1?'1 document':totals[folder]+' documents';
+      label.append(name,caption);
       const count=document.createElement('span');count.className='tfc-doc-tab-count';
-      count.textContent=String(totals[folder]);button.appendChild(count);
-      button.addEventListener('click',()=>{currentDocFolder=folder;renderDocs()});
+      count.textContent=String(totals[folder]);
+      button.append(symbol,label,count);
+      button.addEventListener('click',()=>openAdminFolder(folder,button));
       tabs.appendChild(button);
     });
     const showing=currentDocRows.filter(doc=>canonicalDocFolder(doc.category||doc.type)===currentDocFolder);
@@ -649,7 +700,7 @@
     if (!record) return;
     selected = record;
     const switchedApplication = String(previousApplicationId) !== String(selected.applicationId);
-    if(switchedApplication){currentDocFolder='';closeAdminDocPreview();currentDocRows=[];}
+    if(switchedApplication){closeAdminFolder();currentDocFolder='';closeAdminDocPreview();currentDocRows=[];}
     if (switchedApplication) dirtyFields.clear();
     const businessDraft = dirtyFields.has('business') ? $('#business').value : selected.business;
     $('#drawer').inert = false;
@@ -715,6 +766,7 @@
   }
 
   function closeDrawer() {
+    closeAdminFolder();
     closeAdminDocPreview();
     const focusedInside = $('#drawer').contains(document.activeElement);
     $('#drawer').classList.remove('show');
