@@ -20,6 +20,26 @@
   const dirtyFields = new Set();
   const fieldValue = field => field.type === 'checkbox' ? String(field.checked) : field.value;
 
+  // One-click administrator-only SMTP test. No borrower email is sent.
+  const smtpTestButton=document.getElementById('tfcSmtpTest');
+  if(smtpTestButton)smtpTestButton.addEventListener('click',async()=>{
+    if(smtpTestButton.disabled)return;
+    smtpTestButton.disabled=true;
+    const original=smtpTestButton.textContent;
+    smtpTestButton.textContent='Testing SMTP…';
+    try{
+      const result=await window.TFC_STAGE_API('adminSmtpTest',{adminToken:adminToken()});
+      if(!result?.ok||!result.accepted)throw Error(result?.error||'Test not accepted.');
+      toast('SMTP accepted test email. Check info@torontofinancecompany.com.');
+      smtpTestButton.textContent='Test Accepted';
+    }catch(error){
+      toast(error.message||'SMTP test failed.');
+      smtpTestButton.textContent='Test Failed';
+    }finally{
+      smtpTestButton.disabled=false;
+      setTimeout(()=>{if(smtpTestButton.isConnected)smtpTestButton.textContent=original},7000);
+    }
+  });
   function toast(message) {
     const el = $('#toast');
     if (!el) return;
