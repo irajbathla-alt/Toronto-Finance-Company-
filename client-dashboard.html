@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Client Dashboard | Toronto Finance Company</title>
+<title>Client Dashboard | Toronto Finance Company — Apply v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
@@ -1847,6 +1847,12 @@ button,input{font:inherit}
   cursor:pointer;
 }
 .candidate-login-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-login-divider{display:flex;align-items:center;gap:12px;margin:17px 0 14px;color:#786f65;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.candidate-login-divider:before,.candidate-login-divider:after{content:"";height:1px;flex:1;background:#e7ded2}
+.candidate-google-button{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d4c8bb;border-radius:999px;padding:13px;background:#fff;color:#17130f;cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em}
+.candidate-google-button:disabled{opacity:.55;cursor:not-allowed}
+.candidate-google-button svg{height:18px;width:18px;flex:none}
+.candidate-google-button:hover{background:#fbf7f0}
 .candidate-login-message{
   min-height:18px;
   margin-top:12px;
@@ -1879,6 +1885,45 @@ button,input{font:inherit}
   letter-spacing:.09em;
   text-transform:uppercase;
   cursor:pointer;
+}
+/* One coordinated login → dashboard transition. Only the shell fades/moves
+   on first entry; lender deck swipe animation remains completely untouched. */
+#portalShell.portal-entering{
+  opacity:0;
+  transform:translate3d(0,12px,0) scale(.994);
+  pointer-events:none;
+}
+#portalShell.portal-entered{
+  opacity:1;
+  transform:none;
+  transition:opacity .42s cubic-bezier(.2,.7,.2,1),
+    transform .52s cubic-bezier(.2,.7,.2,1);
+}
+#portalBoot.portal-leaving{
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+#portalBoot .portal-boot-inner{
+  animation:tfcBootArrival .42s ease both;
+}
+@keyframes tfcBootArrival{
+  from{opacity:.55;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #portalShell.portal-entered,#portalBoot.portal-leaving{
+   transition:none!important;
+ }
+ #portalBoot .portal-boot-inner{animation:none}
+}
+/* Stabilize first render. Keep approval and lender swipe animations unchanged once loaded. */
+#portalShell.portal-initializing .approval-side,
+#portalShell.portal-initializing .route,
+#portalShell.portal-initializing .funding-row,
+#portalShell.portal-initializing .deck-wrap{
+  transition:none!important;
+  animation:none!important;
 }
 #candidateLogin[hidden],
 #portalShell[hidden],
@@ -2469,6 +2514,17 @@ button,input{font:inherit}
     white-space:nowrap;
   }
 }
+/* First Google login onboarding: minimal modal, consistent with TFC client styling. */
+.tfc-profile-overlay{position:fixed;inset:0;z-index:850;display:grid;place-items:center;padding:18px;background:rgba(18,13,10,.55);backdrop-filter:blur(5px)}
+.tfc-profile-overlay[hidden]{display:none!important}
+.tfc-profile-card{width:min(440px,100%);padding:27px 25px;background:#fff;border:1px solid rgba(185,137,63,.28);border-radius:16px;box-shadow:0 25px 90px rgba(0,0,0,.25)}
+.tfc-profile-card h2{font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:400;text-align:center;margin:5px 0 8px}
+.tfc-profile-card p{font-size:12px;line-height:1.55;color:#786f65;text-align:center;margin:0 0 17px}
+.tfc-profile-card label{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+.tfc-profile-card input{display:block;width:100%;padding:12px 13px;border-radius:8px;border:1px solid #d4c8bb;background:#fbf7f0;color:#17130f;font:inherit}
+.tfc-profile-card button{width:100%;margin-top:20px;border:0;border-radius:999px;background:#17130f;color:white;padding:14px;cursor:pointer}
+.tfc-profile-card button:disabled{opacity:.55}
+.tfc-profile-error{font-size:12px;color:#a13f33;min-height:14px;margin-top:10px;text-align:center}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -2502,12 +2558,37 @@ button,input{font:inherit}
         <input id="candidatePassword" type="password" autocomplete="current-password">
       </div>
       <button class="candidate-login-button" id="candidateLoginBtn" type="button">Log In</button>
+      <div class="candidate-login-divider">or</div>
+      <button class="candidate-google-button" id="candidateGoogleLoginBtn" type="button" aria-label="Continue with Google">
+        <svg viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.6 9.2c0-.6-.05-1.2-.16-1.8H9v3.4h4.84a4.1 4.1 0 0 1-1.8 2.7v2.23h2.88c1.69-1.56 2.68-3.84 2.68-6.53Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.46-.8 5.94-2.18l-2.88-2.23c-.8.54-1.82.86-3.06.86-2.35 0-4.34-1.58-5.05-3.71H.98v2.3A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.95 10.74a5.4 5.4 0 0 1 0-3.48v-2.3H.98a9 9 0 0 0 0 8.08l2.97-2.3Z"/>
+          <path fill="#EA4335" d="M9 3.55c1.33 0 2.51.46 3.45 1.35l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .98 4.96l2.97 2.3C4.66 5.13 6.65 3.55 9 3.55Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
       <div class="candidate-login-message" id="candidateLoginMsg"></div>
     </div>
     <div class="candidate-login-foot">Toronto Finance Company · Secure business financing client access</div>
   </div>
 </section>
 
+<div id="tfcGoogleBusinessOverlay" class="tfc-profile-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tfcProfileTitle">
+  <div class="tfc-profile-card">
+    <div class="candidate-login-eyebrow">Complete Your Client Profile</div>
+    <h2 id="tfcProfileTitle">Business Details</h2>
+    <p>Welcome to Toronto Finance Company. Please confirm your business name and phone number to finish setting up your secure file.</p>
+    <form id="tfcGoogleBusinessForm">
+      <label for="tfcProfileBusiness">Business Name</label>
+      <input id="tfcProfileBusiness" name="business" autocomplete="organization" maxlength="200" required>
+      <label for="tfcProfilePhone">Phone Number</label>
+      <input id="tfcProfilePhone" name="phone" autocomplete="tel" inputmode="tel" maxlength="40" required>
+      <button type="submit" id="tfcProfileSave">Save &amp; Continue</button>
+      <div id="tfcProfileError" class="tfc-profile-error" role="alert"></div>
+    </form>
+  </div>
+</div>
 <div class="shell" id="portalShell" hidden>
   <header class="top">
     <div>
@@ -2788,7 +2869,8 @@ button,input{font:inherit}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.2/jspdf.umd.min.js"></script>
-<script src="crm-config.js?v=20260906-debug2"></script>
+<script src="tfc-stage-config.js?v=20261212-mobile2"></script>
+<script src="tfc-client-parity-bridge-v4.js?v=20261212-apply-onboarding"></script>
 <script>
 const openTfc=document.getElementById('openTfc');
 const tfcFlow=document.getElementById('tfcFlow');
@@ -2862,6 +2944,7 @@ const candidateLogin=document.getElementById('candidateLogin');
 const candidateEmail=document.getElementById('candidateEmail');
 const candidatePassword=document.getElementById('candidatePassword');
 const candidateLoginBtn=document.getElementById('candidateLoginBtn');
+const candidateGoogleLoginBtn=document.getElementById('candidateGoogleLoginBtn');
 const candidateLoginMsg=document.getElementById('candidateLoginMsg');
 const candidateLogout=document.getElementById('candidateLogout');
 const portalModeHelper=document.getElementById('portalModeHelper');
@@ -2939,8 +3022,8 @@ const CURRENT_CRM_INTAKES=Object.freeze({
   ])
 });
 
-const CRM_SESSION_KEY='tfc-client-auth';
-const CRM_LEGACY_KEY='tfc-current-application';
+const CRM_SESSION_KEY='tfc-stage-client-auth';
+const CRM_LEGACY_KEY='tfc-stage-current-application';
 const CRM_REQUEST_TIMEOUT=Math.max(Number(crmCfg.requestTimeout||30000),30000);
 let crmClient=null;
 let crmRefreshTimer=null;
@@ -2962,27 +3045,8 @@ function readCurrentClientSession(){
   if(!auth.applicationId||!stored.applicationId||String(auth.applicationId)!==String(stored.applicationId)) return null;
   return {auth,stored};
 }
-function crmJsonp(action,payload={},mode='direct',timeout=CRM_REQUEST_TIMEOUT){
-  return new Promise((resolve,reject)=>{
-    if(!crmCfg.apiUrl) return reject(new Error('CRM service is not configured.'));
-    const callback='tfc_v4_'+Date.now()+'_'+Math.random().toString(36).slice(2);
-    const script=document.createElement('script');
-    const params=new URLSearchParams({action,callback,_:String(Date.now())});
-    if(mode==='payload') params.set('payload',JSON.stringify({action,...payload}));
-    else Object.entries(payload).forEach(([k,v])=>{
-      if(v!==undefined&&v!==null) params.set(k,String(v));
-    });
-    const timer=setTimeout(()=>{cleanup();reject(new Error('The CRM is taking longer than expected.'))},timeout);
-    function cleanup(){
-      clearTimeout(timer);
-      try{delete window[callback]}catch(_){window[callback]=undefined}
-      if(script.parentNode) script.parentNode.removeChild(script);
-    }
-    window[callback]=data=>{cleanup();resolve(data)};
-    script.onerror=()=>{cleanup();reject(new Error('The CRM service could not be reached.'))};
-    script.src=crmCfg.apiUrl+'?'+params.toString();
-    document.head.appendChild(script);
-  });
+function crmJsonp(action,payload={}){
+  return window.TFC_STAGE_CLIENT.action(action,payload);
 }
 const CRM_RETRYABLE_READ_ACTIONS=new Set([
   CURRENT_CRM_ACTIONS.health,
@@ -3074,52 +3138,9 @@ async function refreshCurrentClient(showError=false){
   return requestPromise;
 }
 async function uploadCurrentClientFile(file,type='document',clientContext=null){
-  if(!liveClientReady() && !clientContext) throw new Error('Please sign in to your client portal before uploading.');
-  if(file.size>20*1024*1024) throw new Error('Each file must be smaller than 20 MB.');
-  if(type==='statement' && file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){
-    throw new Error('Bank statements must be PDF files.');
-  }
-
-  const applicationId=String(clientContext?.applicationId||crmClient?.applicationId||'');
-  const email=String(clientContext?.email||crmClient?.email||'');
-  if(!applicationId||!email) throw new Error('Please sign in to your client portal before uploading.');
-  const base64=await fileToBase64(file);
-  const uploadKey=[
-    applicationId,
-    type,
-    file.name,
-    file.size,
-    file.lastModified||0
-  ].join('|');
-
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),60000);
-
-  try{
-    await fetch(crmCfg.apiUrl,{
-      method:'POST',
-      mode:'no-cors',
-      signal:controller.signal,
-      headers:{'Content-Type':'text/plain;charset=UTF-8'},
-      body:JSON.stringify({
-        action:CURRENT_CRM_ACTIONS.uploadDocument,
-        applicationId,
-        email,
-        fileName:file.name,
-        mimeType:file.type||'application/octet-stream',
-        base64,
-        type,
-        uploadKey
-      })
-    });
-  }catch(error){
-    if(error?.name==='AbortError'){
-      throw new Error('The upload is taking longer than expected. Please check your portal before trying the same file again.');
-    }
-    throw error;
-  }finally{
-    clearTimeout(timer);
-  }
+  const ref=String(clientContext?.applicationId||crmClient?.applicationId||'');
+  if(!ref)throw new Error('Please sign in before uploading.');
+  return window.TFC_STAGE_CLIENT.uploadDocument(file,type,ref);
 }
 function startCurrentClientRefresh(){
   if(crmRefreshTimer) clearTimeout(crmRefreshTimer);
@@ -4307,6 +4328,9 @@ function writeCurrentClientSession(data){
   localStorage.setItem(CRM_LEGACY_KEY,JSON.stringify(data));
 }
 function showCandidateLogin(message=''){
+  ++portalEntryCycle;
+  portalShell.classList.remove('portal-initializing','portal-entered','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
   portalBoot.hidden=true;
   if(crmRefreshTimer){
     clearTimeout(crmRefreshTimer);
@@ -4322,19 +4346,53 @@ function showCandidateLogin(message=''){
   candidateLoginMsg.textContent=message;
   candidateLoginMsg.className='candidate-login-message';
 }
+let portalEntryCycle=0;
 function showCandidatePortal(data){
-  portalBoot.hidden=true;
+  // Prepare the real approval + document state before any part of the dashboard
+  // is visible. Animate the WHOLE dashboard, never individual lender cards.
+  const cycle=++portalEntryCycle;
   crmClient=data;
   saveCurrentClient(data);
-  candidateLogin.hidden=true;
-  portalShell.hidden=false;
   portalModeBadge.textContent='Secure Client Portal';
   portalModeHelper.textContent='Your portal is up to date.';
   statementModeNote.hidden=true;
   statementModeNote.textContent='';
+  portalShell.classList.remove('portal-entered');
+  portalShell.classList.add('portal-initializing','portal-entering');
+  portalBoot.classList.remove('portal-leaving');
+  portalBoot.hidden=false;
   renderPortalState(data);
   renderPortalConversation();
   refreshTfcFlowState();
+  candidateLogin.hidden=true;
+  portalShell.hidden=false;
+  requestAnimationFrame(()=>{
+    if(cycle!==portalEntryCycle)return;
+    syncApprovalCardTop();
+    requestAnimationFrame(()=>{
+      if(cycle!==portalEntryCycle)return;
+      portalShell.classList.remove('portal-initializing');
+      // Transition the single prepared shell with an overlapping branded fade.
+      portalShell.classList.add('portal-entered');
+      portalShell.classList.remove('portal-entering');
+      portalBoot.classList.add('portal-leaving');
+      const finish=()=>{
+        if(cycle!==portalEntryCycle)return;
+        portalBoot.hidden=true;
+        portalBoot.classList.remove('portal-leaving');
+        // Apply/Apply Now entry: open the existing full electronic
+        // application after the prepared dashboard has appeared.
+        if(new URLSearchParams(location.search).get('apply')==='1'){
+          const clean=new URL(location.href);
+          clean.searchParams.delete('apply');
+          history.replaceState(null,'',clean.pathname+clean.search+clean.hash);
+          openApplicationFlow();
+        }
+      };
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+      else setTimeout(finish,390);
+    });
+  });
   startCurrentClientRefresh();
 }
 async function candidateLoginSubmit(){
@@ -4367,7 +4425,7 @@ async function candidateLoginSubmit(){
 
     // Authentication succeeded. A temporary refresh issue should not throw
     // the client back to the login screen.
-    refreshCurrentClient(false).catch(()=>{});
+    // Fresh dashboard snapshot already includes the current approval state.
   }catch(error){
     clearCurrentClientSession();
     showCandidateLogin(error.message||'Login failed.');
@@ -4376,13 +4434,86 @@ async function candidateLoginSubmit(){
     candidateLoginBtn.textContent='Log In';
   }
 }
+let googleBusinessPending=null;
+function requireGoogleBusinessProfile(result){
+  if(!result?.needsBusinessProfile)return Promise.resolve(result.data);
+  if(!result.data?.applicationId)return Promise.reject(new Error('Application identity is unavailable.'));
+  const overlay=document.getElementById('tfcGoogleBusinessOverlay');
+  const business=document.getElementById('tfcProfileBusiness');
+  const phone=document.getElementById('tfcProfilePhone');
+  const error=document.getElementById('tfcProfileError');
+  business.value=result.data.business||'';
+  phone.value=result.data.phone||'';
+  error.textContent='';
+  overlay.hidden=false;
+  portalBoot.hidden=true;
+  candidateLogin.hidden=false;
+  business.focus();
+  return new Promise((resolve,reject)=>{
+    googleBusinessPending={resolve,reject,applicationId:result.data.applicationId};
+  });
+}
+document.getElementById('tfcGoogleBusinessForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
+  const pending=googleBusinessPending;
+  if(!pending)return;
+  const business=document.getElementById('tfcProfileBusiness').value.trim();
+  const phone=document.getElementById('tfcProfilePhone').value.trim();
+  const error=document.getElementById('tfcProfileError');
+  const save=document.getElementById('tfcProfileSave');
+  if(business.length<2||phone.replace(/[^0-9]/g,'').length<7){
+    error.textContent='Enter your business name and a valid phone number.';return;
+  }
+  save.disabled=true;
+  error.textContent='';
+  try{
+    const updated=await window.TFC_STAGE_CLIENT.action('completeBusinessProfile',{
+      applicationId:pending.applicationId,business,phone
+    });
+    if(!updated?.ok||!updated.data)throw new Error(updated?.error||'Unable to save business details.');
+    googleBusinessPending=null;
+    document.getElementById('tfcGoogleBusinessOverlay').hidden=true;
+    sessionStorage.removeItem('tfc-stage-google-profile-required');
+    pending.resolve(updated.data);
+  }catch(e){error.textContent=e.message||'Unable to save business details.'}
+  finally{save.disabled=false}
+});
+async function candidateGoogleLoginSubmit(){
+  if(!crmHealthReady){
+    candidateLoginMsg.textContent='The secure portal is still connecting. Please try again.';
+    return;
+  }
+  candidateGoogleLoginBtn.disabled=true;
+  candidateLoginBtn.disabled=true;
+  candidateGoogleLoginBtn.querySelector('span').textContent='Connecting to Google...';
+  candidateLoginMsg.textContent='Signing in securely with Google...';
+  try{
+    const result=await window.TFC_STAGE_CLIENT.action('clientGoogleLogin');
+    if(!result?.ok)throw new Error(result?.error||'Google sign-in failed.');
+    if(result.redirecting)return;
+    if(!result.data)throw new Error('Google did not return your client application.');
+    const data=await requireGoogleBusinessProfile(result);
+    writeCurrentClientSession(data);
+    candidatePassword.value='';
+    showCandidatePortal(data);
+    // Fresh dashboard snapshot already includes the current approval state.
+  }catch(error){
+    candidateLoginMsg.textContent=error?.message||'Google sign-in failed.';
+  }finally{
+    candidateGoogleLoginBtn.disabled=false;
+    candidateLoginBtn.disabled=false;
+    candidateGoogleLoginBtn.querySelector('span').textContent='Continue with Google';
+  }
+}
+candidateGoogleLoginBtn.addEventListener('click',candidateGoogleLoginSubmit);
 candidateLoginBtn.addEventListener('click',candidateLoginSubmit);
 candidatePassword.addEventListener('keydown',e=>{
   if(e.key==='Enter') candidateLoginSubmit();
 });
-candidateLogout.addEventListener('click',()=>{
+candidateLogout.addEventListener('click',async()=>{
   clearCurrentClientSession();
-  window.location.replace('login.html');
+  try{await window.TFC_STAGE_CLIENT.logout()}catch(_){}
+  showCandidateLogin('You have signed out.');
 });
 
 async function verifyCurrentCrmHealth(){
@@ -4394,31 +4525,66 @@ async function verifyCurrentCrmHealth(){
 }
 
 async function initCurrentCrmBridge(){
+  // Recover Google redirect sign-in on mobile environments where popups are blocked.
+  try{
+    const redirected=await window.TFC_STAGE_CLIENT.action('clientGoogleRedirectResult');
+    if(redirected?.ok && redirected?.data){
+      const data=await requireGoogleBusinessProfile(redirected);
+      writeCurrentClientSession(data);
+      showCandidatePortal(data);
+      // Fresh dashboard snapshot already includes the current approval state.
+      return;
+    }
+    if(redirected?.ok===false && !redirected?.no_redirect){
+      console.warn('Google redirect login could not be finalized.');
+    }
+  }catch(_){ }
+
   const forceFresh=new URLSearchParams(window.location.search).get('login')==='1';
   if(forceFresh){
     clearCurrentClientSession();
-    window.location.replace('login.html');
+    showCandidateLogin();
+    try{await verifyCurrentCrmHealth()}catch(error){candidateLoginMsg.textContent=error.message}
     return;
   }
 
   const session=readCurrentClientSession();
   if(session){
-    crmClient={...session.stored,applicationId:session.auth.applicationId,email:session.auth.email||session.stored.email||''};
-    showCandidatePortal(crmClient);
-
+    // Keep the neutral boot screen while fetching the actual latest approval,
+    // preventing old cached status/cards from flashing before the update.
+    crmClient={...session.stored,applicationId:session.auth.applicationId,
+      email:session.auth.email||session.stored.email||''};
     try{
-      // The client was already securely resolved before this dashboard opened.
-      // Render immediately from the saved session and refresh the latest Sheet data directly.
-      await refreshCurrentClient(true);
+      const latest=await crmApi(CURRENT_CRM_ACTIONS.getClient,{
+        applicationId:session.auth.applicationId,email:crmClient.email
+      });
+      if(!latest?.ok)throw new Error(latest?.error||'Unable to open your client file.');
       crmHealthReady=true;
-    }catch(_){
-      // Keep the cached portal visible during a temporary CRM/network issue.
-      portalModeHelper.textContent='Showing your saved portal. Reconnecting to the latest updates…';
+      let clientData=latest.data;
+      // Google popup users land here after the standalone login redirect.
+      // Complete their business details before opening the dashboard.
+      const pendingGoogle=sessionStorage.getItem('tfc-stage-google-profile-required');
+      if(pendingGoogle===String(clientData.applicationId) &&
+         (!clientData.business?.trim() ||
+          String(clientData.phone||'').replace(/[^0-9]/g,'').length<7)){
+        clientData=await requireGoogleBusinessProfile({
+          data:clientData,needsBusinessProfile:true
+        });
+      }
+      sessionStorage.removeItem('tfc-stage-google-profile-required');
+      showCandidatePortal(clientData);
+    }catch(error){
+      // A stored client reference is not proof of current Firebase ownership:
+      // never show cached confidential approval data after a failed check.
+      clearCurrentClientSession();
+      showCandidateLogin('Please sign in to open your latest client dashboard.');
+      crmHealthReady=true;
     }
     return;
   }
 
-  window.location.replace('login.html');
+  showCandidateLogin();
+  try{await verifyCurrentCrmHealth()}catch(error){candidateLoginMsg.textContent=error.message}
 }
 
 window.addEventListener('focus',()=>{
@@ -4502,7 +4668,9 @@ async function ensurePdfEngine(){
 }
 async function buildPdf(){await ensurePdfEngine();const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'}),left=54,right=558,width=right-left,ip=await publicIp(),signedAt=new Date().toISOString();audit={applicationId:String(crmClient.applicationId),documentId:makeDocumentId(),signer:data.ownerName,email:data.email,phone:data.phone,signatureMethod,combinedConsentAccepted:true,openedAt,signedAt,ipAddress:ip,userAgent:navigator.userAgent||'Unavailable',platform:navigator.platform||'Unavailable',language:navigator.language||'Unavailable',screen:window.screen?window.screen.width+' x '+window.screen.height:'Unavailable',pageUrl:location.href};doc.setTextColor(20,20,20);doc.setFont('times','normal');doc.setFontSize(20);doc.text('Toronto Finance Company',306,42,{align:'center'});doc.setFontSize(12);doc.text('Small Business Financing',306,60,{align:'center'});doc.setFontSize(23);doc.text('Business Information:',left,144);let y=170;y=drawValueLine(doc,'Legal Business Name:',data.legalName,y);y=drawValueLine(doc,'Nature of Business:',data.nature,y);y=drawValueLine(doc,'No. of Employees:',data.employees,y);y=drawValueLine(doc,'Annual Revenue (Last 12 Months):',data.revenue?('$'+Number(data.revenue).toLocaleString('en-CA')):'',y);y=drawValueLine(doc,'Business Address:',data.businessAddress,y);y=drawValueLine(doc,'Business Registration Year:',data.registrationYear,y);y=drawValueLine(doc,'Business Bank Account (TD/RBC/BMO/Scotia):',data.bank,y);y+=44;doc.setFont('times','normal');doc.setFontSize(23);doc.text('Business Owner Information:',left,y);y+=30;y=drawValueLine(doc,'First Name & Last Name:',data.ownerName,y);y=drawValueLine(doc,'Date of Birth:',data.dob,y);y=drawValueLine(doc,'Phone Number:',data.phone,y);y=drawValueLine(doc,'Email Address:',data.email,y);y=drawValueLine(doc,'Address:',data.ownerAddress,y);doc.setFont('helvetica','normal');doc.setFontSize(7.2);doc.setTextColor(95,95,95);doc.text('Application ID: '+crmClient.applicationId,left,756);doc.text('Document ID: '+audit.documentId,right,756,{align:'right'});doc.addPage();doc.setTextColor(23,19,15);doc.setFont('times','normal');doc.setFontSize(20);doc.text('Toronto Finance Company',306,42,{align:'center'});doc.setFontSize(12);doc.text('Small Business Financing',306,60,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(13);doc.text('Credit Check & Consent Authorization',306,108,{align:'center'});const consent='Each person signing below declares that all information provided in this Business Financing Application is true, accurate, and complete. I/We authorize Toronto Finance Company, its affiliated companies, partner lenders, funding providers, Authorized Agents, and designated representatives — including, but not limited to, DUCA Financial Credit Union, Merchant Growth, Sheaves Capital, KM Capital, Canacap Funding, Journey Capital, Driven, iCapital, Vancity, and Xuper Funding — to obtain, verify, exchange, and disclose personal, business, financial, banking, and credit information as reasonably required to assess, arrange, obtain, or service financing or other financial products on my/our behalf. I/We authorize Toronto Finance Company Inc. and its designated representatives to obtain credit bureau reports and, where reasonably required in connection with my/our financing request, additional credit reports or credit-monitoring information for up to 12 months from the date of this consent. I/We also consent to being contacted by Toronto Finance Company by email, telephone, text message, or other electronic means regarding my/our application, financing opportunities, products, services, renewals, updates, and related financial information. Marketing consent may be withdrawn at any time, subject to communications otherwise permitted or required by law. I/We agree that an electronic or photocopied version of this consent shall have the same validity as the original. I/We consent to the collection, use, and disclosure of my/our personal and business information in accordance with Toronto Finance Company’s Privacy & Consent Policy, available at: https://torontofinancecompany.com/privacy.html';doc.setFontSize(8.6);y=144;{const consentWidth=472,consentX=70,consentLines=doc.splitTextToSize(String(consent||''),consentWidth);doc.text(String(consent||''),consentX,y,{maxWidth:consentWidth,align:'justify',lineHeightFactor:1.22});y+=consentLines.length*10.5+14;}doc.setFont('helvetica','bold');doc.text('Consent:',70,y);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('✓ Credit, Communication, Privacy & E-Sign Consent Accepted',118,y);y+=34;const lineX=162,lineW=170;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Signature:',70,y);doc.line(lineX,y+4,lineX+lineW,y+4);if(signatureMethod==='typed'){doc.setFont('times','italic');doc.setFontSize(19);doc.text(String(data.ownerName||''),lineX+4,y+1)}else{try{const canvas=document.getElementById('tfcSignaturePad');if(canvas)doc.addImage(canvas.toDataURL('image/png'),'PNG',lineX+2,y-23,lineW-4,27)}catch(_){}}y+=34;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Name:',70,y);doc.line(lineX,y+2,lineX+lineW,y+2);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(String(data.ownerName||''),lineX+4,y-4);y+=34;doc.setFont('times','normal');doc.setFontSize(11);doc.text('Date:',70,y);doc.line(lineX,y+2,lineX+lineW,y+2);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(new Date(signedAt).toLocaleString('en-CA'),lineX+4,y-4);y+=54;doc.setFont('helvetica','bold');doc.setFontSize(8.3);doc.text('Merchant Cash Advance Disclosure:',70,y);y+=11;doc.setFont('helvetica','normal');doc.setFontSize(7.8);{const mcaText='The Client understands that a Merchant Cash Advance (“MCA”) is generally structured as the purchase of future business receivables and is not intended to be a conventional loan. MCA pricing may use a factor rate rather than an interest rate or APR, and payments may be deducted daily or weekly. The Client is responsible for reviewing all funding terms, costs, payment obligations, guarantees, security requirements, and default provisions before accepting any offer. Final terms and legal characterization are governed by the funder’s agreement and applicable law.';const mcaWidth=472,mcaX=70;doc.text(mcaText,mcaX,y,{maxWidth:mcaWidth,align:'justify',lineHeightFactor:1.18});}doc.addPage();doc.setFont('times','normal');doc.setFontSize(18);doc.text('ELECTRONIC SIGNATURE AUDIT TRAIL',306,52,{align:'center'});doc.line(left,68,right,68);doc.setFont('helvetica','normal');doc.setFontSize(8.5);let ay=96;const rows=[['TFC Application ID',audit.applicationId],['Document ID',audit.documentId],['Signer Full Name',audit.signer],['Signer Email',audit.email],['Signer Phone',audit.phone],['Signature Method',audit.signatureMethod==='typed'?'Typed electronic signature':'Drawn electronic signature'],['Combined Consent','Accepted at '+audit.signedAt],['Form Opened',audit.openedAt],['Signed / Submitted',audit.signedAt],['Signer IP',audit.ipAddress],['Browser / Device',audit.userAgent],['Platform',audit.platform],['Language',audit.language],['Screen Size',audit.screen],['Page URL',audit.pageUrl],['Drive Destination','Other Documents'],['TFC Email Copy','Required on successful submission']];for(const[label,val]of rows){doc.setFont('helvetica','bold');doc.text(label,left,ay);doc.setFont('helvetica','normal');ay=wrapPdfText(doc,val||'Unavailable',205,ay,350,10)+10;if(ay>735){doc.addPage();ay=60}}doc.setFont('helvetica','italic');doc.setFontSize(8);wrapPdfText(doc,'This audit record was generated by the Toronto Finance Company web application at the time of electronic submission.',left,ay+8,width,10);signedPdfBlob=doc.output('blob');signedPdfName=audit.documentId+'.pdf';return{blob:signedPdfBlob,name:signedPdfName,audit}}
 async function blobToBase64(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(binary)}
-async function sendSignedApplication(pdf){const base64=await blobToBase64(pdf.blob),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);try{await fetch(crmCfg.apiUrl,{method:'POST',mode:'no-cors',signal:controller.signal,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:CURRENT_CRM_ACTIONS.submitSignedApplication,applicationId:String(crmClient.applicationId||''),email:String(crmClient.email||''),documentId:pdf.audit.documentId,fileName:pdf.name,base64,signedAt:pdf.audit.signedAt,signatureMethod:pdf.audit.signatureMethod,combinedConsentAccepted:true,legalName:data.legalName,ownerName:data.ownerName})})}finally{clearTimeout(timer)}}
+async function sendSignedApplication(pdf){
+  return window.TFC_STAGE_CLIENT.submitSignedPDF(pdf,crmClient.applicationId,data);
+}
 async function confirmBackendSubmission(applicationId){for(const delay of[800,1200,1800,2600,3600,5000,7000]){await new Promise(r=>setTimeout(r,delay));try{await refreshCurrentClient(false);if(String(crmClient.applicationId||'')!==applicationId)return false;if(crmIsTrue(crmClient.signatureConfirmed))return true}catch(_){}}return false}
 async function submit(){const notice=document.getElementById('tfcSubmitNotice'),btn=document.getElementById('tfcSubmitSigned');if(!document.getElementById('tfcCombinedConsent').checked){notice.textContent='Please accept the Credit, Communication & Electronic Signature Consent.';return}if(signatureMethod==='drawn'&&!hasInk){notice.textContent='Please draw your signature.';return}if(signatureMethod==='typed'&&!document.getElementById('tfcTypedName').value.trim()){notice.textContent='Please type your full legal name.';return}const applicationId=String(crmClient.applicationId||'');btn.disabled=true;btn.textContent='Securing Application…';notice.textContent='Creating your signed PDF and audit trail…';try{const pdf=await buildPdf();btn.textContent='Submitting Application…';notice.textContent='Saving the signed PDF to your secure file and sending it to Toronto Finance Company…';await sendSignedApplication(pdf);const confirmed=await confirmBackendSubmission(applicationId);if(!confirmed)throw new Error('We could not confirm the submission yet. Please refresh your portal to check the status before trying again.');localStorage.setItem('tfc-signed-'+applicationId,'yes');refreshTfcFlowState();renderSuccess()}catch(error){console.error(error);btn.disabled=false;btn.textContent='Sign & Submit Application';notice.textContent=error.message||'We could not complete the submission. Please try again.'}}
 function downloadPdf(){if(!signedPdfBlob)return;const url=URL.createObjectURL(signedPdfBlob),a=document.createElement('a');a.href=url;a.download=signedPdfName||'TFC-Signed-Application.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
