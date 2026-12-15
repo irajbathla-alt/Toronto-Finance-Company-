@@ -56,8 +56,8 @@
 </head>
 <body>
 <header class="tfc-top">
-  <div class="tfc-brand">Toronto Finance Company · Admin</div>
-  <nav class="tfc-nav">
+  <div class="tfc-brand"><span class="tfc-brand-full">Toronto Finance Company · Admin</span><span class="tfc-brand-short">TFC · ADMIN</span></div>
+  <nav class="tfc-nav" aria-label="Admin shortcuts">
     <div class="admin-notify" id="adminNotifications" hidden>
       <button class="admin-notify-toggle" id="adminNotifyBell" type="button" aria-label="Client message notifications" aria-expanded="false" aria-controls="adminNotifyPanel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
@@ -68,9 +68,14 @@
         <div id="adminNotifyItems"><div class="admin-notify-empty">No unread client messages.</div></div>
       </div>
     </div>
-    <button id="portalLink">Client Portal</button>
-    <button id="websiteLink">Website</button>
-    <button class="hidden" id="logoutBtn">Log Out</button>
+    <button id="tfcHeaderMenuToggle" class="tfc-header-menu-toggle" type="button" aria-label="Open admin shortcuts" aria-controls="tfcHeaderLinks" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="tfc-header-links" id="tfcHeaderLinks">
+      <button id="portalLink">Client Portal</button>
+      <button id="websiteLink">Website</button>
+      <button class="hidden" id="logoutBtn">Log Out</button>
+    </div>
   </nav>
 </header>
 
@@ -694,11 +699,88 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .tfc-compact-toolbar #filter{flex:1 1 118px;min-width:100px;font-size:12px;height:41px}
  #admin .tfc-compact-toolbar #clearFilters{grid-column:auto!important;padding:10px 9px}
 }
+/* Final mobile polish: preserve full desktop nav, tuck mobile shortcuts
+   into a compact menu instead of wrapping the header into two lines. */
+.tfc-brand-short{display:none}
+.tfc-header-links{display:flex;align-items:center;gap:8px}
+.tfc-header-menu-toggle{display:none!important}
+@media(max-width:760px){
+ .tfc-top{height:56px!important;min-height:56px!important;padding:0 11px!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:7px!important}
+ .tfc-top .tfc-brand{flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  font-family:'Cormorant Garamond',Georgia,serif;font-size:19px!important;line-height:1.1;white-space:nowrap}
+ .tfc-brand-full{display:none}
+ .tfc-brand-short{display:inline}
+ .tfc-top .tfc-nav{display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;
+  flex-wrap:nowrap!important;gap:7px!important}
+ .tfc-top .admin-notify{position:relative!important;flex:0 0 auto}
+ .tfc-top .admin-notify-toggle{width:36px;height:36px;min-width:36px;padding:6px!important}
+ .tfc-top .tfc-header-menu-toggle{display:grid!important;place-items:center!important;
+  width:36px;height:36px;min-height:36px;padding:7px!important;
+  flex:0 0 36px;border:1px solid rgba(255,255,255,.25);
+  border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+ .tfc-header-menu-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+ .tfc-top .tfc-header-links{display:none!important;position:absolute;z-index:90;top:calc(100% + 5px);
+  right:8px;width:min(205px,calc(100vw - 18px));padding:8px;flex-direction:column;
+  align-items:stretch;gap:5px;border-radius:13px;border:1px solid #5b4b3a;
+  background:#241d16;box-shadow:0 15px 35px rgba(0,0,0,.28)}
+ .tfc-top .tfc-header-links.open{display:flex!important}
+ .tfc-top .tfc-header-links button{width:100%;min-height:36px;text-align:left;
+  font-size:10px!important;padding:9px 11px!important;letter-spacing:.035em}
+ .tfc-top .admin-notify-panel{position:absolute;top:calc(100% + 10px);
+  right:-44px;left:auto;width:min(320px,calc(100vw - 22px));max-width:calc(100vw - 22px)}
+ #admin .tfc-compact-toolbar{gap:6px!important;padding:8px!important;
+  flex-wrap:nowrap!important;justify-content:flex-start!important}
+ #admin .tfc-search-control{flex:0 0 auto!important;gap:5px!important}
+ #admin .tfc-search-toggle{width:35px;height:35px;flex:0 0 35px;
+  border-radius:9px}
+ #admin .tfc-search-toggle svg{width:16px;height:16px}
+ #admin .tfc-compact-toolbar #filter{flex:0 1 154px!important;
+  width:154px!important;min-width:0!important;max-width:154px!important;
+  height:35px!important;font-size:12px!important;
+  padding:6px 23px 6px 8px!important}
+ #admin .tfc-compact-toolbar #clearFilters{flex:0 0 auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  padding:7px 10px!important;font-size:9px!important;height:35px!important;
+  letter-spacing:.04em!important;border-radius:9px!important}
+ #admin .tfc-search-control:has(.tfc-search-field:not([hidden])){
+  flex:1 1 100%!important;min-width:0}
+ #admin .tfc-search-control:has(.tfc-search-field:not([hidden])) .tfc-search-field{
+  width:auto!important;flex:1 1 auto;min-width:0}
+ #admin .tfc-compact-toolbar:has(.tfc-search-field:not([hidden])){
+  flex-wrap:wrap!important}
+ #admin .tfc-compact-toolbar:has(.tfc-search-field:not([hidden])) #filter{margin-left:0}
+ #admin .tfc-search-field input{font-size:16px!important;height:35px}
+ #admin .workspace{max-width:100%;overflow:hidden}
+ #admin .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-searchpack4"></script>
-<script src="admin.js?v=20261215-searchpack4"></script>
-<script src="admin-extensions.js?v=20261215-searchpack4"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-mobileheader5"></script>
+<script src="admin.js?v=20261215-mobileheader5"></script>
+<script src="admin-extensions.js?v=20261215-mobileheader5"></script>
+<script id="tfcHeaderMenuInteractions">
+(() => {
+  const button=document.getElementById('tfcHeaderMenuToggle');
+  const panel=document.getElementById('tfcHeaderLinks');
+  if(!button||!panel)return;
+  const close=()=>{panel.classList.remove('open');button.setAttribute('aria-expanded','false');};
+  button.addEventListener('click',event=>{
+    event.stopPropagation();
+    const open=!panel.classList.contains('open');
+    panel.classList.toggle('open',open);
+    button.setAttribute('aria-expanded',String(open));
+  });
+  document.addEventListener('click',event=>{
+    if(!panel.contains(event.target)&&!button.contains(event.target))close();
+  });
+  panel.addEventListener('click',event=>{if(event.target.closest('button'))close();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+  window.matchMedia('(min-width:761px)').addEventListener('change',event=>{if(event.matches)close();});
+})();
+</script>
 <script id="tfcSearchInteractions">
 (() => {
   const toggle=document.getElementById('tfcSearchToggle');
