@@ -102,6 +102,10 @@ async function call(action,payload={}){
       (r.notification||{attempted:true,sent:false,error:"Email delivery has not been confirmed."}):
       {attempted:false,sent:false}};
    }
+   case "adminSmtpTest":{
+    const r=await request("/admin/email/smtp-test","POST",{});
+    return {ok:true,accepted:r.accepted===true,recipient:r.recipient||""};
+   }
    case "adminGetDocumentLink":{
     const id=String(payload.documentId||"");
     if(!/^[0-9a-f-]{36}$/i.test(id))
