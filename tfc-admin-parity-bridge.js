@@ -17,7 +17,8 @@ async function firebase(){
    import("https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js"),
    import("https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js")
   ]);
-  const instance=app.initializeApp(FB);
+  // Isolate the administrator session from client Apply / Login / Dashboard.
+  const instance=app.initializeApp(FB,"tfc-admin-portal");
   const auth=lib.getAuth(instance);
   await new Promise(resolve=>{const stop=lib.onAuthStateChanged(auth,()=>{stop();resolve()},()=>resolve())});
   return {auth,lib};
