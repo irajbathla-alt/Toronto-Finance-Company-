@@ -818,44 +818,30 @@ html,body{max-width:100%;overflow-x:clip}
  #drawer #adminDocumentFoldersCard .tfc-doc-tab,
  #admin .tfc-search-toggle{transition:none!important}
 }
-/* Compact mobile application table: all primary actions stay in view.
-   Full records remain accessible through Open File; desktop remains unchanged. */
-#admin .tfc-mobile-status{display:none}
+/* Search stays compact even while expanded; no oversized outline or full-width field. */
 @media(max-width:760px){
- #admin .tablewrap{max-width:100%;overflow-x:hidden!important}
- #admin .tablewrap table{width:100%!important;min-width:0!important;table-layout:fixed!important}
- #admin .tablewrap th,#admin .tablewrap td{padding:10px 6px!important;
-   font-size:10px!important;vertical-align:middle!important}
- #admin .tablewrap th:nth-child(n+3):nth-child(-n+7),
- #admin .tablewrap td:nth-child(n+3):nth-child(-n+7){display:none!important}
- #admin .tablewrap th:nth-child(1),#admin .tablewrap td:nth-child(1){width:34%}
- #admin .tablewrap th:nth-child(2),#admin .tablewrap td:nth-child(2){width:43%}
- #admin .tablewrap th:nth-child(8),#admin .tablewrap td:nth-child(8){width:23%;text-align:right}
- #admin .tablewrap td:nth-child(1) strong{display:block;font-size:10px!important;
-   line-height:1.3;white-space:normal;overflow-wrap:anywhere}
- #admin .tablewrap td:nth-child(1) .subtle{font-size:9px!important;
-   line-height:1.3;margin-top:4px}
- #admin .tablewrap td:nth-child(2) strong{display:block;font-size:11px!important;
-   line-height:1.25;overflow-wrap:anywhere}
- #admin .tablewrap td:nth-child(2) .subtle{font-size:9px!important;
-   margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #admin .tablewrap td:nth-child(2) .tfc-mobile-status{display:inline-flex;
-   font-size:8px!important;line-height:1.2;letter-spacing:0;
-   padding:5px 7px;margin-top:6px;max-width:100%;white-space:normal}
- #admin .tablewrap td:nth-child(8) button{font-size:9px!important;line-height:1.15;
-   letter-spacing:0;padding:8px 5px;min-width:0;width:100%;max-width:100%;
-   white-space:normal;border:1px solid #dfcaaa;background:#f9eedb;color:#3d2f1d;
-   border-radius:9px;min-height:36px}
- #admin .tablewrap tbody tr{border-bottom:1px solid #eee2d3}
- #admin .tablewrap tbody tr:last-child{border-bottom:0}
- #admin .tablewrap tbody tr:hover{background:#fbf4ea}
-}
-@media(max-width:400px){
- #admin .tablewrap th,#admin .tablewrap td{padding:8px 4px!important}
- #admin .tablewrap th:nth-child(1),#admin .tablewrap td:nth-child(1){width:32%}
- #admin .tablewrap th:nth-child(2),#admin .tablewrap td:nth-child(2){width:45%}
- #admin .tablewrap th:nth-child(8),#admin .tablewrap td:nth-child(8){width:23%}
- #admin .tablewrap td:nth-child(8) button{font-size:8px!important;padding:7px 3px}
+ #admin .tfc-compact-toolbar:has(.tfc-search-field:not([hidden])){
+   flex-wrap:wrap!important;align-items:center!important;gap:6px!important;
+ }
+ #admin .tfc-search-control:has(.tfc-search-field:not([hidden])){
+   flex:0 1 auto!important;width:auto!important;max-width:100%!important;min-width:0!important
+ }
+ #admin .tfc-search-control:has(.tfc-search-field:not([hidden])) .tfc-search-field{
+   width:min(196px,calc(100vw - 142px))!important;
+   max-width:196px!important;flex:0 1 auto!important
+ }
+ #admin .tfc-search-field input{
+   width:100%!important;height:35px!important;min-height:35px!important;
+   padding:5px 9px!important;border-radius:9px!important;
+   font-size:16px!important;line-height:1.2!important;
+   box-shadow:none!important;outline-offset:1px
+ }
+ #admin .tfc-search-field input:focus{
+   border-color:#b8893f!important;box-shadow:0 0 0 1px #b8893f!important;
+   outline:none!important
+ }
+ #admin .tfc-compact-toolbar #filter{height:35px!important}
+ #admin .tfc-compact-toolbar #clearFilters{height:35px!important}
 }
 </style>
 <script src="crm-config.js"></script>
