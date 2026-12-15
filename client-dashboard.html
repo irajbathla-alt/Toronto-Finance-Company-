@@ -2029,6 +2029,11 @@ button,input{font:inherit}
   cursor:pointer;
 }
 .requested-upload-main:disabled{opacity:.55;cursor:not-allowed}
+.requested-client-files{margin-top:9px;font-size:10px;color:#554a40}
+.requested-client-files-title{font-size:10px;font-weight:700;margin:0 0 6px}
+.requested-client-files-row{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(23,19,15,.07);padding:6px 0}
+.requested-client-files-row span:first-child{min-width:0;overflow-wrap:anywhere}
+.requested-client-files-row small{flex-shrink:0;color:#897965;font-size:9px}
 .requested-upload-msg{
   min-height:16px;
   margin-top:9px;
@@ -2754,15 +2759,21 @@ button,input{font:inherit}
         <h3>Upload Requested Documents.</h3>
         <div class="requested-request-box" id="requestedText"></div>
         <div class="requested-upload-row">
-          <select id="requestedCategory" aria-label="Requested document category">
+          <select id="requestedCategory" aria-label="Select the folder for this client's requested documents">
+            <option value="statement">Bank Statements</option>
             <option value="identification">Identification</option>
             <option value="financial">Financial Statements</option>
             <option value="other">Other Documents</option>
+            <option value="registration">Business Registration</option>
+            <option value="tax">Tax Documents</option>
+            <option value="property">Property Documents</option>
+            <option value="applications">Applications</option>
           </select>
           <input id="requestedFiles" type="file" multiple>
         </div>
         <button class="requested-upload-main" id="requestedUpload" type="button">Upload Selected Documents</button>
-        <div class="requested-upload-msg" id="requestedMsg"></div>
+        <div class="requested-upload-msg" id="requestedMsg" role="status" aria-live="polite"></div>
+        <div class="requested-client-files" id="requestedClientFiles" aria-live="polite"></div>
       </div>
     </section>
 
@@ -2929,6 +2940,7 @@ const requestedCategory=document.getElementById('requestedCategory');
 const requestedFiles=document.getElementById('requestedFiles');
 const requestedUpload=document.getElementById('requestedUpload');
 const requestedMsg=document.getElementById('requestedMsg');
+const requestedClientFiles=document.getElementById('requestedClientFiles');
 const approvalStatusText=document.getElementById('approvalStatusText');
 const approvalProductText=document.getElementById('approvalProductText');
 const approvalAmountText=document.getElementById('approvalAmountText');
@@ -3843,6 +3855,30 @@ function formatPortalMoney(value){
 }
 
 
+function renderSharedClientFiles(items){
+  if(!requestedClientFiles)return;
+  requestedClientFiles.replaceChildren();
+  const files=Array.isArray(items)?items:[];
+  const title=document.createElement('div');
+  title.className='requested-client-files-title';
+  title.textContent='Files received in your secure client folder ('+files.length+')';
+  requestedClientFiles.appendChild(title);
+  if(!files.length){
+    const empty=document.createElement('div');
+    empty.textContent='No supporting documents uploaded yet.';
+    requestedClientFiles.appendChild(empty);
+    return;
+  }
+  for(const file of files.slice(0,30)){
+    const row=document.createElement('div');row.className='requested-client-files-row';
+    const name=document.createElement('span');
+    name.textContent=String(file.name||'Document').replace(/^(Bank Statement|Identification|Financial Statement|Supporting Document|Business Registration|Tax Document|Property Document|Application Document) — /,'');
+    const folder=document.createElement('small');
+    folder.textContent=String(file.category||'Other Documents');
+    row.append(name,folder);requestedClientFiles.appendChild(row);
+  }
+}
+
 function renderPortalState(data){
   const status=String(data.status||'');
   const hasOffer=Boolean(data.approvedAmount||data.quote||data.term||data.paymentAmount||data.totalRepayment);
@@ -3862,6 +3898,7 @@ function renderPortalState(data){
 
   const showDocs=crmIsTrue(data.additionalDocsEnabled);
   requestedDocsList.classList.toggle('visible',showDocs);
+  if(showDocs)renderSharedClientFiles(data.documents);
   const rawRequest=String(data.documentsRequested||'').trim();
   if(showDocs){
     requestedText.textContent=rawRequest||'Please upload the additional documents requested by your advisor.';
@@ -4086,8 +4123,12 @@ requestedUpload.addEventListener('click',async()=>{
       await uploadCurrentClientFile(file,category,uploadContext);
     }
     requestedFiles.value='';
-    requestedMsg.textContent='Documents sent. Your advisor will see them in your file.';
-    setTimeout(()=>refreshCurrentClient(false).catch(()=>{}),1800);
+    requestedMsg.textContent='Files received. They are saved in the same client folder visible to your advisor.';
+    try{
+      await refreshCurrentClient(false);
+    }catch(error){
+      requestedMsg.textContent='Upload saved. Refresh the portal to confirm the latest folder contents.';
+    }
   }catch(error){
     requestedMsg.textContent=error.message||'Upload failed.';
   }finally{
