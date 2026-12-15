@@ -182,7 +182,11 @@ async function uploadDocument(file,type,ref){
   identification:"Identification",
   financial:"Financial Statements",
   other:"Other Documents",
-  document:"Other Documents"
+  document:"Other Documents",
+  registration:"Business Registration",
+  tax:"Tax Documents",
+  property:"Property Documents",
+  applications:"Applications"
  };
  const category=folders[String(type||"").toLowerCase()];
  if(!category)throw Error("Select a valid document folder before uploading.");
@@ -190,7 +194,11 @@ async function uploadDocument(file,type,ref){
   "Bank Statements":"Bank Statement",
   "Identification":"Identification",
   "Financial Statements":"Financial Statement",
-  "Other Documents":"Supporting Document"
+  "Other Documents":"Supporting Document",
+  "Business Registration":"Business Registration",
+  "Tax Documents":"Tax Document",
+  "Property Documents":"Property Document",
+  "Applications":"Application Document"
  };
  const intent=await request("/applications/"+app.id+"/documents/intent","POST",{
    name:file.name,document_label:labels[category]+" — "+file.name,
