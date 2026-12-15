@@ -647,6 +647,12 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .toolbar #clearFilters{grid-column:1/-1}
 }
 @media(max-width:760px){
+ /* portal.css stacks the hero vertically; its 350px flex basis otherwise
+    becomes a 350px-tall heading block and creates the huge blank gap. */
+ #admin .hero-row{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;margin:0 0 14px;min-height:0;height:auto}
+ #admin .hero-row>div:first-child{flex:0 0 auto!important;width:100%;min-height:0}
+ #admin .hero-actions{flex:0 0 auto!important;width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0}
+ #admin .hero-actions .sync{white-space:nowrap}
  #admin .hero-row h1{font-size:clamp(25px,5vw,33px)}
  #admin .hero-row p{font-size:10px}
  #admin .hero-actions .btn{padding:9px 10px}
@@ -654,12 +660,18 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .toolbar input,#admin .toolbar select{font-size:16px}
  #admin .toolbar #clearFilters{grid-column:auto}
  #admin .tablewrap th,#admin .tablewrap td{padding:10px 8px}
+ /* Keep TFC's compact header and icon rail without modifying the client drawer. */
+ .tfc-top{padding:9px 12px;gap:7px}
+ .tfc-top .tfc-brand{font-size:clamp(13px,3.3vw,18px);line-height:1.2}
+ .tfc-top .tfc-nav{gap:5px;align-items:center}
+ .tfc-top .tfc-nav button:not(.admin-notify-toggle){font-size:9px;letter-spacing:.035em;padding:7px 9px}
+ #admin .workspace{margin-top:0}
 }
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-vfccompact2"></script>
-<script src="admin.js?v=20261215-vfccompact2"></script>
-<script src="admin-extensions.js?v=20261215-vfccompact2"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-mobile3"></script>
+<script src="admin.js?v=20261215-mobile3"></script>
+<script src="admin-extensions.js?v=20261215-mobile3"></script>
 <script id="tfcVfcAdminNavigation">
 (() => {
   'use strict';
