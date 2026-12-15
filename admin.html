@@ -107,7 +107,7 @@
   </aside>
   <section class="hero-row">
     <div><div class="eyebrow">Operations Dashboard</div><h1>Application CRM</h1><p>One source of truth for client stages, messages and financing decisions.</p></div>
-    <div class="hero-actions"><div class="sync" id="lastSync">Not refreshed yet</div><button class="btn secondary" id="refresh">Refresh Applications</button><button class="btn secondary" id="tfcSmtpTest" type="button" title="Send a test email only to the TFC company mailbox">Test Email</button></div>
+    <div class="hero-actions"><div class="sync" id="lastSync">Not refreshed yet</div><button class="btn secondary" id="refresh">Refresh Applications</button></div>
   </section>
 
   <section class="workspace card">
@@ -622,11 +622,44 @@ html,body{max-width:100%;overflow-x:clip}
 }
 @media(max-width:390px){#tfcApplicationsDialog .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#tfcAdminRail nav button{transition:none}}
+/* Compact VFC-style TFC dashboard without disturbing sidebar, drawer or workflows. */
+#admin .hero-row{align-items:center;gap:12px;margin-bottom:16px}
+#admin .hero-row>div:first-child{min-width:0;flex:1 1 350px}
+#admin .hero-row h1{font-size:clamp(27px,3.15vw,42px);line-height:1.04;margin:4px 0 7px}
+#admin .hero-row p{font-size:11px;line-height:1.45;max-width:540px}
+#admin .hero-row .eyebrow{font-size:9px}
+#admin .hero-actions{gap:7px;justify-content:flex-end;flex:0 1 auto}
+#admin .hero-actions .sync{font-size:10px}
+#admin .hero-actions .btn{font-size:9px;padding:10px 13px;white-space:nowrap}
+#admin .workspace{border-radius:16px}
+#admin .toolbar{grid-template-columns:minmax(0,1fr) minmax(145px,210px) auto;align-items:center;gap:8px;padding:12px}
+#admin .toolbar input,#admin .toolbar select{font-size:12px;min-width:0;padding:10px 11px;height:43px}
+#admin .toolbar .btn{font-size:9px;padding:10px 12px;white-space:nowrap}
+#admin .tablewrap table{min-width:940px;table-layout:auto}
+#admin .tablewrap th,#admin .tablewrap td{padding:11px 9px;font-size:11px}
+#admin .tablewrap th{font-size:8px}
+#admin .tablewrap .client strong{font-size:11px}
+#admin .tablewrap .subtle,#admin .tablewrap .client small{font-size:9px}
+@media(max-width:1000px){
+ #admin .hero-row{align-items:flex-start;flex-wrap:wrap;gap:10px}
+ #admin .hero-actions{width:100%;justify-content:flex-start}
+ #admin .toolbar{grid-template-columns:minmax(0,1fr) minmax(125px,180px)}
+ #admin .toolbar #clearFilters{grid-column:1/-1}
+}
+@media(max-width:760px){
+ #admin .hero-row h1{font-size:clamp(25px,5vw,33px)}
+ #admin .hero-row p{font-size:10px}
+ #admin .hero-actions .btn{padding:9px 10px}
+ #admin .toolbar{grid-template-columns:minmax(0,1fr);padding:10px}
+ #admin .toolbar input,#admin .toolbar select{font-size:16px}
+ #admin .toolbar #clearFilters{grid-column:auto}
+ #admin .tablewrap th,#admin .tablewrap td{padding:10px 8px}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-vfclayout1"></script>
-<script src="admin.js?v=20261215-vfclayout1"></script>
-<script src="admin-extensions.js?v=20261215-vfclayout1"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-vfccompact2"></script>
+<script src="admin.js?v=20261215-vfccompact2"></script>
+<script src="admin-extensions.js?v=20261215-vfccompact2"></script>
 <script id="tfcVfcAdminNavigation">
 (() => {
   'use strict';
