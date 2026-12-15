@@ -2760,6 +2760,7 @@ button,input{font:inherit}
         <div class="requested-request-box" id="requestedText"></div>
         <div class="requested-upload-row">
           <select id="requestedCategory" aria-label="Select the folder for this client's requested documents">
+            <option value="" selected disabled>Select document folder</option>
             <option value="statement">Bank Statements</option>
             <option value="identification">Identification</option>
             <option value="financial">Financial Statements</option>
@@ -4099,6 +4100,11 @@ requestedUpload.addEventListener('click',async()=>{
   const files=[...requestedFiles.files];
   const category=requestedCategory.value;
 
+  if(!category){
+    requestedMsg.textContent='Choose the correct client document folder before uploading.';
+    requestedCategory.focus();
+    return;
+  }
   if(!files.length){
     requestedMsg.textContent='Select one or more requested documents first.';
     return;
@@ -4123,6 +4129,7 @@ requestedUpload.addEventListener('click',async()=>{
       await uploadCurrentClientFile(file,category,uploadContext);
     }
     requestedFiles.value='';
+    requestedCategory.value='';
     requestedMsg.textContent='Files received. They are saved in the same client folder visible to your advisor.';
     try{
       await refreshCurrentClient(false);
