@@ -740,7 +740,11 @@
         </div>
       </div>
     `;
-    documentsSection.insertAdjacentElement('afterend',card);
+    // Keep Application Activity / Permanent History as the final drawer section.
+    const activitySection=$('#auditCard');
+    if(activitySection?.parentElement===documentsSection.parentElement)
+      activitySection.insertAdjacentElement('beforebegin',card);
+    else documentsSection.insertAdjacentElement('afterend',card);
 
     $('#lenderManageToggle').onclick = () => {
       $('#lenderManagePanel').classList.toggle('hidden');
