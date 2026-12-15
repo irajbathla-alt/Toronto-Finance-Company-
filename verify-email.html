@@ -257,14 +257,14 @@ try{
         title.textContent="Administrator verified";
         message.textContent="Opening your secure TFC Admin Portal…";
         window.location.replace("admin.html");
-        return;
+      }else{
+        synced.data.email=current.email||"";
+        savePortalSession(synced.data);
+        localStorage.removeItem(PROFILE_KEY);
+        title.textContent="Account ready";
+        message.textContent="Opening your secure client dashboard…";
+        window.location.replace("client-dashboard.html?apply=1");
       }
-      synced.data.email=current.email||"";
-      savePortalSession(synced.data);
-      localStorage.removeItem(PROFILE_KEY);
-      title.textContent="Account ready";
-      message.textContent="Opening your secure client dashboard…";
-      window.location.replace("client-dashboard.html?apply=1");
     }
   }
 }catch(error){
