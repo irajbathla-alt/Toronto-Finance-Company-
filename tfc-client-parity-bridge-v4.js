@@ -175,10 +175,25 @@ async function uploadDocument(file,type,ref){
  if(file.size<1||file.size>20*1024*1024)throw Error("File must be smaller than 20 MB.");
  if(type==="statement"&&mime!=="application/pdf")
   throw Error("Bank statements must be PDF files.");
- const category=type==="statement"?"Bank Statements":"Other Documents";
+ // Preserve the client's selected document folder in Supabase.
+ // Never silently route Identification or Financial Statements to Other Documents.
+ const folders={
+  statement:"Bank Statements",
+  identification:"Identification",
+  financial:"Financial Statements",
+  other:"Other Documents",
+  document:"Other Documents"
+ };
+ const category=folders[String(type||"").toLowerCase()];
+ if(!category)throw Error("Select a valid document folder before uploading.");
+ const labels={
+  "Bank Statements":"Bank Statement",
+  "Identification":"Identification",
+  "Financial Statements":"Financial Statement",
+  "Other Documents":"Supporting Document"
+ };
  const intent=await request("/applications/"+app.id+"/documents/intent","POST",{
-   name:file.name,document_label:category==="Bank Statements"?
-    "Bank Statement — "+file.name:"Supporting Document — "+file.name,
+   name:file.name,document_label:labels[category]+" — "+file.name,
    category,mime_type:mime,size_bytes:file.size
  });
  const response=await fetch(intent.signed_url,{
