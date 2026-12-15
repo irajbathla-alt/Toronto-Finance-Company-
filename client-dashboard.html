@@ -332,16 +332,43 @@ button,input{font:inherit}
   transform:translate(-50%,-50%) translateY(0) scale(1);
   opacity:1;
 }
+/* Reveal the popup contents in a calm reading order, not only the tiles. */
+.criteria-modal.show .criteria-kicker,
+.criteria-modal.show #criteriaTitle,
+.criteria-modal.show #criteriaIntro,
+.criteria-modal.show #criteriaEligibilityTitle,
+.criteria-modal.show .criteria-list li,
+.criteria-modal.show #criteriaNetworkWrap,
+.criteria-modal.show #criteriaProductsTitle,
+.criteria-modal.show #criteriaNote,
+.criteria-modal.show #nexusReferralStep{
+  animation:criteria-reveal .64s cubic-bezier(.22,.75,.24,1) both;
+}
+.criteria-modal.show .criteria-kicker{animation-delay:.12s}
+.criteria-modal.show #criteriaTitle{animation-delay:.20s}
+.criteria-modal.show #criteriaIntro{animation-delay:.28s}
 .criteria-modal.show .criteria-highlight{
   animation:criteria-reveal .62s cubic-bezier(.22,.75,.24,1) both;
+  animation-delay:.36s;
 }
-.criteria-modal.show .criteria-highlight:nth-child(2){animation-delay:.10s}
-.criteria-modal.show .criteria-highlight:nth-child(3){animation-delay:.20s}
+.criteria-modal.show .criteria-highlight:nth-child(2){animation-delay:.44s}
+.criteria-modal.show .criteria-highlight:nth-child(3){animation-delay:.52s}
+.criteria-modal.show #nexusReferralStep{animation-delay:.54s}
+.criteria-modal.show #criteriaEligibilityTitle{animation-delay:.58s}
+.criteria-modal.show .criteria-list li{animation-delay:.64s}
+.criteria-modal.show .criteria-list li:nth-child(2){animation-delay:.70s}
+.criteria-modal.show .criteria-list li:nth-child(3){animation-delay:.76s}
+.criteria-modal.show .criteria-list li:nth-child(4){animation-delay:.82s}
+.criteria-modal.show .criteria-list li:nth-child(n+5){animation-delay:.88s}
+.criteria-modal.show #criteriaNetworkWrap{animation-delay:.87s}
+.criteria-modal.show #criteriaProductsTitle{animation-delay:.90s}
 .criteria-modal.show .criteria-product{
   animation:criteria-reveal .6s cubic-bezier(.22,.75,.24,1) both;
+  animation-delay:.98s;
 }
-.criteria-modal.show .criteria-product:nth-child(2){animation-delay:.12s}
-.criteria-modal.show .criteria-product:nth-child(3){animation-delay:.24s}
+.criteria-modal.show .criteria-product:nth-child(2){animation-delay:1.06s}
+.criteria-modal.show .criteria-product:nth-child(3){animation-delay:1.14s}
+.criteria-modal.show #criteriaNote{animation-delay:1.14s}
 @keyframes criteria-reveal{
   from{opacity:0;transform:translateY(10px)}
   to{opacity:1;transform:translateY(0)}
@@ -349,7 +376,16 @@ button,input{font:inherit}
 @media(prefers-reduced-motion:reduce){
   .criteria-modal,.criteria-card{transition:none!important}
   .criteria-modal.show .criteria-highlight,
-  .criteria-modal.show .criteria-product{animation:none!important}
+  .criteria-modal.show .criteria-product,
+  .criteria-modal.show .criteria-kicker,
+  .criteria-modal.show #criteriaTitle,
+  .criteria-modal.show #criteriaIntro,
+  .criteria-modal.show #criteriaEligibilityTitle,
+  .criteria-modal.show .criteria-list li,
+  .criteria-modal.show #criteriaNetworkWrap,
+  .criteria-modal.show #criteriaProductsTitle,
+  .criteria-modal.show #criteriaNote,
+  .criteria-modal.show #nexusReferralStep{animation:none!important}
 }
 .criteria-close{
   position:absolute;
