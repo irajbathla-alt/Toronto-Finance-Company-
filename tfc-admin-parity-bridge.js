@@ -170,27 +170,10 @@ async function call(action,payload={}){
     await request("/admin/lenders/"+encodeURIComponent(id),"DELETE");
     return {ok:true};
    }
-   case "adminSendLenderPackage":{
-    const lenderIds=typeof payload.lenderIds==="string"?
-      JSON.parse(payload.lenderIds):payload.lenderIds;
-    const fileIds=typeof payload.fileIds==="string"?
-      JSON.parse(payload.fileIds):payload.fileIds;
-    if(!Array.isArray(lenderIds)||!lenderIds.length||
-       !Array.isArray(fileIds)||!fileIds.length)
-      throw Error("Choose a lender and at least one document.");
-    const outcomes=[];
-    for(const lenderId of lenderIds){
-      const r=await request("/admin/applications/"+idFor(payload.applicationId)+"/lender-submissions","POST",{
-       lender_id:lenderId,selected_document_ids:fileIds,
-       idempotency_key:"tfc-"+crypto.randomUUID()
-      });
-      outcomes.push({lenderId,submissionId:r.submission_id,queued:!!r.email_queued});
-    }
-    // Never label queued staging messages as "sent" or clear the selected files.
-    return {ok:true,sent:[],failed:[{error:
-      "Lender packages recorded for "+outcomes.length+" lender(s), but email delivery is not enabled in staging. No lender emails were sent."}],
-      documentCount:fileIds.length,queued:outcomes};
-   }
+   case "adminSendLenderPackage":
+    // Lender directory is available now; actual email integration is intentionally deferred.
+    // Do not create misleading queued or 'sent' lender submissions until delivery is configured.
+    return {ok:false,error:"Lender directory is ready. Email submissions will be enabled after the mail integration. No documents have been sent."};
    case "adminEnsureDrive":
     return {ok:false,error:"Documents are now in private Supabase folders; the old Google Drive button is inactive in staging."};
    default:
