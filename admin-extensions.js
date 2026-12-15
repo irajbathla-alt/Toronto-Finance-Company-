@@ -569,7 +569,7 @@
 
   const cfg = window.TFC_CONFIG || {};
   const $ = selector => document.querySelector(selector);
-  const MAX_PACKAGE_BYTES = 17 * 1024 * 1024;
+  const MAX_PACKAGE_BYTES = 15 * 1000 * 1000;
   let currentApplicationId = '';
   let lenders = [];
   let documents = [];
@@ -686,10 +686,10 @@
           </button>
           <div class="document-picker-panel hidden" id="documentPickerPanel">
             <div class="document-picker-toolbar">
-              <span>Client Drive Documents</span>
+              <span>Client Documents</span>
               <button class="lender-mini" id="lenderSelectAll" type="button">Select All</button>
             </div>
-            <div class="lender-docs" id="lenderDocs"><div class="lender-empty">Open a client file to load Drive documents.</div></div>
+            <div class="lender-docs" id="lenderDocs"><div class="lender-empty">Open a client file to load secure documents.</div></div>
           </div>
         </div>
         <div class="lender-package-meta" id="lenderPackageMeta">0 documents selected</div>
@@ -1028,7 +1028,7 @@
 
     const requestApplicationId = currentApplicationId;
     const requestSequence = ++documentLoadSequence;
-    $('#lenderDocs').innerHTML = '<div class="lender-empty">Loading client documents from Drive…</div>';
+    $('#lenderDocs').innerHTML = '<div class="lender-empty">Loading documents from secure Supabase Storage…</div>';
 
     try {
       const result = await jsonp('adminGetSubmissionDocuments',{
@@ -1127,7 +1127,7 @@
     const totalBytes = documents.filter(doc => selectedIds.has(String(doc.id)))
       .reduce((sum,doc) => sum + Number(doc.size || 0),0);
     if (totalBytes > MAX_PACKAGE_BYTES) {
-      return setStatus('#lenderSendStatus','Package is too large to email safely. Keep the selected documents under 17 MB and try again.','error');
+      return setStatus('#lenderSendStatus','Package is too large to email safely. Keep the selected documents under 15 MB and try again.','error');
     }
 
     const button = $('#lenderSend');
@@ -1165,10 +1165,15 @@
           `Sent successfully to ${names} with ${Number(result.documentCount || fileIds.length)} attachment(s).${failureNote}${attachmentNote}`,
           failed.length ? '' : 'success'
         );
-        document.querySelectorAll('[data-lender-choice]:checked').forEach(input => { input.checked = false; });
+        const successfulIds = new Set(sent.map(item => String(item.id || '')));
+        document.querySelectorAll('[data-lender-choice]:checked').forEach(input => {
+          if (successfulIds.has(String(input.value))) input.checked = false;
+        });
         updateLenderPickerLabel();
-        closeLenderPicker();
-        closeDocumentPicker();
+        if (!failed.length) {
+          closeLenderPicker();
+          closeDocumentPicker();
+        }
         const auditRefresh = $('#auditRefresh');
         if (auditRefresh && !auditRefresh.disabled) setTimeout(() => auditRefresh.click(),500);
       } else {
