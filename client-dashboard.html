@@ -244,6 +244,10 @@ button,input{font:inherit}
 .route.driven .route-logo strong{color:#246b56}
 .route.afn{background:linear-gradient(145deg,#f5f9fc,#edf3f8);border-color:rgba(46,93,125,.20)}
 .route.afn .route-logo strong{color:#305c79}
+.route.bizcap{background:linear-gradient(145deg,#f4faff,#e6f3fa);border-color:rgba(19,104,151,.28)}
+.route.bizcap .route-logo strong{color:#0c577d}
+.route.bizcap .route-kicker{color:#0c678c}
+
 .route.nexus{background:linear-gradient(145deg,#f9f7f2,#ede8dd);border-color:rgba(145,113,72,.28)}
 .route.nexus .route-logo strong{color:#76583a}
 .route.afn h2{letter-spacing:-.025em;white-space:normal;max-width:100%;overflow-wrap:break-word}
@@ -2696,6 +2700,20 @@ button,input{font:inherit}
         <div class="arrow">↗</div>
       </article>
 
+      <article class="route bizcap" aria-label="Bizcap funding options through Toronto Finance Company">
+        <div class="route-logo">
+          <div style="width:62px;height:62px;border-radius:15px;background:#0c4165;color:#fff;display:grid;place-items:center;font-family:'DM Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.13em">BIZCAP</div>
+          <strong>Bizcap</strong>
+        </div>
+        <div class="route-kicker">Apply through Toronto Finance Company</div>
+        <h2>Bizcap</h2>
+        <div class="card-actions">
+          <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
+          <button class="card-action more" type="button" data-action="more">Know More</button>
+        </div>
+        <p>Revenue-based financing options for Canadian businesses. Complete the secure TFC application for review.</p>
+        <div class="arrow">→</div>
+      </article>
 
     </section>
     <div class="carousel-controls">
@@ -2704,7 +2722,7 @@ button,input{font:inherit}
       <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Next lender">→</button>
     </div>
     <div class="swipe-hint">Swipe left or right to explore funding partners</div>
-    <div class="deck-status" id="deckStatus">1 of 6</div>
+    <div class="deck-status" id="deckStatus">1 of 7</div>
     </div>
 
     <aside class="approval-side" id="approvalSideSample">
@@ -3484,6 +3502,29 @@ lenderCarousel.addEventListener('pointercancel',finishDrag);
 renderDeck();
 
 const lenderCriteria={
+  bizcap:{
+    title:'Bizcap',
+    intro:'Business financing options from Bizcap. The Canadian Revenue Based Financing program is the primary option described in the supplied Canadian broker guide; separate U.S. materials describe Line of Capital products with different terms.',
+    highlights:[
+      {value:'Up to $1M',label:'Canadian RBF advertised'},
+      {value:'3 hours',label:'Indicative response target'},
+      {value:'50%',label:'Repaid before renewal eligibility'}
+    ],
+    eligibility:[
+      'Canadian Revenue Based Financing: business cash flow, risk profile and supporting information are subject to Bizcap underwriting',
+      'The supplied Canadian brochure does not specify minimum time in business, minimum monthly revenue or a minimum credit score',
+      'Bizcap advertises consideration for low-credit and higher-risk businesses; approval is not guaranteed',
+      'A complete Toronto Finance Company financing application and supporting documents will be reviewed before any lender submission',
+      'U.S. Line of Capital and LOC Ultra terms are shown in separate U.S. materials and are not presented as Canadian program eligibility'
+    ],
+    productTitle:'Bizcap financing programs',
+    products:[
+      {name:'Canada — Revenue Based Financing',desc:'Broker brochure advertises up to $1 million, buy rates starting from 1.27, terms up to 12 months and a 3-hour turnaround. Renewal may be available after 50% has been repaid.'},
+      {name:'U.S. — Line of Capital',desc:'Separate U.S. guide describes revolving capital up to $2 million, a 3-hour approval target, buy rates from 1.27 (up to 12 months), and access to available funds on demand.'},
+      {name:'U.S. — Line of Capital Ultra',desc:'Separate U.S. guide describes a 24-month LOC duration, up to $2 million, no setup fee, a 3% origination fee, and factor rates as low as 1.02 when individual draws are repaid in the first four weeks.'}
+    ],
+    note:'Figures above are advertised in the supplied Bizcap broker materials, not a financing quote. Canadian and U.S. programs must not be treated as interchangeable. A 3-hour decision or same-day funding is indicative, never guaranteed. The starting 1.27 buy rate or 1.02 Ultra factor rate is not an APR and does not represent every borrower’s total cost. Availability, jurisdiction, pricing, repayment and eligibility depend on Bizcap’s current underwriting and lender approval.'
+  },
   tfc:{
     title:'Toronto Finance Company',
     intro:'A manual application-submission route that lets one client package be reviewed across multiple Canadian business-financing partners.',
@@ -3652,6 +3693,7 @@ const lenderCriteria={
   }};
 
 function lenderKey(card){
+  if(card.classList.contains('bizcap')) return 'bizcap';
   if(card.classList.contains('tfc')) return 'tfc';
   if(card.classList.contains('journey')) return 'journey';
   if(card.classList.contains('merchant')) return 'merchant';
@@ -4151,7 +4193,9 @@ lenderCards.forEach(card=>{
     const activate=()=>{
       if(button.dataset.action==='more'){
         openCriteria(card);
-      }else if(card.classList.contains('tfc')){
+      }else if(card.classList.contains('tfc')||card.classList.contains('bizcap')){
+        // Bizcap uses the same secure TFC electronic application as the TFC card.
+        // An advisor handles the lender submission after reviewing the signed file.
         openTfcElectronicApplication();
       }else{
         const url=card.dataset.url;
