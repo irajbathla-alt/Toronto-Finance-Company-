@@ -17,7 +17,7 @@
     else if (destination === 'about') window.location.href = 'about.html';
     else if (destination === 'privacy') window.location.href = 'privacy.html';
     else if (destination === 'terms') window.location.href = 'terms.html';
-    else if (destination === 'login') window.location.href = 'login.html';
+    else if (destination === 'login') window.location.href = '/login/';
     else if (destination === 'apply') window.location.href = '/apply/';
   };
 
