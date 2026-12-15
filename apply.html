@@ -682,7 +682,8 @@ async function completeGoogleCredential(credential){
     };
     savePortalSession(session);
     show('Welcome Back','Your existing Toronto Finance Company account was found. Opening your client portal...','good');
-    openClientDashboard();
+    // Returning users open their dashboard, never the old signup-flow panel.
+    window.location.replace("/client-dashboard.html");
     return;
   }
   // Only first-time Google clients provide company and phone details.
