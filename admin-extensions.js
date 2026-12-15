@@ -178,10 +178,10 @@
 
   function bucketDocuments(docs = []) {
     return docs.reduce((counts, doc) => {
-      const type = String(doc?.type || '').toLowerCase();
-      if (type === 'statement') counts.bank += 1;
+      const type = String(doc?.type || doc?.category || '').trim().toLowerCase();
+      if (type === 'statement' || type === 'bank statements') counts.bank += 1;
       else if (type === 'identification') counts.id += 1;
-      else if (type === 'financial') counts.financial += 1;
+      else if (type === 'financial' || type === 'financial statements') counts.financial += 1;
       else counts.other += 1;
       return counts;
     }, { bank: 0, id: 0, financial: 0, other: 0 });
@@ -748,10 +748,10 @@
   }
 
   function typeLabel(type) {
-    const value = String(type || 'document');
-    if (value === 'statement') return 'Bank Statement';
+    const value = String(type || 'document').trim().toLowerCase();
+    if (value === 'statement' || value === 'bank statements') return 'Bank Statement';
     if (value === 'identification') return 'Identification';
-    if (value === 'financial') return 'Financial Statement';
+    if (value === 'financial' || value === 'financial statements') return 'Financial Statement';
     return 'Other Document';
   }
 
