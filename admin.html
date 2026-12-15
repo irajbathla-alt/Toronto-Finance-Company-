@@ -193,6 +193,14 @@
       <div class="tfc-doc-privacy-note">Private, organized client records · Select a folder to view documents.</div>
     </section>
 
+    <div id="lenderSubmissionMount" aria-label="Lender submission workspace">
+      <section class="section card" id="lenderLoadingCard">
+        <div class="eyebrow">Lender Submission</div>
+        <h3>Send Client Package</h3>
+        <p class="subtle">Loading lender and document controls…</p>
+      </section>
+    </div>
+
     <section class="card audit-card" id="auditCard">
       <button class="audit-toggle-row" id="auditToggle" type="button" aria-expanded="false">
         <div class="audit-toggle-title">
@@ -356,10 +364,36 @@
  .tfc-folder-overlay,.tfc-folder-modal{animation:none!important}
  #adminDocumentFoldersCard .tfc-doc-tab{transition:none!important}
 }
+/* Compact document folders and restrained in-drawer popup. */
+#adminDocumentFoldersCard .tfc-doc-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#adminDocumentFoldersCard .tfc-doc-tab{min-height:39px!important;padding:6px 8px!important;gap:6px!important;border-radius:8px!important}
+#adminDocumentFoldersCard .tfc-folder-symbol{width:19px!important;height:19px!important;flex:0 0 19px!important}
+#adminDocumentFoldersCard .tfc-folder-symbol svg{width:13px!important;height:13px!important}
+#adminDocumentFoldersCard .tfc-folder-title{font-size:10px!important;white-space:normal}
+#adminDocumentFoldersCard .tfc-doc-tab-count{font-size:9px!important;padding:2px 5px!important}
+#adminDocumentFoldersCard .tfc-doc-root{margin:0 0 10px!important}
+#adminDocumentFoldersCard .tfc-doc-privacy-note{margin:9px 0 0}
+#lenderSubmissionMount:empty{display:none}
+#lenderSubmissionMount .lender-submit-card{margin-top:16px}
+#lenderLoadingCard{margin-top:16px}
+.tfc-folder-overlay{padding:18px!important;background:rgba(20,17,14,.40)!important;backdrop-filter:blur(2px)!important}
+.tfc-folder-modal{width:min(530px,95vw)!important;max-height:76dvh!important;border-radius:16px!important;animation:tfc-folder-enter .26s ease-out both!important;box-shadow:0 14px 54px rgba(0,0,0,.26)!important}
+.tfc-folder-modal-header{padding:17px 18px 13px!important}
+.tfc-folder-modal-header h3{font-size:27px!important}
+.tfc-folder-modal-body{padding:8px 14px 13px!important}
+.tfc-folder-modal .tfc-doc-list li{padding:11px!important}
+.tfc-folder-modal-footer{padding:10px 15px!important}
+@media(max-width:760px){
+ #adminDocumentFoldersCard .tfc-doc-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #adminDocumentFoldersCard .tfc-doc-tab{min-height:40px!important;padding:6px!important}
+ #adminDocumentFoldersCard .tfc-folder-title{font-size:10px!important}
+ .tfc-folder-modal{max-height:78dvh!important}
+ .tfc-folder-overlay{padding:10px!important}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js"></script>
-<script src="admin.js"></script>
-<script src="admin-extensions.js"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-lender2"></script>
+<script src="admin.js?v=20261215-lender2"></script>
+<script src="admin-extensions.js?v=20261215-lender2"></script>
 </body>
 </html>
