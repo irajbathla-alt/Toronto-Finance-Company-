@@ -286,6 +286,7 @@
 
   function install() {
     ensureUi();
+    if(!$('#lenderSend'))console.error('Lender submission controls failed to mount.');
     const title = $('#dTitle');
     if (title) titleObserver.observe(title, { childList:true, subtree:true, characterData:true });
   }
@@ -658,8 +659,14 @@
     `;
     document.head.appendChild(style);
 
-    const documentsSection = $('#adminDocumentFoldersCard');
-    if (!documentsSection) return;
+    // Dedicated mount is always present in admin.html. Folder documents now live
+    // in a dialog and must never control whether the lender panel is rendered.
+    const mount=$('#lenderSubmissionMount');
+    const documentsSection=$('#adminDocumentFoldersCard');
+    if (!mount && !documentsSection) {
+      console.error('Lender submission workspace not found in admin layout.');
+      return;
+    }
 
     const card = document.createElement('section');
     card.id = 'lenderSubmissionCard';
@@ -740,11 +747,16 @@
         </div>
       </div>
     `;
-    // Keep Application Activity / Permanent History as the final drawer section.
-    const activitySection=$('#auditCard');
-    if(activitySection?.parentElement===documentsSection.parentElement)
-      activitySection.insertAdjacentElement('beforebegin',card);
-    else documentsSection.insertAdjacentElement('afterend',card);
+    // Mount the real lender workspace independently of folder DOM or popup.
+    if(mount){
+      mount.replaceChildren(card);
+    }else{
+      const activitySection=$('#auditCard');
+      if(activitySection?.parentElement===documentsSection.parentElement)
+        activitySection.insertAdjacentElement('beforebegin',card);
+      else documentsSection.insertAdjacentElement('afterend',card);
+    }
+    $('#lenderLoadingCard')?.remove();
 
     $('#lenderManageToggle').onclick = () => {
       $('#lenderManagePanel').classList.toggle('hidden');
