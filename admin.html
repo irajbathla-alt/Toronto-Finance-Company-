@@ -56,7 +56,7 @@
 </head>
 <body>
 <header class="tfc-top">
-  <div class="tfc-brand"><span class="tfc-brand-full">Toronto Finance Company · Admin</span><span class="tfc-brand-short">TFC · ADMIN</span></div>
+  <div class="tfc-brand"><span class="tfc-brand-full">Toronto Finance Company · Admin</span><span class="tfc-brand-short">Toronto Finance Company</span></div>
   <nav class="tfc-nav" aria-label="Admin shortcuts">
     <div class="admin-notify" id="adminNotifications" hidden>
       <button class="admin-notify-toggle" id="adminNotifyBell" type="button" aria-label="Client message notifications" aria-expanded="false" aria-controls="adminNotifyPanel">
@@ -709,7 +709,7 @@ html,body{max-width:100%;overflow-x:clip}
   display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
   justify-content:space-between!important;gap:7px!important}
  .tfc-top .tfc-brand{flex:1 1 auto!important;width:auto!important;min-width:0!important;
-  font-family:'Cormorant Garamond',Georgia,serif;font-size:19px!important;line-height:1.1;white-space:nowrap}
+  font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(12px,3.45vw,17px)!important;line-height:1.12;white-space:nowrap;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis}
  .tfc-brand-full{display:none}
  .tfc-brand-short{display:inline}
  .tfc-top .tfc-nav{display:flex!important;align-items:center!important;justify-content:flex-end!important;
