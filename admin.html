@@ -773,6 +773,8 @@ html,body{max-width:100%;overflow-x:clip}
 #admin .tablewrap tbody tr:focus-within{background:#f9edda}
 #admin .tablewrap th{font-weight:700;letter-spacing:.085em}
 #admin .tablewrap td{vertical-align:middle;line-height:1.4}
+/* The dedicated Status column is the single source of visible row status. */
+#rows > tr > td:nth-child(2) .status{display:none!important}
 #admin .tablewrap tbody td:first-child{font-weight:600}
 #tfcAdminRail nav button{transition:background-color .2s ease,color .2s ease}
 #drawer .summary-card{border:1px solid #ebe0d1;box-shadow:0 3px 13px rgba(42,30,18,.045)}
@@ -859,7 +861,7 @@ html,body{max-width:100%;overflow-x:clip}
 </style>
 <script src="crm-config.js"></script>
 <script src="tfc-admin-parity-bridge.js?v=20261215-title8"></script>
-<script src="admin.js?v=20261215-title8"></script>
+<script src="admin.js?v=20261215-status1"></script>
 <script src="admin-extensions.js?v=20261215-title8"></script>
 <script id="tfcHeaderMenuInteractions">
 (() => {
