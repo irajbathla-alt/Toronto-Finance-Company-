@@ -113,7 +113,7 @@ function wire() {
   document.querySelectorAll('[data-go]').forEach(element => {
     element.onclick = () => {
       const destination = element.dataset.go;
-      if (destination === 'apply') window.location.href = 'apply.html';
+      if (destination === 'apply') window.location.href = '/apply/';
       else if (destination === 'dashboard') window.location.href = 'login.html';
       else landing();
     };
@@ -121,5 +121,5 @@ function wire() {
 }
 
 const params = new URLSearchParams(window.location.search);
-if (params.get('apply') === '1') window.location.replace('apply.html');
+if (params.get('apply') === '1') window.location.replace('/apply/');
 else landing();
