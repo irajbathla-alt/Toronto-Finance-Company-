@@ -1,0 +1,27 @@
+name: TFC original URL Supabase cutover checks
+on:
+  push:
+    branches: [feature/tfc-original-url-supabase-cutover]
+  pull_request:
+    branches: [main]
+    paths:
+      - "apply.html"
+      - "login.html"
+      - "verify-email.html"
+      - "client-dashboard.html"
+      - "admin.html"
+      - "tfc-*-bridge*.js"
+      - "admin-supabase-parity-v2.js"
+      - "scripts/check-tfc-supabase-cutover.mjs"
+jobs:
+  static-regression:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original URL routing and JavaScript
+        run: node scripts/check-tfc-supabase-cutover.mjs
