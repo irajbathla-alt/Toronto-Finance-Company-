@@ -333,8 +333,10 @@
     const modal=$('#tfcFolderModal');
     if(!modal||!selected)return;
     currentDocFolder=folder;
-    previousFolderFocus=trigger||document.activeElement;
     renderDocs();
+    // renderDocs recreates folder tiles; retain a live return-focus target.
+    previousFolderFocus=[...document.querySelectorAll('#tfcAdminDocTabs .tfc-doc-tab')]
+      .find(button=>button.dataset.folder===folder)||$('#tfcAdminDocTabs');
     modal.hidden=false;
     modal.setAttribute('aria-hidden','false');
     $('#tfcFolderClose')?.focus({preventScroll:true});
@@ -379,6 +381,7 @@
     TFC_DOC_FOLDERS.forEach(folder=>{
       const button=document.createElement('button');
       button.type='button';button.className='tfc-doc-tab';
+      button.dataset.folder=folder;
       button.setAttribute('aria-label','Open '+folder+', '+totals[folder]+' files');
       button.setAttribute('aria-haspopup','dialog');
       const symbol=document.createElement('span');
