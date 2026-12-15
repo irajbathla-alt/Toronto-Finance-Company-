@@ -160,7 +160,7 @@
 
 <div class="backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer" inert>
-  <header class="drawer-head"><div><div class="eyebrow">Application File</div><h2 id="dTitle">Application</h2><button id="lenderJump" class="tfc-lender-jump" type="button">Lender Package ↓</button></div><button class="close" id="close">×</button></header>
+  <header class="drawer-head"><div><div class="eyebrow">Application File</div><h2 id="dTitle">Application</h2></div><button class="close" id="close">×</button></header>
   <div class="drawer-body">
     <section class="summary-grid">
       <article class="summary-card card"><small>Status</small><strong id="summaryStatus">—</strong></article>
@@ -503,9 +503,6 @@
  .tfc-folder-modal{max-height:78dvh!important}
  .tfc-folder-overlay{padding:10px!important}
 }
-/* Persistent action: the lender package is above application details. */
-.tfc-lender-jump{margin-top:8px;background:#c99c56;color:#201812;border:0;border-radius:999px;padding:7px 12px;font-size:10px;font-weight:700;letter-spacing:.035em;cursor:pointer}
-.tfc-lender-jump:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #lenderSubmissionMount{display:block!important;visibility:visible!important;opacity:1!important;position:relative;min-height:90px}
 #lenderSubmissionCard{display:block!important;visibility:visible!important;opacity:1!important}
 #lenderSubmissionCard:focus{outline:2px solid #b8893f;outline-offset:2px}
@@ -860,11 +857,6 @@ html,body{max-width:100%;overflow-x:clip}
     }).observe(header);
   }
 })();
-</script><script>
-document.getElementById('lenderJump')?.addEventListener('click',()=>{
-  const panel=document.getElementById('lenderSubmissionCard');
-  if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}
-});
 </script>
 </body>
 </html>
