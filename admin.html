@@ -753,11 +753,76 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .workspace{max-width:100%;overflow:hidden}
  #admin .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+/* TFC administration finishing pass — restrained, accessible, responsive. */
+#admin .hero-row{padding-top:2px}
+#admin .hero-row .eyebrow{letter-spacing:.17em;font-weight:600}
+#admin .hero-row h1{letter-spacing:-.018em}
+#admin .hero-actions .btn{border-color:#ded1bf}
+#admin .workspace{border:1px solid #eee1d0;box-shadow:0 10px 35px rgba(43,30,17,.07)}
+#admin .tfc-compact-toolbar{border-bottom:1px solid #ece1d4}
+#admin .tfc-search-toggle,
+#admin .tfc-compact-toolbar #filter,
+#admin .tfc-compact-toolbar #clearFilters{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+#admin .tfc-search-toggle:hover,
+#admin .tfc-compact-toolbar #filter:hover{border-color:#bd965e}
+#admin .tfc-compact-toolbar :focus-visible,
+#tfcAdminRail :focus-visible,
+#drawer :focus-visible{outline:2px solid #b8893f;outline-offset:2px}
+#admin .tablewrap tr{transition:background-color .18s ease}
+#admin .tablewrap tbody tr:hover{background:#fcf6ec}
+#admin .tablewrap tbody tr:focus-within{background:#f9edda}
+#admin .tablewrap th{font-weight:700;letter-spacing:.085em}
+#admin .tablewrap td{vertical-align:middle;line-height:1.4}
+#admin .tablewrap tbody td:first-child{font-weight:600}
+#tfcAdminRail nav button{transition:background-color .2s ease,color .2s ease}
+#drawer .summary-card{border:1px solid #ebe0d1;box-shadow:0 3px 13px rgba(42,30,18,.045)}
+#drawer .section.card,
+#drawer #lenderSubmissionCard,
+#drawer #auditCard{border:1px solid #eee1d2;box-shadow:0 5px 24px rgba(42,30,18,.045)}
+#drawer .section-title{align-items:center;gap:10px}
+#drawer .section-title h3{letter-spacing:-.005em}
+#drawer .summary-grid{gap:8px}
+#drawer .drawer-body{padding-bottom:max(30px,env(safe-area-inset-bottom))}
+#drawer .drawer-body .field input,
+#drawer .drawer-body .field textarea,
+#drawer .drawer-body .field select{background-color:#fffdf9;border-color:#dfd2c1}
+#drawer .lender-submit-card .lender-picker-toggle,
+#drawer .lender-submit-card .document-picker-toggle{border-radius:11px}
+#drawer .lender-submit-card .lender-selected-chip{box-shadow:0 1px 3px rgba(35,24,12,.025)}
+#drawer .lender-submit-card .lender-history-row{border-color:#e8ddce}
+#drawer .lender-submit-card .lender-history-row .lender-history-state.sent{font-weight:700}
+#drawer #adminDocumentFoldersCard .tfc-doc-tab{
+  transition:border-color .2s ease,background-color .2s ease,transform .2s ease}
+#drawer #adminDocumentFoldersCard .tfc-doc-tab:hover{background:#fffbf5}
+#drawer #auditCard{margin-bottom:15px}
+.tfc-folder-modal{border-color:#e1d2bd}
+.tfc-folder-close{display:grid;place-items:center}
+@media(max-width:760px){
+ #admin .hero-row{gap:8px;margin-bottom:12px}
+ #admin .hero-row h1{line-height:1.03}
+ #admin .hero-row p{line-height:1.4}
+ #admin .workspace{border-radius:13px}
+ #admin .tfc-compact-toolbar{padding:7px!important}
+ #drawer .drawer-body{padding:10px 9px max(25px,env(safe-area-inset-bottom))}
+ #drawer .section.card,#drawer #lenderSubmissionCard,#drawer #auditCard{border-radius:15px}
+ #drawer .section-title{align-items:flex-start}
+ #drawer .summary-grid{gap:6px}
+ #drawer .summary-card{padding:10px 9px}
+ #drawer .drawer-head h2{line-height:1.14}
+ #drawer .lender-submit-card .lender-block{margin-top:14px}
+ #drawer .lender-history-row{gap:7px}
+ #drawer .tfc-doc-tab{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+ #admin .tablewrap tr,#tfcAdminRail nav button,
+ #drawer #adminDocumentFoldersCard .tfc-doc-tab,
+ #admin .tfc-search-toggle{transition:none!important}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-mobileheader5"></script>
-<script src="admin.js?v=20261215-mobileheader5"></script>
-<script src="admin-extensions.js?v=20261215-mobileheader5"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-polish6"></script>
+<script src="admin.js?v=20261215-polish6"></script>
+<script src="admin-extensions.js?v=20261215-polish6"></script>
 <script id="tfcHeaderMenuInteractions">
 (() => {
   const button=document.getElementById('tfcHeaderMenuToggle');
