@@ -843,11 +843,24 @@ html,body{max-width:100%;overflow-x:clip}
  #admin .tfc-compact-toolbar #filter{height:35px!important}
  #admin .tfc-compact-toolbar #clearFilters{height:35px!important}
 }
+/* Keep the application-file title proportional to the surrounding interface. */
+#drawer .drawer-head h2#dTitle{
+  font-size:clamp(17px,2.15vw,23px)!important;
+  line-height:1.25!important;
+  letter-spacing:0!important;
+  font-weight:400;
+  overflow-wrap:anywhere;
+  margin:5px 0 0;
+}
+#drawer .drawer-head .eyebrow{font-size:10px;letter-spacing:.12em}
+@media(max-width:760px){
+  #drawer .drawer-head h2#dTitle{font-size:clamp(16px,3.6vw,20px)!important;line-height:1.3!important}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-compact7"></script>
-<script src="admin.js?v=20261215-compact7"></script>
-<script src="admin-extensions.js?v=20261215-compact7"></script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-title8"></script>
+<script src="admin.js?v=20261215-title8"></script>
+<script src="admin-extensions.js?v=20261215-title8"></script>
 <script id="tfcHeaderMenuInteractions">
 (() => {
   const button=document.getElementById('tfcHeaderMenuToggle');
