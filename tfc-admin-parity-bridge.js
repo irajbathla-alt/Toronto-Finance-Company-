@@ -106,7 +106,8 @@ async function call(action,payload={}){
     const id=String(payload.documentId||"");
     if(!/^[0-9a-f-]{36}$/i.test(id))
       throw Error("Select a valid document.");
-    const r=await request("/documents/"+encodeURIComponent(id)+"/download");
+    const disposition=payload.preview===true?"?disposition=inline":"";
+    const r=await request("/documents/"+encodeURIComponent(id)+"/download"+disposition);
     return {ok:true,url:r.signed_url,expires_in_seconds:r.expires_in_seconds};
    }
    case "getDocuments":
@@ -115,7 +116,7 @@ async function call(action,payload={}){
     return {ok:true,data:r.documents.map(d=>({id:d.id,fileId:d.id,
      name:d.document_label||d.original_name,fileName:d.original_name,
      date:d.created_at,created:d.created_at,type:d.category,category:d.category,
-     size:d.size_bytes}))};
+     mimeType:d.mime_type||"",size:d.size_bytes}))};
    }
    case "adminGetAudit":{
     const r=await request("/applications/"+idFor(payload.applicationId)+"/history");
