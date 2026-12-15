@@ -228,7 +228,7 @@ try{
     fallback.textContent="Please wait…";
     fallback.classList.remove("ready");
     fallback.setAttribute("aria-disabled","true");
-    setTimeout(()=>window.location.replace("client-login-supabase-v2.html"),2500);
+    setTimeout(()=>window.location.replace("login.html"),2500);
   }else{
     await reload(user);
     const current=auth.currentUser;
