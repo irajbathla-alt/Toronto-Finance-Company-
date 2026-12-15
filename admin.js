@@ -122,7 +122,7 @@
       return `
       <tr>
         <td><strong>${appId}</strong><div class="subtle">${escapeHtml(formatDate(app.created))}</div></td>
-        <td><strong>${name}</strong><div class="subtle">${email}</div></td>
+        <td><strong>${name}</strong><div class="subtle">${email}</div><span class="tfc-mobile-status status ${statusClass(app.status)}">${status}</span></td>
         <td>${business}</td>
         <td><span class="status ${statusClass(app.status)}">${status}</span>${decision}</td>
         <td>${Number(app.statements || 0)}/${minimumStatements}</td>
