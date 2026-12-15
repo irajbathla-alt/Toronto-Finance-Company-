@@ -701,7 +701,7 @@
       <div class="lender-block">
         <div class="lender-block-head">
           <strong>Select Documents</strong>
-          <span class="subtle" id="documentCount">0 available</span>
+          <span class="subtle" id="lenderDocumentCount">0 available</span>
         </div>
         <div class="document-picker" id="documentPicker">
           <button class="document-picker-toggle" id="documentPickerToggle" type="button" aria-expanded="false">
@@ -864,7 +864,7 @@
       const time=item.createdAt?new Date(item.createdAt):null;
       const date=time&&!Number.isNaN(time.getTime())?
         time.toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';
-      meta.textContent=date+' · '+Number(item.documentCount||0)+' document(s)';
+      meta.textContent=date+' · '+Number(item.lenderDocumentCount||0)+' document(s)';
       info.append(title,meta);
       const status=String(item.status||'unknown').toLowerCase();
       const pill=document.createElement('span');
@@ -885,6 +885,7 @@
       if(!result?.ok)throw Error(result?.error||'Could not load submission history.');
       submissionHistory=Array.isArray(result.data)?result.data:[];
       renderSubmissionHistory();
+      renderLenders();
     }catch(error){
       if(sequence!==historyRequestSequence||ref!==currentApplicationId)return;
       if(host)host.textContent=error.message||'Could not load submission history.';
@@ -913,6 +914,7 @@
 
   function renderLenders() {
     const list = $('#lenderList');
+    const chosen=new Set([...document.querySelectorAll('[data-lender-choice]:checked')].map(input=>input.value));
     if (!list) return;
     list.replaceChildren();
     $('#lenderCount').textContent = lenders.length + ' saved';
@@ -932,6 +934,7 @@
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.value = lender.lenderId;
+      checkbox.checked=chosen.has(String(lender.lenderId));
       checkbox.dataset.lenderChoice = 'true';
       checkbox.onchange = () => {
         updateLenderPickerLabel();
@@ -945,6 +948,14 @@
       const detail = document.createElement('small');
       detail.textContent = [lender.contactName,lender.email].filter(Boolean).join(' · ');
       main.append(name,detail);
+      if(submissionHistory.some(entry=>
+        String(entry.lenderId)===String(lender.lenderId) &&
+        String(entry.status).toLowerCase()==='sent')){
+        const sent=document.createElement('small');
+        sent.className='lender-previously-sent';
+        sent.textContent='✓ Previously submitted for this application';
+        main.appendChild(sent);
+      }
 
       const actions = document.createElement('span');
       actions.className = 'lender-row-actions';
@@ -981,7 +992,7 @@
     const list = $('#lenderDocs');
     if (!list) return;
     list.replaceChildren();
-    if ($('#documentCount')) $('#documentCount').textContent = documents.length + ' available';
+    if ($('#lenderDocumentCount')) $('#lenderDocumentCount').textContent = documents.length + ' available';
 
     if (!documents.length) {
       const empty = document.createElement('div');
@@ -1251,7 +1262,7 @@
           : '';
         setStatus(
           '#lenderSendStatus',
-          `Sent successfully to ${names} with ${Number(result.documentCount || fileIds.length)} attachment(s).${failureNote}${attachmentNote}`,
+          `Sent successfully to ${names} with ${Number(result.lenderDocumentCount || fileIds.length)} attachment(s).${failureNote}${attachmentNote}`,
           failed.length ? '' : 'success'
         );
         const successfulIds = new Set(sent.map(item => String(item.id || '')));
