@@ -27,7 +27,7 @@
       applyButton.setAttribute('data-go', 'apply');
       applyButton.onclick = event => {
         event.preventDefault();
-        window.location.href = 'apply.html';
+        window.location.href = '/apply/';
       };
     }
   };
