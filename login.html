@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Client Login | Toronto Finance Company — Supabase v3</title>
@@ -410,7 +409,6 @@ const firebaseConfig={
   appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c"
 };
 
-const EXPECTED_BUILD="20261110-fb-debug-v8";
 const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
 const SESSION_KEY="tfc-stage-client-auth";
 const LEGACY_KEY="tfc-stage-current-application";
@@ -486,50 +484,6 @@ function requestId(){
   const bytes=new Uint8Array(24);
   crypto.getRandomValues(bytes);
   return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
-}
-function jsonp(action,payload={},timeout=20000){
-  return new Promise((resolve,reject)=>{
-    if(!API_URL) return reject(new Error("Secure application service is not configured."));
-    const callback="tfc_fb_login_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-    const script=document.createElement("script");
-    const params=new URLSearchParams({action,callback,_:String(Date.now())});
-    Object.entries(payload).forEach(([key,value])=>{
-      if(value!==undefined&&value!==null) params.set(key,String(value));
-    });
-    const timer=setTimeout(()=>{cleanup();reject(new Error("Secure application service timed out."))},timeout);
-    function cleanup(){
-      clearTimeout(timer);
-      try{delete window[callback]}catch(_){window[callback]=undefined}
-      script.remove();
-    }
-    window[callback]=data=>{cleanup();resolve(data)};
-    script.onerror=()=>{cleanup();reject(new Error("Secure application service could not be reached."))};
-    script.src=API_URL+"?"+params.toString();
-    document.head.appendChild(script);
-  });
-}
-// Warm Apps Script while the client is entering credentials so login can complete faster.
-jsonp("firebaseTestHealth",{},5000).catch(()=>{});
-
-async function preflight(){
-  let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
-    try{
-      const health=await jsonp("firebaseTestHealth",{},12000);
-      if(!health?.ok) throw new Error(health?.error||"Secure application service is unavailable.");
-      if(health.build!==EXPECTED_BUILD){
-        throw new Error("The Apps Script deployment is not the latest Firebase test build. Redeploy the existing Apps Script, then try again.");
-      }
-      if(!health.applicationsReady){
-        throw new Error("The existing Applications sheet could not be reached by Apps Script.");
-      }
-      return health;
-    }catch(error){
-      lastError=error;
-      if(attempt<2) await new Promise(resolve=>setTimeout(resolve,900));
-    }
-  }
-  throw lastError||new Error("Secure application service is temporarily unavailable.");
 }
 async function bridgeLogin(firebaseIdToken,profile=null){
   const headers={"Authorization":"Bearer "+firebaseIdToken};
