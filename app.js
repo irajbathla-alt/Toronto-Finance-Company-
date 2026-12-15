@@ -114,7 +114,7 @@ function wire() {
     element.onclick = () => {
       const destination = element.dataset.go;
       if (destination === 'apply') window.location.href = '/apply/';
-      else if (destination === 'dashboard') window.location.href = 'login.html';
+      else if (destination === 'dashboard') window.location.href = '/login/';
       else landing();
     };
   });
