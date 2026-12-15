@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="/">
+<link rel="canonical" href="https://torontofinancecompany.com/login/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Client Login | Toronto Finance Company — Supabase v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+.candidate-login-screen{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:auto;
+  background:
+    radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+    linear-gradient(180deg,#f8f1e7 0%,#f4eadc 100%);
+  color:#17130f;
+}
+.candidate-login-top{
+  height:68px;
+  padding:0 5vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  border-bottom:1px solid rgba(23,19,15,.13);
+  background:rgba(248,241,231,.96);
+  backdrop-filter:blur(8px);
+}
+.candidate-login-brand{
+  font-family:"Cormorant Garamond",serif;
+  font-weight:300;
+  text-transform:uppercase;
+  font-size:24px;
+  line-height:1;
+}
+.candidate-login-tag{
+  margin-top:5px;
+  color:#9b763f;
+  font-size:7px;
+  font-weight:600;
+  letter-spacing:.20em;
+  text-transform:uppercase;
+}
+.candidate-login-secure{
+  padding:8px 12px;
+  border:1px solid rgba(23,19,15,.12);
+  border-radius:999px;
+  background:rgba(255,255,255,.48);
+  color:#786f65;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.candidate-login-stage{
+  width:min(440px,92vw);
+  margin:72px auto 48px;
+}
+.candidate-login{
+  position:relative;
+  overflow:hidden;
+  padding:30px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid rgba(23,19,15,.06);
+  box-shadow:0 22px 60px rgba(0,0,0,.12);
+}
+.candidate-login-eyebrow{
+  margin-bottom:9px;
+  color:#c6964e;
+  text-align:center;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+}
+.candidate-login h1{
+  margin:0 0 8px;
+  text-align:center;
+  font-family:"Cormorant Garamond",serif;
+  font-size:38px;
+  line-height:1;
+  font-weight:400;
+  text-transform:uppercase;
+}
+.candidate-login>p{
+  margin:0;
+  text-align:center;
+  color:#786f65;
+  font-size:13px;
+  line-height:1.6;
+}
+.candidate-field{margin-top:16px}
+.candidate-field label{
+  display:block;
+  margin-bottom:7px;
+  font-size:10px;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.candidate-field input{
+  width:100%;
+  padding:13px;
+  border:1px solid #d4c8bb;
+  border-radius:7px;
+  background:#fbf7f0;
+  color:#17130f;
+  outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.candidate-field input:focus{
+  border-color:#c6964e;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(198,150,78,.10);
+}
+.candidate-login-button{
+  width:100%;
+  margin-top:20px;
+  border:0;
+  border-radius:999px;
+  padding:14px;
+  background:#17130f;
+  color:#fff;
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:.12em;
+  cursor:pointer;
+}
+.candidate-login-button:disabled{opacity:.55;cursor:not-allowed}
+.firebase-login-divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:18px 0 12px;
+  color:#9a8f82;
+  font-size:8px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.firebase-login-divider:before,.firebase-login-divider:after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:rgba(23,19,15,.12);
+}
+.google-login-button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:1px solid rgba(23,19,15,.14);
+  border-radius:999px;
+  padding:13px 16px;
+  background:#fff;
+  color:#17130f;
+  text-transform:uppercase;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.10em;
+  cursor:pointer;
+}
+.google-login-button:disabled{opacity:.55;cursor:not-allowed}
+.google-login-button{
+  box-shadow:0 8px 24px rgba(20,16,10,.06);
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.google-login-button:hover{
+  background:#fff;
+  transform:translateY(-1px);
+  box-shadow:0 12px 30px rgba(20,16,10,.09);
+}
+.google-login-mark{width:18px;height:18px;display:block}
+.candidate-login-message{
+  min-height:18px;
+  margin-top:12px;
+  color:#a13f33;
+  font-size:12px;
+  line-height:1.6;
+  text-align:center;
+}
+.candidate-login-message.success{color:#2f855a}
+.candidate-login-foot{
+  margin-top:16px;
+  text-align:center;
+  color:#8b8176;
+  font-size:9px;
+  line-height:1.6;
+}
+@media(max-width:760px){
+  .candidate-login-top{height:62px;padding:0 18px}
+  .candidate-login-brand{font-size:19px}
+  .candidate-login-tag{font-size:5.8px;letter-spacing:.16em}
+  .candidate-login-secure{font-size:6px;padding:7px 8px}
+  .candidate-login-stage{margin:34px auto 30px}
+  .candidate-login{padding:24px 20px}
+  .candidate-login h1{font-size:31px}
+}
+
+
+.google-inline-loading{
+  display:none;
+  width:100%;
+  margin-top:12px;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+}
+.google-inline-loading.show{display:flex}
+.google-inline-track{
+  position:relative;
+  width:min(240px,72vw);
+  height:4px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(64,107,138,.16);
+}
+.google-inline-track::after{
+  content:"";
+  position:absolute;
+  top:0;bottom:0;
+  width:42%;
+  border-radius:999px;
+  background:#406b8a;
+  animation:tfcGoogleInlineLoad 1.05s ease-in-out infinite;
+}
+.google-inline-label{
+  color:#6f665d;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+}
+@keyframes tfcGoogleInlineLoad{
+  0%{left:-42%}
+  55%{left:58%}
+  100%{left:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .google-inline-track::after{animation:none;left:29%}
+}
+
+.no-account-modal{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  border-radius:14px;
+  background:rgba(18,14,10,.42);
+  backdrop-filter:blur(5px);
+}
+.no-account-modal.show{display:flex}
+.no-account-card{
+  width:min(390px,92vw);
+  border-radius:20px;
+  padding:28px 24px 22px;
+  background:#fffaf2;
+  border:1px solid rgba(185,137,63,.24);
+  box-shadow:0 28px 80px rgba(0,0,0,.26);
+  text-align:center;
+}
+.no-account-card h2{
+  margin:0 0 10px;
+  font-family:"Cormorant Garamond",serif;
+  font-size:30px;
+  font-weight:400;
+}
+.no-account-card p{
+  margin:0 auto 20px;
+  max-width:320px;
+  color:#786f65;
+  font-size:12px;
+  line-height:1.6;
+}
+.no-account-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+}
+.no-account-actions button{
+  width:min(230px,100%);
+  border-radius:999px;
+  padding:11px 18px;
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.no-account-primary{border:0;background:#17130f;color:#fff}
+.no-account-secondary{border:1px solid rgba(23,19,15,.14);background:#fff;color:#17130f}
+
+/* Transition the successful login into the original branded portal loader. */
+.tfc-login-handoff{
+ position:fixed;inset:0;z-index:1000;
+ display:grid;place-items:center;
+ background:radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+ linear-gradient(180deg,#f8f1e7,#f4eadc);
+ opacity:0;pointer-events:none;
+ transition:opacity .26s ease;
+}
+.tfc-login-handoff.show{opacity:1;pointer-events:all}
+.tfc-login-handoff .inner{text-align:center;padding:24px;transform:translateY(6px);transition:transform .32s ease}
+.tfc-login-handoff.show .inner{transform:translateY(0)}
+.tfc-login-handoff .brand{font:300 29px/1.1 "Cormorant Garamond",Georgia,serif;text-transform:uppercase;color:#17130f}
+.tfc-login-handoff .message{font:600 10px/1.7 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#786f65;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.tfc-login-handoff,.tfc-login-handoff .inner{transition:none}}
+</style>
+<link rel="stylesheet" href="tap-highlight.css?v=20261126">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta name="tfc-build" content="client-auto-enrollment-v2-20261212">
+</head>
+<body>
+<div class="tfc-login-handoff" id="tfcLoginHandoff" aria-live="polite" aria-hidden="true">
+ <div class="inner"><div class="brand">Toronto Finance Company</div>
+ <div class="message">Opening your secure client portal…</div></div>
+</div>
+<section class="candidate-login-screen" id="candidateLogin">
+  <header class="candidate-login-top">
+    <div>
+      <div class="candidate-login-brand">Toronto Finance Company</div>
+      <div class="candidate-login-tag">Business Financing Solutions</div>
+    </div>
+    <div class="candidate-login-secure">Secure Client Portal</div>
+  </header>
+
+  <div class="candidate-login-stage">
+    <div class="candidate-login">
+      <div class="candidate-login-eyebrow">Welcome Back</div>
+      <h1>Client Login</h1>
+      <p>Use the same email address and password used to create your Toronto Finance Company account.</p>
+
+      <div class="candidate-field">
+        <label for="candidateEmail">Email Address</label>
+        <input id="candidateEmail" type="email" autocomplete="email">
+      </div>
+      <div class="candidate-field">
+        <label for="candidatePassword">Password</label>
+        <input id="candidatePassword" type="password" autocomplete="current-password">
+      </div>
+      <button class="candidate-login-button" id="candidateLoginBtn" type="button">Log In</button>
+      <div class="firebase-login-divider"><span>or</span></div>
+      <button class="google-login-button" id="googleLoginBtn" type="button">
+        <svg class="google-login-mark" viewBox="0 0 18 18" aria-hidden="true">
+          <path fill="#4285F4" d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.703-1.568 2.684-3.878 2.684-6.614Z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.468-.806 5.956-2.181l-2.91-2.258c-.806.54-1.835.859-3.046.859-2.344 0-4.328-1.584-5.037-3.711H.956v2.332A9 9 0 0 0 9 18Z"/>
+          <path fill="#FBBC05" d="M3.963 10.709A5.42 5.42 0 0 1 3.682 9c0-.593.102-1.169.281-1.709V4.959H.956A9 9 0 0 0 0 9c0 1.451.347 2.824.956 4.041l3.007-2.332Z"/>
+          <path fill="#EA4335" d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.464.892 11.426 0 9 0A9 9 0 0 0 .956 4.959l3.007 2.332C4.672 5.164 6.656 3.58 9 3.58Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="google-inline-loading" id="googleInlineLoading" role="status" aria-live="polite" aria-label="Loading">
+        <div class="google-inline-track"></div>
+        <div class="google-inline-label">Loading</div>
+      </div>
+      <div class="candidate-login-message" id="candidateLoginMsg" role="status" aria-live="polite"></div>
+
+      <div class="no-account-modal" id="noAccountModal" role="dialog" aria-modal="true" aria-labelledby="noAccountTitle">
+  <div class="no-account-card">
+    <h2 id="noAccountTitle">Create Your Account</h2>
+    <p>We couldn’t find a Toronto Finance Company client account for this email. Please create your account first, then return to Client Login.</p>
+    <div class="no-account-actions">
+      <button class="no-account-primary" id="goCreateAccount" type="button">Create Account</button>
+      <button class="no-account-secondary" id="closeNoAccount" type="button">Back to Login</button>
+    </div>
+  </div>
+</div>
+    </div>
+    <div class="candidate-login-foot">Toronto Finance Company · Secure business financing client access</div>
+  </div>
+</section>
+
+
+<script src="crm-config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut,
+  reload,
+  setPersistence,
+  browserSessionPersistence
+} from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyAXIObBDa-i8W_wAUtt43FXracH7ezPhlA",
+  authDomain:"toronto-finance-company-auth.firebaseapp.com",
+  projectId:"toronto-finance-company-auth",
+  storageBucket:"toronto-finance-company-auth.firebasestorage.app",
+  messagingSenderId:"494379883061",
+  appId:"1:494379883061:web:54acfe2bc5b27f8fa36f7c"
+};
+
+const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
+const EMAIL_VERIFY_PROFILE_KEY="tfc-email-verification-profile";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+await setPersistence(auth,browserSessionPersistence);
+auth.useDeviceLanguage();
+
+const googleProvider=new GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+
+const email=document.getElementById("candidateEmail");
+const password=document.getElementById("candidatePassword");
+const button=document.getElementById("candidateLoginBtn");
+const googleButton=document.getElementById("googleLoginBtn");
+const message=document.getElementById("candidateLoginMsg");
+const buttons=[button,googleButton];
+const noAccountModal=document.getElementById("noAccountModal");
+const goCreateAccount=document.getElementById("goCreateAccount");
+const closeNoAccount=document.getElementById("closeNoAccount");
+
+const googleInlineLoading=document.getElementById("googleInlineLoading");
+function showGoogleLoading(){
+  if(googleInlineLoading) googleInlineLoading.classList.add("show");
+}
+function hideGoogleLoading(){
+  if(googleInlineLoading) googleInlineLoading.classList.remove("show");
+}
+
+function setBusy(value){
+  buttons.forEach(item=>item.disabled=value);
+}
+function setMessage(text,success=false){
+  message.textContent=text;
+  message.className="candidate-login-message"+(success?" success":"");
+}
+function isNoLinkedTfcAccount(error){
+  const text=String(error?.message||error||"");
+  return /No Toronto Finance Company application is linked|No Toronto Finance Company client account|not linked to this verified account/i.test(text);
+}
+function openNoAccountModal(){
+  if(noAccountModal) noAccountModal.classList.add("show");
+}
+function closeNoAccountModal(){
+  if(noAccountModal) noAccountModal.classList.remove("show");
+}
+goCreateAccount?.addEventListener("click",()=>window.location.href="/apply/");
+closeNoAccount?.addEventListener("click",closeNoAccountModal);
+noAccountModal?.addEventListener("click",event=>{
+  if(event.target===noAccountModal) closeNoAccountModal();
+});
+
+function friendlyError(error){
+  const code=String(error?.code||"");
+  const known={
+    "auth/invalid-email":"Please enter a valid email address.",
+    "auth/invalid-credential":"The email or password is incorrect.",
+    "auth/account-exists-with-different-credential":"This email already has a Toronto Finance Company login under another sign-in method. Use that method first so we can keep both sign-ins tied to the same client file.",
+    "auth/user-disabled":"This account has been disabled.",
+    "auth/too-many-requests":"Too many sign-in attempts. Please try again later.",
+    "auth/operation-not-allowed":"This sign-in method is not enabled yet.",
+    "auth/popup-closed-by-user":"Google sign-in was closed before it finished.",
+    "auth/popup-blocked":"Your browser blocked the Google popup. Redirecting to Google sign-in.",
+    "auth/unauthorized-domain":"This domain is not authorized for Google sign-in in Firebase.",
+    "auth/network-request-failed":"The secure login service could not be reached."
+  };
+  return known[code]||error?.message||"Login failed. Please try again.";
+}
+function requestId(){
+  if(globalThis.crypto?.randomUUID) return crypto.randomUUID().replace(/-/g,"");
+  const bytes=new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function bridgeLogin(firebaseIdToken,profile=null){
+  const headers={"Authorization":"Bearer "+firebaseIdToken};
+  const gate=await fetch(API_URL+"/admin/status",{headers,cache:"no-store"});
+  const check=await gate.json();
+  if(!gate.ok||!check.ok)throw new Error(check.error||"Could not verify the secure TFC account.");
+  if(check.admin===true)return {ok:true,admin:true};
+  const list=async()=>{
+    const response=await fetch(API_URL+"/applications",{headers,cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.ok)
+      throw new Error(result.error||"Could not load the TFC client account.");
+    return result.applications||[];
+  };
+  let apps=await list();
+  if(!apps.length){
+    const response=await fetch(API_URL+"/session/ensure-client",{
+      method:"POST",cache:"no-store",
+      headers:{...headers,"Content-Type":"application/json"},
+      body:JSON.stringify({display_name:profile?.name||auth.currentUser?.displayName||""})
+    });
+    const created=await response.json();
+    if(!response.ok||!created.ok)
+      throw new Error(created.error||"Could not initialize your TFC client account.");
+    apps=await list();
+  }
+  const app=apps[0];
+  if(!app)throw new Error("Your secure client account could not be opened.");
+  return {ok:true,admin:false,data:{
+    applicationId:app.application_ref,
+    name:app.client_name,email:auth.currentUser?.email||"",
+    business:app.business_name||"",phone:app.phone||"",status:app.status||"Account Created",
+    created:app.created_at,requested:app.requested_amount||0,
+    statements:0,signatureConfirmed:false
+  }};
+}
+function savePortalSession(data){
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify({
+    applicationId:data.applicationId,
+    email:data.email||"",
+    authenticatedAt:new Date().toISOString(),
+    authMode:"firebase-test"
+  }));
+  localStorage.setItem(LEGACY_KEY,JSON.stringify(data));
+}
+async function completeLogin(user){
+  const current=user||auth.currentUser;
+  if(!current) throw new Error("Your secure session ended. Please sign in again.");
+  if(!current.emailVerified) throw new Error("Please verify your email address before signing in.");
+
+  // The user has just authenticated, so this token is already fresh.
+  // Apps Script still verifies it server-side before returning any TFC file.
+  const token=await current.getIdToken();
+  let localProfile=null;
+  try{
+    const stored=localStorage.getItem(EMAIL_VERIFY_PROFILE_KEY);
+    const parsed=stored?JSON.parse(stored):null;
+    if(parsed&&String(parsed.email||"").trim().toLowerCase()===String(current.email||"").trim().toLowerCase()){
+      localProfile={name:String(parsed.name||""),phone:String(parsed.phone||"")};
+    }
+  }catch(_){}
+  let result;
+  try{
+    result=await bridgeLogin(token,localProfile);
+  }catch(firstError){
+    const message=String(firstError?.message||firstError||"");
+    if(/taking longer|timed out|could not be reached|not linked to this verified account/i.test(message)){
+      await new Promise(resolve=>setTimeout(resolve,700));
+      result=await bridgeLogin(await current.getIdToken(true),localProfile);
+    }else{
+      throw firstError;
+    }
+  }
+  if(result.admin===true)return result;
+  savePortalSession(result.data);
+  localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
+  return result;
+}
+async function finishAndOpen(user,providerLabel){
+  const result=await completeLogin(user);
+  if(result.admin===true){
+    setMessage("Administrator verified. Opening your TFC Admin Portal...",true);
+    window.location.replace("/admin.html");
+    return result;
+  }
+  if(/google/i.test(providerLabel)){
+    if(!result.data?.business?.trim()||
+      String(result.data?.phone||"").replace(/[^0-9]/g,"").length<7){
+      sessionStorage.setItem('tfc-stage-google-profile-required',result.data.applicationId);
+    }else sessionStorage.removeItem('tfc-stage-google-profile-required');
+  }else sessionStorage.removeItem('tfc-stage-google-profile-required');
+  setMessage(providerLabel+" successful. Opening your secure client portal...",true);
+  const handoff=document.getElementById("tfcLoginHandoff");
+  handoff.setAttribute("aria-hidden","false");
+  handoff.classList.add("show");
+  // Keep the handoff brief and visually continuous with the next page's
+  // identical branded loader. No extra client fetch or login step.
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    await new Promise(resolve=>setTimeout(resolve,180));
+  }
+  window.location.replace("/client-dashboard.html");
+  return result;
+}
+
+async function emailLogin(){
+  const loginEmail=email.value.trim().toLowerCase();
+  const loginPassword=password.value;
+
+  if(!/^\S+@\S+\.\S+$/.test(loginEmail)){
+    setMessage("Please enter a valid email address.");
+    return;
+  }
+  if(!loginPassword){
+    setMessage("Please enter your password.");
+    return;
+  }
+
+  setBusy(true);
+  button.textContent="Signing In...";
+  setMessage("Checking your secure account...");
+  showGoogleLoading();
+
+  try{
+    const credential=await signInWithEmailAndPassword(auth,loginEmail,loginPassword);
+    password.value="";
+    await finishAndOpen(credential.user,"Login");
+  }catch(error){
+    hideGoogleLoading();
+    try{if(auth.currentUser) await signOut(auth)}catch(_){}
+    if(isNoLinkedTfcAccount(error)){
+      setMessage("");
+      openNoAccountModal();
+    }else{
+      setMessage(friendlyError(error));
+    }
+  }finally{
+    setBusy(false);
+    button.textContent="Log In";
+  }
+}
+
+async function googleLogin(){
+  setBusy(true);
+  setMessage("");
+  showGoogleLoading();
+
+  try{
+    try{
+      const credential=await signInWithPopup(auth,googleProvider);
+      email.value=credential.user.email||"";
+      await finishAndOpen(credential.user,"Google sign-in");
+    }catch(error){
+      const code=String(error?.code||"");
+      if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"){
+        showGoogleLoading();
+        await signInWithRedirect(auth,googleProvider);
+        return;
+      }
+      throw error;
+    }
+  }catch(error){
+    hideGoogleLoading();
+    try{if(auth.currentUser) await signOut(auth)}catch(_){}
+    if(isNoLinkedTfcAccount(error)){
+      setMessage("");
+      openNoAccountModal();
+    }else{
+      setMessage(friendlyError(error));
+    }
+  }finally{
+    setBusy(false);
+  }
+}
+
+button.addEventListener("click",emailLogin);
+googleButton.addEventListener("click",googleLogin);
+password.addEventListener("keydown",event=>{
+  if(event.key==="Enter") emailLogin();
+});
+
+try{
+  const redirected=await getRedirectResult(auth);
+  if(redirected){
+    setBusy(true);
+    showGoogleLoading();
+    email.value=redirected.user.email||"";
+    await finishAndOpen(redirected.user,"Google sign-in");
+  }else{
+    hideGoogleLoading();
+  }
+}catch(error){
+  hideGoogleLoading();
+  try{if(auth.currentUser) await signOut(auth)}catch(_){}
+  setMessage(friendlyError(error));
+  setBusy(false);
+}
+</script>
+</body>
+</html>
