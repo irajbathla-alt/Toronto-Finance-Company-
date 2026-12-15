@@ -526,11 +526,43 @@ html,body{max-width:100%;overflow-x:clip}
  #drawer .client-update-card .drawer-buttons{grid-template-columns:1fr!important}
  #drawer .client-update-card .drawer-buttons .btn{font-size:10px}
 }
+/* Ensure the application workspace occupies the full visible screen on
+   tablets, landscape phones and compact laptops; no half-screen drawer. */
+#drawer{height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden}
+#drawer .drawer-body{width:100%;min-width:0}
+#drawer .drawer-body>*{max-width:100%}
+#drawer .lender-compose textarea{width:100%;min-width:0;max-width:100%;resize:vertical}
+#drawer #lenderSubmissionMount{width:100%;min-width:0}
+#drawer #lenderSubmissionCard{width:100%;min-width:0}
+@media(max-width:1200px){
+ #drawer{left:0!important;right:0!important;width:100vw!important;max-width:100vw!important;
+  border-radius:0;box-shadow:none;transform:translateX(101%);overflow-x:hidden}
+ #drawer.show{transform:translateX(0)}
+ #drawer .drawer-body{max-width:960px;margin:0 auto;padding:clamp(10px,2vw,22px)}
+ #drawer .drawer-head{padding:12px clamp(12px,2.5vw,24px);width:100%}
+ #drawer .drawer-head h2{font-size:clamp(20px,3vw,28px)}
+}
+@media(max-width:600px){
+ #drawer .drawer-body{max-width:100%;padding:10px}
+ #drawer .drawer-head{padding:12px 11px}
+ #drawer .drawer-head h2{font-size:clamp(18px,5.4vw,23px)}
+ #drawer .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #drawer .summary-card{padding:10px}
+ #drawer .summary-card strong{font-size:11px}
+ #drawer #lenderSubmissionCard{padding:12px}
+ #drawer .lender-compose textarea{min-height:110px}
+ #drawer .lender-send-actions .btn{max-width:100%}
+ #drawer .lender-history-row{flex-wrap:wrap}
+ #drawer .lender-history-state{max-width:100%}
+ #drawer .audit-toggle-title h3{font-size:21px}
+ #drawer .client-update-card .drawer-buttons{grid-template-columns:1fr!important}
+ #drawer .client-update-card .drawer-buttons .btn{font-size:11px!important;padding:10px 12px!important}
+}
 </style>
 <script src="crm-config.js"></script>
-<script src="tfc-admin-parity-bridge.js?v=20261215-responsive1"></script>
-<script src="admin.js?v=20261215-responsive1"></script>
-<script src="admin-extensions.js?v=20261215-responsive1"></script><script>
+<script src="tfc-admin-parity-bridge.js?v=20261215-fit2"></script>
+<script src="admin.js?v=20261215-fit2"></script>
+<script src="admin-extensions.js?v=20261215-fit2"></script><script>
 document.getElementById('lenderJump')?.addEventListener('click',()=>{
   const panel=document.getElementById('lenderSubmissionCard');
   if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}
