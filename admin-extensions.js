@@ -83,7 +83,7 @@
       if (status) {
         if (notification.sent) {
           status.className = 'notice success';
-          status.textContent = 'Message sent to the client portal and email notification sent.';
+          status.textContent = 'Message saved to the client portal. Email accepted for delivery.';
         } else {
           status.className = 'notice error';
           status.textContent = 'Message saved to the client portal, but the email could not be sent' +
