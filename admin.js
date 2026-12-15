@@ -819,7 +819,7 @@
       if (notifyClient) {
         if (result.notification?.sent) {
           $('#saveMsg').className = 'notice success client-update-save-msg';
-          $('#saveMsg').textContent = 'Saved successfully. Email update sent to the client.';
+          $('#saveMsg').textContent = 'Saved successfully. Email accepted for delivery to the client.';
           toast('Client update saved & emailed');
         } else if (result.notification?.attempted) {
           $('#saveMsg').className = 'notice error client-update-save-msg';
