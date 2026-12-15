@@ -654,6 +654,18 @@ function promptGoogleBusinessDetails(){
     form.addEventListener('submit',submit);
   });
 }
+// A returning Google user must not repeat onboarding or change the CRM profile.
+// The verified Firebase UID determines ownership; never use a typed email to look up a file.
+async function existingGoogleApplication(user){
+  const token=await user.getIdToken();
+  const response=await fetch(API_URL+"/applications",{
+    method:"GET",cache:"no-store",headers:{"Authorization":"Bearer "+token}
+  });
+  const result=await response.json();
+  if(!response.ok||result.ok!==true)
+    throw new Error(result.error||"Could not check your existing TFC account.");
+  return Array.isArray(result.applications)?result.applications[0]||null:null;
+}
 async function completeGoogleCredential(credential){
   showGoogleLoading();
   const user=credential.user;
@@ -661,8 +673,22 @@ async function completeGoogleCredential(credential){
   const googleName=String(user.displayName||'').trim();
   if(!googleEmail||!googleName)
     throw new Error('Google did not return your name and email. Please choose a Google account with a name.');
+  const existing=await existingGoogleApplication(user);
+  if(existing){
+    // Existing application: no profile popup, no create request and no overwrites.
+    const session={
+      applicationId:existing.application_ref,
+      email:googleEmail,name:existing.client_name||googleName,
+      business:existing.business_name||"",phone:"",
+      status:existing.status||"Account Created"
+    };
+    savePortalSession(session);
+    show('Welcome Back','Your existing Toronto Finance Company account was found. Opening your client portal...','good');
+    openClientDashboard();
+    return;
+  }
+  // Only first-time Google clients provide company and phone details.
   const details=await promptGoogleBusinessDetails();
-  // Google identity, not form inputs, supplies the CRM personal name.
   const synced=await syncUser(user,{name:googleName,business:details.business,phone:details.phone});
   savePortalSession(synced.data);
   show('Account Created',successText(synced,googleEmail)+' Opening your client application...','good');
