@@ -2809,14 +2809,11 @@ button,input{font:inherit}
 
       <section class="panel show" id="signPanel">
         <h3>Toronto Finance Company Application</h3>
-        <p id="flowSignCopy">Complete and sign your Toronto Finance Company business financing application securely through Adobe.</p>
-        <div class="adobe">
-          <iframe
-            src="https://na4.documents.adobe.com/public/esignWidget?wid=CBFCIBAA3AAABLblqZhAnqjopKPPoN1QIkSjStJUCs-Ve6rjdHrEPhpbLmobYPxjFhDPyBUdS9egKOSZWeAI*&hosted=false"
-            title="Toronto Finance Company Business Financing Application"
-            loading="lazy"></iframe>
+        <p id="flowSignCopy">Complete and sign your business financing application securely in the Toronto Finance Company Client Portal.</p>
+        <div style="display:flex;justify-content:center;padding:32px 12px 24px">
+          <button id="launchTfcElectronicApplication" class="crm-primary-action" type="button">Open Secure Application</button>
         </div>
-        <div class="sign-next-note">After signing above, complete Step 2: Confirm Submission. Step 3 will then unlock for your bank statements.</div>
+        <div class="sign-next-note">After signing your electronic application, continue to upload bank statements.</div>
       </section>
 
       <section class="panel" id="uploadPanel">
@@ -4203,7 +4200,7 @@ function openApplicationFlow(){
   flowEyebrow.textContent='Toronto Finance Company Route';
   flowTitle.textContent='Complete your application.';
   flowIntro.textContent='Follow the three steps below to complete your Toronto Finance Company application.';
-  flowSignCopy.textContent='Complete and sign your Toronto Finance Company business financing application securely through Adobe.';
+  flowSignCopy.textContent='Complete and sign your business financing application securely in the Toronto Finance Company Client Portal.';
   flowUploadCopy.textContent='Choose recent monthly business bank statements in PDF format. Uploaded statements are saved to your secure client file.';
   tfcFlow.classList.add('show');
   showTask('sign');
@@ -4214,6 +4211,7 @@ function openTfcFlow(){
 }
 closeTfc.addEventListener('click',closeTfcFlow);
 taskSign.addEventListener('click',()=>openTfcElectronicApplication());
+document.getElementById('launchTfcElectronicApplication').addEventListener('click',()=>openTfcElectronicApplication());
 taskUpload.addEventListener('click',()=>showTask('upload'));
 
 function refreshTfcFlowState(){
@@ -4434,7 +4432,10 @@ function showCandidatePortal(data){
           const clean=new URL(location.href);
           clean.searchParams.delete('apply');
           history.replaceState(null,'',clean.pathname+clean.search+clean.hash);
-          openApplicationFlow();
+          // New applicants use the current in-portal e-signature workflow.
+          // Never reveal the retired Adobe embedded form on entry.
+          if(typeof window.openTfcElectronicApplication==='function')
+            window.openTfcElectronicApplication();
         }
       };
       if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
