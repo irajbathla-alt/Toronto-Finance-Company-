@@ -157,8 +157,8 @@
     card.className = 'section card doc-activity-card';
     card.innerHTML = `
       <div class="doc-activity-head">
-        <div><div class="eyebrow">Live From Google Drive</div><h3>Document Activity</h3></div>
-        <button class="doc-activity-refresh" id="docActivityRefresh">Check Drive</button>
+        <div><div class="eyebrow">Secure Client Storage</div><h3>Document Activity</h3></div>
+        <button class="doc-activity-refresh" id="docActivityRefresh">Refresh Documents</button>
       </div>
       <div class="doc-activity-grid">
         <div class="doc-segment" id="docSegBank"><span>Bank Statements</span><strong id="docCountBank">0</strong><small id="docStateBank">Waiting</small></div>
@@ -166,7 +166,7 @@
         <div class="doc-segment" id="docSegFinancial"><span>Financial Statements</span><strong id="docCountFinancial">0</strong><small id="docStateFinancial">Waiting</small></div>
         <div class="doc-segment" id="docSegOther"><span>Other Documents</span><strong id="docCountOther">0</strong><small id="docStateOther">Waiting</small></div>
       </div>
-      <div class="doc-activity-sync" id="docActivitySync">Open a client file to check Drive.</div>
+      <div class="doc-activity-sync" id="docActivitySync">Open a client file to view documents.</div>
     `;
     summary.insertAdjacentElement('afterend', card);
     $('#docActivityRefresh').onclick = () => refreshDocuments(true);
@@ -207,7 +207,7 @@
     Object.entries(counts).forEach(([key, count]) => setSegment(key, count));
     const total = docs.length;
     const sync = $('#docActivitySync');
-    if (sync) sync.textContent = `${total} document${total === 1 ? '' : 's'} found in Drive · checked ${new Date().toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' })}`;
+    if (sync) sync.textContent = `${total} document${total === 1 ? '' : 's'} in secure storage · checked ${new Date().toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' })}`;
   }
 
   async function refreshDocuments(showFeedback = false) {
@@ -227,25 +227,25 @@
       button.disabled = true;
       button.textContent = 'Checking…';
     }
-    if (showFeedback && $('#docActivitySync')) $('#docActivitySync').textContent = 'Checking the client’s Google Drive folders…';
+    if (showFeedback && $('#docActivitySync')) $('#docActivitySync').textContent = 'Checking the client’s secure document folders…';
 
     try {
       const result = await jsonp('getDocuments', {
         applicationId:requestApplicationId,
         adminToken:String(sessionStorage.getItem('tfc-admin-stage-token') || '').trim()
       });
-      if (!result?.ok) throw new Error(result?.error || 'Drive documents could not be loaded.');
+      if (!result?.ok) throw new Error(result?.error || 'Client documents could not be loaded.');
       if (currentApplicationId !== requestApplicationId) return;
       renderDocuments(result.data || []);
     } catch (error) {
       if (currentApplicationId === requestApplicationId && $('#docActivitySync')) {
-        $('#docActivitySync').textContent = error.message || 'Drive check could not be completed.';
+        $('#docActivitySync').textContent = error.message || 'Document refresh could not be completed.';
       }
     } finally {
       requestRunning = false;
       if (button) {
         button.disabled = false;
-        button.textContent = 'Check Drive';
+        button.textContent = 'Refresh Documents';
       }
       if (refreshPending) {
         refreshPending = false;
@@ -262,7 +262,7 @@
     ensureUi();
     if (changed) {
       ['bank','id','financial','other'].forEach(key => setSegment(key, 0));
-      if ($('#docActivitySync')) $('#docActivitySync').textContent = 'Checking the client’s Google Drive folders…';
+      if ($('#docActivitySync')) $('#docActivitySync').textContent = 'Checking the client’s secure document folders…';
     }
     setTimeout(() => refreshDocuments(false), 250);
     if (refreshTimer) clearInterval(refreshTimer);
