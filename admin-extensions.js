@@ -658,7 +658,7 @@
     `;
     document.head.appendChild(style);
 
-    const documentsSection = $('#documents')?.closest('.section');
+    const documentsSection = $('#adminDocumentFoldersCard');
     if (!documentsSection) return;
 
     const card = document.createElement('section');
