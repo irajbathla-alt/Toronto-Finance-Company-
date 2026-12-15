@@ -626,7 +626,66 @@ html,body{max-width:100%;overflow-x:clip}
 <script src="crm-config.js"></script>
 <script src="tfc-admin-parity-bridge.js?v=20261215-vfclayout1"></script>
 <script src="admin.js?v=20261215-vfclayout1"></script>
-<script src="admin-extensions.js?v=20261215-vfclayout1"></script><script>
+<script src="admin-extensions.js?v=20261215-vfclayout1"></script>
+<script id="tfcVfcAdminNavigation">
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const ids=['tfcRailDashboard','tfcRailApplications','tfcRailFiles','tfcRailMessages'];
+  const overview=$('tfcApplicationsDialog');
+  const files=$('rows')?.closest('.workspace');
+  const setCurrent=id=>{
+    for(const name of ids){
+      const button=$(name);
+      if(!button)continue;
+      if(name===id)button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+  };
+  const gotoFiles=()=>{
+    if(overview?.open)overview.close();
+    setCurrent('tfcRailFiles');
+    files?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  $('tfcRailDashboard')?.addEventListener('click',()=>{
+    if(overview?.open)overview.close();
+    setCurrent('tfcRailDashboard');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  $('tfcRailApplications')?.addEventListener('click',()=>{
+    if(typeof overview?.showModal==='function'&&!overview.open){
+      overview.showModal();
+      setCurrent('tfcRailApplications');
+    }
+  });
+  $('tfcRailFiles')?.addEventListener('click',gotoFiles);
+  $('tfcRailMessages')?.addEventListener('click',()=>{
+    const bell=$('adminNotifyBell');
+    if(bell&&!bell.closest('[hidden]')){
+      setCurrent('tfcRailMessages');
+      bell.click();
+      return;
+    }
+    gotoFiles();
+    $('search')?.focus({preventScroll:true});
+  });
+  $('tfcOverviewClose')?.addEventListener('click',()=>overview?.close());
+  $('tfcOverviewViewFiles')?.addEventListener('click',gotoFiles);
+  $('tfcOverviewRefresh')?.addEventListener('click',()=>{
+    $('refresh')?.click();
+  });
+  overview?.addEventListener('close',()=>{
+    if($('tfcRailApplications')?.getAttribute('aria-current')==='page')
+      setCurrent('tfcRailDashboard');
+  });
+  const header=document.querySelector('.tfc-top');
+  if(header&&typeof ResizeObserver==='function'){
+    new ResizeObserver(()=>{
+      document.documentElement.style.setProperty('--tfc-admin-header-height',header.getBoundingClientRect().height+'px');
+    }).observe(header);
+  }
+})();
+</script><script>
 document.getElementById('lenderJump')?.addEventListener('click',()=>{
   const panel=document.getElementById('lenderSubmissionCard');
   if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}
