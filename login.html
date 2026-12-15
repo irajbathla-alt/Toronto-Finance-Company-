@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Client Login | Toronto Finance Company</title>
+<title>Client Login | Toronto Finance Company — Supabase v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
@@ -304,10 +304,31 @@ html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
 .no-account-primary{border:0;background:#17130f;color:#fff}
 .no-account-secondary{border:1px solid rgba(23,19,15,.14);background:#fff;color:#17130f}
 
+/* Transition the successful login into the original branded portal loader. */
+.tfc-login-handoff{
+ position:fixed;inset:0;z-index:1000;
+ display:grid;place-items:center;
+ background:radial-gradient(circle at 82% 10%,rgba(198,150,78,.10),transparent 26%),
+ linear-gradient(180deg,#f8f1e7,#f4eadc);
+ opacity:0;pointer-events:none;
+ transition:opacity .26s ease;
+}
+.tfc-login-handoff.show{opacity:1;pointer-events:all}
+.tfc-login-handoff .inner{text-align:center;padding:24px;transform:translateY(6px);transition:transform .32s ease}
+.tfc-login-handoff.show .inner{transform:translateY(0)}
+.tfc-login-handoff .brand{font:300 29px/1.1 "Cormorant Garamond",Georgia,serif;text-transform:uppercase;color:#17130f}
+.tfc-login-handoff .message{font:600 10px/1.7 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#786f65;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.tfc-login-handoff,.tfc-login-handoff .inner{transition:none}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta name="tfc-build" content="client-auto-enrollment-v2-20261212">
 </head>
 <body>
+<div class="tfc-login-handoff" id="tfcLoginHandoff" aria-live="polite" aria-hidden="true">
+ <div class="inner"><div class="brand">Toronto Finance Company</div>
+ <div class="message">Opening your secure client portal…</div></div>
+</div>
 <section class="candidate-login-screen" id="candidateLogin">
   <header class="candidate-login-top">
     <div>
@@ -364,7 +385,7 @@ html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
 </section>
 
 
-<script src="crm-config.js?v=20261109-firebase-test-existing-backend"></script>
+<script src="tfc-stage-config.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
 import {
@@ -391,8 +412,8 @@ const firebaseConfig={
 
 const EXPECTED_BUILD="20261110-fb-debug-v8";
 const API_URL=String(window.TFC_CONFIG?.apiUrl||"").trim();
-const SESSION_KEY="tfc-client-auth";
-const LEGACY_KEY="tfc-current-application";
+const SESSION_KEY="tfc-stage-client-auth";
+const LEGACY_KEY="tfc-stage-current-application";
 const EMAIL_VERIFY_PROFILE_KEY="tfc-email-verification-profile";
 
 const app=initializeApp(firebaseConfig);
@@ -511,48 +532,39 @@ async function preflight(){
   throw lastError||new Error("Secure application service is temporarily unavailable.");
 }
 async function bridgeLogin(firebaseIdToken,profile=null){
-  const id=requestId();
-
-  try{
-    await fetch(API_URL,{
-      method:"POST",
-      mode:"no-cors",
-      headers:{"Content-Type":"text/plain;charset=UTF-8"},
-      body:JSON.stringify({
-        action:"clientLoginFirebaseTest",
-        requestId:id,
-        firebaseIdToken,
-        name:profile?.name||"",
-        phone:profile?.phone||""
-      })
+  const headers={"Authorization":"Bearer "+firebaseIdToken};
+  const gate=await fetch(API_URL+"/admin/status",{headers,cache:"no-store"});
+  const check=await gate.json();
+  if(!gate.ok||!check.ok)throw new Error(check.error||"Could not verify the secure TFC account.");
+  if(check.admin===true)return {ok:true,admin:true};
+  const list=async()=>{
+    const response=await fetch(API_URL+"/applications",{headers,cache:"no-store"});
+    const result=await response.json();
+    if(!response.ok||!result.ok)
+      throw new Error(result.error||"Could not load the TFC client account.");
+    return result.applications||[];
+  };
+  let apps=await list();
+  if(!apps.length){
+    const response=await fetch(API_URL+"/session/ensure-client",{
+      method:"POST",cache:"no-store",
+      headers:{...headers,"Content-Type":"application/json"},
+      body:JSON.stringify({display_name:profile?.name||auth.currentUser?.displayName||""})
     });
-  }catch(_){}
-
-  const deadline=Date.now()+25000;
-  let lastTransientError=null;
-
-  while(Date.now()<deadline){
-    try{
-      const status=await jsonp("firebaseTestRequestStatus",{requestId:id},8000);
-      if(status?.ok===false) throw new Error(status.error||"Secure application service returned an error.");
-      if(status?.ok&&status.pending===false){
-        const result=status.result||{};
-        if(!result.ok) throw new Error(result.error||"Your secure login could not be verified.");
-        return result;
-      }
-      lastTransientError=null;
-    }catch(error){
-      const text=String(error?.message||error||"");
-      if(/timed out|could not be reached|network/i.test(text)){
-        lastTransientError=error;
-      }else{
-        throw error;
-      }
-    }
-    await new Promise(resolve=>setTimeout(resolve,250));
+    const created=await response.json();
+    if(!response.ok||!created.ok)
+      throw new Error(created.error||"Could not initialize your TFC client account.");
+    apps=await list();
   }
-
-  throw lastTransientError||new Error("Your secure login is taking longer than expected. Please try again.");
+  const app=apps[0];
+  if(!app)throw new Error("Your secure client account could not be opened.");
+  return {ok:true,admin:false,data:{
+    applicationId:app.application_ref,
+    name:app.client_name,email:auth.currentUser?.email||"",
+    business:app.business_name||"",phone:app.phone||"",status:app.status||"Account Created",
+    created:app.created_at,requested:app.requested_amount||0,
+    statements:0,signatureConfirmed:false
+  }};
 }
 function savePortalSession(data){
   sessionStorage.setItem(SESSION_KEY,JSON.stringify({
@@ -591,14 +603,33 @@ async function completeLogin(user){
       throw firstError;
     }
   }
+  if(result.admin===true)return result;
   savePortalSession(result.data);
   localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
-  signOut(auth).catch(()=>{});
   return result;
 }
 async function finishAndOpen(user,providerLabel){
   const result=await completeLogin(user);
+  if(result.admin===true){
+    setMessage("Administrator verified. Opening your TFC Admin Portal...",true);
+    window.location.replace("admin.html");
+    return result;
+  }
+  if(/google/i.test(providerLabel)){
+    if(!result.data?.business?.trim()||
+      String(result.data?.phone||"").replace(/[^0-9]/g,"").length<7){
+      sessionStorage.setItem('tfc-stage-google-profile-required',result.data.applicationId);
+    }else sessionStorage.removeItem('tfc-stage-google-profile-required');
+  }else sessionStorage.removeItem('tfc-stage-google-profile-required');
   setMessage(providerLabel+" successful. Opening your secure client portal...",true);
+  const handoff=document.getElementById("tfcLoginHandoff");
+  handoff.setAttribute("aria-hidden","false");
+  handoff.classList.add("show");
+  // Keep the handoff brief and visually continuous with the next page's
+  // identical branded loader. No extra client fetch or login step.
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    await new Promise(resolve=>setTimeout(resolve,180));
+  }
   window.location.replace("client-dashboard.html");
   return result;
 }
