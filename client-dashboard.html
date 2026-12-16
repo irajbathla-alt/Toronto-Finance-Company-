@@ -2614,6 +2614,24 @@ button,input{font:inherit}
 .tfc-profile-card button{width:100%;margin-top:20px;border:0;border-radius:999px;background:#17130f;color:white;padding:14px;cursor:pointer}
 .tfc-profile-card button:disabled{opacity:.55}
 .tfc-profile-error{font-size:12px;color:#a13f33;min-height:14px;margin-top:10px;text-align:center}
+/* Bizcap wordmark follows the responsive logo box, not the TFC monogram size. */
+.route.bizcap .route-logo>.bizcap-wordmark{
+  width:62px;height:62px;flex:0 0 62px;border-radius:15px;
+  background:#0c4165;color:#fff;display:grid;place-items:center;
+  font-family:'DM Sans',sans-serif;font-weight:700;
+  font-size:10px!important;letter-spacing:.10em;line-height:1;
+  white-space:nowrap;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+@media(min-width:901px) and (max-width:1120px){
+  .funding-row .route.bizcap .route-logo>.bizcap-wordmark{font-size:8px!important}
+}
+@media(min-width:761px) and (max-width:900px){
+  .funding-row .route.bizcap .route-logo>.bizcap-wordmark{font-size:7px!important}
+}
+@media(max-width:760px){
+  .funding-row .route.bizcap .route-logo>.bizcap-wordmark{font-size:6px!important;letter-spacing:.06em}
+}
+/* End Bizcap wordmark sizing. */
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
 </head>
@@ -2782,7 +2800,7 @@ button,input{font:inherit}
 
       <article class="route bizcap" aria-label="Bizcap funding options through Toronto Finance Company">
         <div class="route-logo">
-          <div style="width:62px;height:62px;border-radius:15px;background:#0c4165;color:#fff;display:grid;place-items:center;font-family:'DM Sans',sans-serif;font-weight:700;font-size:10px;letter-spacing:.13em">BIZCAP</div>
+          <div class="bizcap-wordmark" aria-hidden="true">BIZCAP</div>
           <strong>Bizcap</strong>
         </div>
         <div class="route-kicker">Apply through Toronto Finance Company</div>
@@ -2791,7 +2809,7 @@ button,input{font:inherit}
           <button class="card-action apply" type="button" data-action="apply">Apply Now</button>
           <button class="card-action more" type="button" data-action="more">Know More</button>
         </div>
-        <p>Revenue-based financing options for Canadian businesses. Complete the secure TFC application for review.</p>
+        <p>Revenue Based Financing and Line of Capital for Canadian businesses. Apply securely through Toronto Finance Company.</p>
         <div class="arrow">→</div>
       </article>
 
@@ -3584,25 +3602,26 @@ renderDeck();
 const lenderCriteria={
   bizcap:{
     title:'Bizcap',
-    intro:'Canadian business financing through Bizcap, including Revenue Based Financing and a revolving Line of Capital for eligible businesses.',
+    intro:'Flexible working capital for Canadian businesses through Revenue Based Financing (RBF) and Line of Capital (LOC). Apply securely through Toronto Finance Company.',
     highlights:[
       {value:'Up to $1M',label:'Advertised financing'},
-      {value:'3 hours',label:'Indicative approval turnaround'},
-      {value:'Revolving',label:'Line of Capital access'}
+      {value:'550+',label:'Minimum credit score'},
+      {value:'1+ year',label:'Time in business'}
     ],
     eligibility:[
-      'Canadian businesses seeking flexible access to working capital',
-      'Business revenue, credit profile and supporting documentation are reviewed by Bizcap',
-      'The supplied Canadian guides do not specify a minimum operating history, monthly revenue or credit score',
-      'Lower-credit and higher-risk businesses may be considered; approval is not guaranteed',
-      'Apply through Toronto Finance Company and provide the documents requested for underwriting'
+      'RBF: $30,000+ monthly revenue; construction businesses require $50,000+',
+      'LOC: $100,000+ average monthly revenue and an active Business Number (BN)',
+      'At least 4 deposits per month; maximum 5 NSFs per month',
+      'Business checking account and no open bankruptcy',
+      'Examples of eligible industries: construction, retail, services and healthcare',
+      'Bank statements and void cheque; bank connection via Flinks or document upload; contracts via DocuSign'
     ],
-    productTitle:'Canadian financing options',
+    productTitle:'Financing options',
     products:[
-      {name:'Revenue Based Financing',desc:'Advertised financing up to $1 million, with terms up to 12 months, an indicative 3-hour approval turnaround and potentially same-day funding. Renewals may be available after 50% is repaid.'},
-      {name:'Line of Capital',desc:'Advertised revolving access to up to $1 million. Eligible businesses can draw available capital when needed and restore availability as they repay. The guide illustrates a 12-month drawdown window and advertises a 3-hour approval turnaround, with potentially same-day funding.'}
+      {name:'Revenue Based Financing (RBF)',desc:'Up to $1 million; estimated term 4–12 months; daily or weekly payments; up to 4th position. Renewal eligibility after 50% has been repaid. Early payoff discount available.'},
+      {name:'Line of Capital (LOC)',desc:'Up to $1 million; estimated term 6–12 months; daily or weekly payments; up to 4th position. Draw available capital and restore availability as you repay within the approved line. Early payoff discount available.'}
     ],
-    note:'Canadian Bizcap broker-guide information only. The 3-hour turnaround and same-day funding are advertised possibilities, not guarantees. Credit limits, repayment, borrowing costs and eligibility are subject to Bizcap underwriting. Broker buy rates are not consumer pricing.'
+    note:'Bizcap advertises a 3-hour approval turnaround and potential same-day funding after approval. All financing amounts, eligibility, costs, timing and terms are subject to lender discretion and due diligence.'
   },
   tfc:{
     title:'Toronto Finance Company',
