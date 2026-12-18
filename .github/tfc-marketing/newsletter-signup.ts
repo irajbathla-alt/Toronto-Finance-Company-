@@ -25,7 +25,8 @@ Deno.serve(async(req)=>{
   if(configErr)throw Error("Settings unavailable");
   const legalName=String(settings.legal_name||"").trim(),address=String(settings.mailing_address||"").trim();
   const enabled=!!settings.enabled&&legalName.length>=3&&address.length>=10;
-  const consent="I agree to receive email newsletters, financing offers and business updates from Toronto Finance Company ("+legalName+"). I may withdraw my consent at any time by contacting "+inbox+". Mailing address: "+address+".";
+  const legacyConsent="I agree to receive email newsletters, financing offers and business updates from Toronto Finance Company ("+legalName+"). I may withdraw my consent at any time by contacting "+inbox+". Mailing address: "+address+".";
+  const consent="I agree to receive newsletters, financing offers and updates by email from Toronto Finance Company ("+legalName+"). Unsubscribe anytime.\n"+inbox+" · "+address+".";
   const consentVersion="tfc-email-"+await hash(consent);
   if(req.method==="GET"&&path==="config"){
    return out(enabled&&ready()?{ok:true,enabled:true,legal_name:legalName,mailing_address:address,consent,version:consentVersion,contact:inbox}:{ok:true,enabled:false});
@@ -47,10 +48,12 @@ Deno.serve(async(req)=>{
   if(!enabled||!ready())return out({ok:false,error:"Newsletter subscriptions are not available yet."},503);
   if(body.website_field)return out({ok:true,message:confirmedMessage});
   const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
-  if(!validEmail(email)||body.consent!==true||body.version!==consentVersion)return out({ok:false,error:"Enter a valid email and confirm the displayed marketing consent."},400);
+  const legacyVersion="tfc-email-"+await hash(legacyConsent);
+  if(!validEmail(email)||body.consent!==true||![consentVersion,legacyVersion].includes(body.version))return out({ok:false,error:"Enter a valid email and confirm the displayed marketing consent."},400);
+  const acceptedConsent=body.version===legacyVersion?legacyConsent:consent;
   const source=typeof body.source==="string"&&["/","/index.html","/about.html","/experience.html","/privacy.html","/terms.html","/eligibility.html","/apply/","/apply.html","/apply/index.html","/newsletter-confirm.html"].includes(body.source)?body.source:"website";
   const rawToken=token();
-  const {data:requestId,error:claimError}=await db.rpc("tfc_newsletter_claim_request",{p_email:email,p_hash:await hash(rawToken),p_consent:consent,p_version:consentVersion,p_source:source});
+  const {data:requestId,error:claimError}=await db.rpc("tfc_newsletter_claim_request",{p_email:email,p_hash:await hash(rawToken),p_consent:acceptedConsent,p_version:body.version,p_source:source});
   if(claimError)throw claimError;
   if(!requestId)return out({ok:true,message:confirmedMessage});
   const link=website+"/newsletter-confirm.html#"+rawToken;
