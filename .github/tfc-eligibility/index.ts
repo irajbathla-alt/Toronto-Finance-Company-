@@ -4,7 +4,8 @@ const project="toronto-finance-company-auth";
 const jwks=createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 const origins=new Set(["https://torontofinancecompany.com","https://www.torontofinancecompany.com","https://irajbathla-alt.github.io"]);
 const inbox="info@torontofinancecompany.com";
-const consent="I request Toronto Finance Company to review my financing inquiry and contact me about it. I acknowledge the Privacy Policy. This is not a marketing subscription.";
+const legacyConsent="I request Toronto Finance Company to review my financing inquiry and contact me about it. I acknowledge the Privacy Policy. This is not a marketing subscription.";
+const inquiryConsentV2="I accept the Privacy Policy and consent to Toronto Finance Company reviewing my financing inquiry and contacting me.";
 const fields=["tier","score","eligibility_status","eligibility_confidence","eligibility_model_version","top_lender_pathway","industry","time_in_business_months","monthly_deposits","requested_amount","estimated_credit","nsf_last_3_months","negative_balances","active_financing_facilities","monthly_financing_payments","deposit_trend","statement_months_available","debt_service_to_deposits_ratio","request_to_deposits_ratio","preliminary_capacity","request_within_preliminary_capacity","cash_flow_score","nsf_score","balance_score","debt_score","coverage_score","operating_history_score","credit_score_component","request_fit_score","strengths","risks","recommended_lenders","observed_comparable_lender","observed_comparable_low","observed_comparable_high","displayed_estimate_low","displayed_estimate_high","nsf_estimate_cap_applied","fallback_deposit_estimate"];
 const clean=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
 const validEmail=(x:string)=>x.length<=254&&/^[^\s@<>(),;:"\\]+@[^\s@<>(),;:"\\]+\.[^\s@<>(),;:"\\]+$/.test(x);
@@ -35,12 +36,14 @@ Deno.serve(async(req)=>{
    const raw=await req.text();if(raw.length>20000)return out({ok:false,error:"Request too large."},413);
    let b:any;try{b=JSON.parse(raw)}catch{return out({ok:false,error:"Invalid request."},400)}
    if(!b||!uuid(b.id)||b.consent!==true||!b.data||typeof b.data!=="object")return out({ok:false,error:"Financing inquiry consent and a valid request are required."},400);
+   if(b.consent_version!==undefined&&b.consent_version!=="tfc-inquiry-v2")return out({ok:false,error:"Please refresh the form to review the current consent."},400);
+   const consent=b.consent_version==="tfc-inquiry-v2"?inquiryConsentV2:legacyConsent;
    const data=b.data,business=clean(data.business,180),name=clean(data.name,160),email=clean(data.email,254).toLowerCase(),phone=clean(data.phone,60);
    if(!business||!name||!validEmail(email)||phone.replace(/\D/g,"").length<7)return out({ok:false,error:"Please enter valid contact and business details."},400);
    const assessment=Object.fromEntries(fields.map(f=>[f,clean(data[f],f==="strengths"||f==="risks"?1200:250)]));
    if(!assessment.industry||!assessment.eligibility_model_version||!assessment.requested_amount||!assessment.monthly_deposits)return out({ok:false,error:"Please complete the eligibility check first."},400);
    for(const f of ["time_in_business_months","monthly_deposits","requested_amount","monthly_financing_payments","statement_months_available","displayed_estimate_low","displayed_estimate_high"]){if(assessment[f]!==""&&(!Number.isFinite(Number(assessment[f]))||Number(assessment[f])<0))return out({ok:false,error:"Invalid assessment values."},400)}
-   const fingerprint=await hash(JSON.stringify({business,name,email,phone,assessment}));
+   const fingerprint=await hash(JSON.stringify({business,name,email,phone,assessment,...(b.consent_version==="tfc-inquiry-v2"?{consent_version:b.consent_version}:{})}));
    const {data:result,error}=await db.rpc("tfc_record_eligibility",{p_id:b.id,p_business:business,p_name:name,p_email:email,p_phone:phone,p_assessment:assessment,p_hash:fingerprint,p_consent:consent});
    if(error)throw error;
    if(result==="rate_limited")return out({ok:false,error:"Too many recent inquiries. Please try again later."},429);
