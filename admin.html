@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css?v=20260812-decision1">
+<link rel="stylesheet" href="admin-marketing.css?v=20261217-1">
 <style>
 .business-kv{align-items:center}.business-inline{display:flex;align-items:center;gap:7px;min-width:0}.business-inline input{min-width:0;flex:1;height:31px;padding:6px 9px;border:1px solid #ded4c8;border-radius:7px;background:#fcfaf7;font:inherit;color:var(--ink);outline:none;transition:border-color .18s ease,box-shadow .18s ease}.business-inline input::placeholder{color:#aaa198}.business-inline input:focus{border-color:rgba(198,150,78,.72);box-shadow:0 0 0 3px rgba(198,150,78,.08);background:#fff}.business-inline .quick{padding:7px 10px;flex:0 0 auto}.business-save-msg{display:block;margin-top:4px;font-size:9px;color:#786f65}.business-save-msg.success{color:#2f855a}.business-save-msg.error{color:#a13f33}@media(max-width:760px){.business-inline{align-items:stretch}.business-inline input{height:34px}}
 .client-response{border:1px solid rgba(198,150,78,.32);background:#fbf7f0;border-radius:10px;padding:16px}.client-response strong{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}.client-response p{margin:4px 0;color:#786f65;font-size:12px;line-height:1.6}.client-response.has-response{background:#edf6f0;border-color:rgba(47,133,90,.25)}.admin-conversation{display:grid;gap:8px}.admin-chat-row{max-width:86%;padding:10px 12px;border-radius:10px;background:#17130f;color:#fff;font-size:11px;line-height:1.55}.admin-chat-row.client{margin-left:auto}.admin-chat-row small{display:block;margin-bottom:4px;opacity:.62;font-size:7px;letter-spacing:.1em;text-transform:uppercase}.admin-chat-empty{color:#786f65;font-size:11px;line-height:1.55}.conversation-compose{margin-top:14px;padding-top:14px;border-top:1px solid #eee}.conversation-compose label{display:block;margin-bottom:6px;font-size:8px;font-weight:600;letter-spacing:.105em;text-transform:uppercase;color:#786f65}.conversation-compose textarea{width:100%;min-height:92px;resize:vertical;border:1px solid #ded4c8;border-radius:9px;background:#fcfaf7;padding:10px 11px;font:inherit;font-size:11px;line-height:1.5;color:var(--ink);outline:none;transition:border-color .18s ease,box-shadow .18s ease}.conversation-compose textarea:focus{border-color:rgba(198,150,78,.72);box-shadow:0 0 0 3px rgba(198,150,78,.08);background:#fff}.conversation-compose-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}.conversation-compose-actions .notice{margin:0;flex:1;min-width:180px}@media(max-width:760px){.conversation-compose-actions{align-items:stretch;flex-direction:column}.conversation-compose-actions .btn{width:100%}}
@@ -108,6 +109,7 @@
       <button type="button" id="tfcRailMessages" aria-label="Client message notifications">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/><path d="M8 10h8M8 13h6"/></svg><span>Messages</span>
       </button>
+      <button type="button" id="tfcRailMarketing" aria-label="Email marketing"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Marketing</span></button>
     </nav>
   </aside>
   <section class="hero-row">
@@ -137,6 +139,32 @@
       <table><thead><tr><th>Application</th><th>Client</th><th>Business</th><th>Status</th><th>Statements</th><th>Advisor</th><th>Updated</th><th></th></tr></thead><tbody id="rows"></tbody></table>
       <div id="empty" class="empty hidden">No applications match the filters.</div>
     </div>
+  </section>
+  <section id="tfcMarketingWorkspace" hidden aria-labelledby="mkTitle">
+    <div class="mk-head"><div><div class="eyebrow">Marketing</div><h1 id="mkTitle">Email Marketing</h1><p>Newsletters and your consented audience.</p></div><div class="mk-actions"><button id="mkRefresh" class="btn secondary" data-mk-action type="button">Refresh</button><button id="mkNew" class="btn gold" data-mk-action type="button">New Newsletter</button></div></div>
+    <div class="mk-note"><strong>Test mode</strong> · Test emails go only to info@torontofinancecompany.com. Customer campaigns are not enabled. <span id="mkDelivery" class="mk-status"></span></div>
+    <div class="mk-stats"><div class="mk-stat"><span>Saved drafts</span><strong id="mkDraftCount">0</strong></div><div class="mk-stat"><span>Subscribers</span><strong id="mkSubscriberCount">0</strong></div><div class="mk-stat"><span>Tests accepted</span><strong id="mkTestCount">0</strong></div></div>
+    <nav class="mk-tabs" aria-label="Marketing workspace"><button type="button" data-mk-tab="compose" aria-selected="true">Newsletter Builder</button><button type="button" data-mk-tab="drafts" aria-selected="false">Drafts</button><button type="button" data-mk-tab="audience" aria-selected="false">Audience</button><button type="button" data-mk-tab="tests" aria-selected="false">Test History</button></nav>
+    <div id="mkNotice" class="notice" role="status" aria-live="polite"></div>
+    <div data-mk-panel="compose"><div class="mk-layout">
+        <form id="mkEditor" class="mk-card">
+          <div class="mk-head"><h2>Compose Newsletter</h2><span id="mkDraftLabel" class="mk-status">New draft</span></div>
+          <div class="mk-note"><strong>From:</strong> Toronto Finance Company<br>info@torontofinancecompany.com</div>
+          <div class="mk-field"><label for="mk_subject">Email subject</label><input id="mk_subject" type="text" maxlength="160" required></div>
+          <div class="mk-field"><label for="mk_edition">Edition / issue</label><input id="mk_edition" type="text" maxlength="90" ></div>
+          <div class="mk-field"><label for="mk_title">Main headline</label><input id="mk_title" type="text" maxlength="120" required></div>
+          <div class="mk-field"><label for="mk_intro">Introduction</label><textarea id="mk_intro" maxlength="2200" required></textarea></div>
+          <div class="mk-field"><label for="mk_image">Hero image URL (company website)</label><input id="mk_image" type="text" maxlength="500" ></div>
+          <div class="mk-field"><label for="mk_cta">Button text</label><input id="mk_cta" type="text" maxlength="60" required></div>
+          <div class="mk-field"><label for="mk_link">Button website link</label><input id="mk_link" type="text" maxlength="500" required></div>
+          <details><summary>Article 1 (optional)</summary><div class="mk-field"><label for="mk_0_title">Article headline</label><input id="mk_0_title" type="text" maxlength="120" ></div><div class="mk-field"><label for="mk_0_body">Article content</label><textarea id="mk_0_body" maxlength="1500" ></textarea></div><div class="mk-field"><label for="mk_0_image">Image URL (company website)</label><input id="mk_0_image" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_0_link">Website link</label><input id="mk_0_link" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_0_label">Link text</label><input id="mk_0_label" type="text" maxlength="60" ></div></details><details><summary>Article 2 (optional)</summary><div class="mk-field"><label for="mk_1_title">Article headline</label><input id="mk_1_title" type="text" maxlength="120" ></div><div class="mk-field"><label for="mk_1_body">Article content</label><textarea id="mk_1_body" maxlength="1500" ></textarea></div><div class="mk-field"><label for="mk_1_image">Image URL (company website)</label><input id="mk_1_image" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_1_link">Website link</label><input id="mk_1_link" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_1_label">Link text</label><input id="mk_1_label" type="text" maxlength="60" ></div></details>
+          <div class="mk-actions"><button class="btn gold" type="submit" data-mk-action>Save Draft</button><button id="mkShowPreview" class="btn secondary" type="button" data-mk-action>Preview</button><button id="mkSendTest" class="btn" type="button" data-mk-action>Send Test Email</button></div>
+        </form>
+        <section class="mk-card"><div class="mk-head"><h2>Email Preview</h2><span class="mk-status">Responsive email</span></div><div class="mk-preview-empty" id="mkPreviewPlaceholder"><strong>Preview your newsletter</strong><p>Use Preview to render the branded email.</p></div><iframe title="Newsletter email preview" id="mkPreview" sandbox="" hidden></iframe></section>
+    </div></div>
+    <section data-mk-panel="drafts" class="mk-card" hidden><h2>Saved Newsletters</h2><div class="mk-table"><table><thead><tr><th>Subject</th><th>Updated</th><th>Action</th></tr></thead><tbody id="mkDraftRows"></tbody></table></div></section>
+    <section data-mk-panel="audience" hidden><div class="mk-layout"><form class="mk-card" id="mkAudienceForm"><h2>Add Subscriber</h2><p>Only add contacts who have given documented express marketing consent. Application sign-up is not automatically consent.</p><div class="mk-field"><label for="mkName">Contact name</label><input id="mkName" type="text" maxlength="160" ></div><div class="mk-field"><label for="mkEmail">Email address</label><input id="mkEmail" type="email" maxlength="254" required></div><div class="mk-field"><label for="mkAudienceType">Audience</label><select id="mkAudienceType"><option value="client">Client</option><option value="broker">Broker / Partner</option><option value="subscriber">Subscriber</option></select></div><div class="mk-field"><label for="mkConsentDate">Consent date</label><input id="mkConsentDate" type="date" maxlength="500" required></div><div class="mk-field"><label for="mkConsentNote">Consent record / source</label><textarea id="mkConsentNote" maxlength="1000" required></textarea></div><label class="mk-check"><input id="mkConsentCheck" type="checkbox" required><span>I have recorded express consent to receive marketing emails from Toronto Finance Company.</span></label><button class="btn gold" type="submit" data-mk-action>Add Subscriber</button></form><section class="mk-card"><h2>Audience</h2><div class="mk-table"><table><thead><tr><th>Name</th><th>Email</th><th>Type</th><th>Consent</th><th>Status</th><th>Action</th></tr></thead><tbody id="mkAudienceRows"></tbody></table></div></section></div></section>
+    <section data-mk-panel="tests" class="mk-card" hidden><h2>Test Email History</h2><p>SMTP acceptance indicates the sending server accepted the message, not confirmed inbox delivery.</p><div class="mk-table"><table><thead><tr><th>Newsletter</th><th>Status</th><th>Time</th></tr></thead><tbody id="mkTestRows"></tbody></table></div></section>
   </section>
 </main>
 <dialog id="tfcApplicationsDialog" aria-labelledby="tfcApplicationsTitle">
@@ -988,5 +1016,6 @@ html,body{max-width:100%;overflow-x:clip}
   }
 })();
 </script>
+<script src="admin-marketing.js?v=20261217-1"></script>
 </body>
 </html>
