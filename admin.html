@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css?v=20260812-decision1">
-<link rel="stylesheet" href="admin-marketing.css?v=20261217-1">
+<link rel="stylesheet" href="admin-marketing.css?v=20261217-ai1">
 <link rel="stylesheet" href="admin-eligibility.css?v=20261217-1">
 <style>
 .business-kv{align-items:center}.business-inline{display:flex;align-items:center;gap:7px;min-width:0}.business-inline input{min-width:0;flex:1;height:31px;padding:6px 9px;border:1px solid #ded4c8;border-radius:7px;background:#fcfaf7;font:inherit;color:var(--ink);outline:none;transition:border-color .18s ease,box-shadow .18s ease}.business-inline input::placeholder{color:#aaa198}.business-inline input:focus{border-color:rgba(198,150,78,.72);box-shadow:0 0 0 3px rgba(198,150,78,.08);background:#fff}.business-inline .quick{padding:7px 10px;flex:0 0 auto}.business-save-msg{display:block;margin-top:4px;font-size:9px;color:#786f65}.business-save-msg.success{color:#2f855a}.business-save-msg.error{color:#a13f33}@media(max-width:760px){.business-inline{align-items:stretch}.business-inline input{height:34px}}
@@ -146,13 +146,20 @@
     <div class="mk-head"><div><div class="eyebrow">Marketing</div><h1 id="mkTitle">Email Marketing</h1><p>Newsletters and your consented audience.</p></div><div class="mk-actions"><button id="mkRefresh" class="btn secondary" data-mk-action type="button">Refresh</button><button id="mkNew" class="btn gold" data-mk-action type="button">New Newsletter</button></div></div>
     <div class="mk-note"><strong>Test mode</strong> · Test emails go only to info@torontofinancecompany.com. Customer campaigns are not enabled. <span id="mkDelivery" class="mk-status"></span></div>
     <div class="mk-stats"><div class="mk-stat"><span>Saved drafts</span><strong id="mkDraftCount">0</strong></div><div class="mk-stat"><span>Subscribers</span><strong id="mkSubscriberCount">0</strong></div><div class="mk-stat"><span>Tests accepted</span><strong id="mkTestCount">0</strong></div></div>
-    <nav class="mk-tabs" aria-label="Marketing workspace"><button type="button" data-mk-tab="compose" aria-selected="true">Newsletter Builder</button><button type="button" data-mk-tab="drafts" aria-selected="false">Drafts</button><button type="button" data-mk-tab="audience" aria-selected="false">Audience</button><button type="button" data-mk-tab="tests" aria-selected="false">Test History</button></nav>
+    <nav class="mk-tabs" aria-label="Marketing workspace"><button type="button" data-mk-tab="compose" aria-selected="true">Composer</button><button type="button" data-mk-tab="send" aria-selected="false">Send Newsletter</button><button type="button" data-mk-tab="drafts" aria-selected="false">Drafts</button><button type="button" data-mk-tab="audience" aria-selected="false">Audience</button><button type="button" data-mk-tab="tests" aria-selected="false">Test History</button></nav>
     <div id="mkNotice" class="notice" role="status" aria-live="polite"></div>
     <div data-mk-panel="compose"><div class="mk-layout">
         <form id="mkEditor" class="mk-card">
           <div class="mk-head"><h2>Compose Newsletter</h2><span id="mkDraftLabel" class="mk-status">New draft</span></div>
+          <section class="mk-ai" aria-labelledby="mkAiTitle">
+            <div class="mk-ai-head"><h3 id="mkAiTitle">AI Newsletter Composer</h3><span id="mkAiStatus" class="mk-ai-status">Checking setup…</span></div>
+            <div class="mk-field"><label for="mkAiBrief">Describe your newsletter</label><textarea id="mkAiBrief" maxlength="3000" placeholder="Example: Create a professional year-end newsletter for Canadian small businesses about preparing for seasonal cash flow needs. Invite readers to check their financing eligibility."></textarea></div>
+            <div class="mk-field"><label for="mkAiGoal">Main website link</label><select id="mkAiGoal"><option value="apply">Apply Now</option><option value="eligibility">Check Eligibility</option><option value="home">Visit Website</option></select></div>
+            <p class="mk-ai-help" id="mkAiHelp">Use public marketing information only, not client or financial records. AI creates an editable draft, never sends an email.</p>
+            <button class="btn gold" id="mkGenerate" data-mk-action type="button" disabled>Generate with AI</button>
+          </section>
           <div class="mk-note"><strong>From:</strong> Toronto Finance Company<br>info@torontofinancecompany.com</div>
-          <div class="mk-field"><label for="mk_subject">Email subject</label><input id="mk_subject" type="text" maxlength="160" required></div>
+          <div class="mk-field"><label for="mk_subject">Email subject</label><input id="mk_subject" type="text" maxlength="160" required></div><div class="mk-field"><label for="mk_preheader">Email preview text (optional)</label><input id="mk_preheader" type="text" maxlength="160" placeholder="Short preview shown in supported email inboxes"></div>
           <div class="mk-field"><label for="mk_edition">Edition / issue</label><input id="mk_edition" type="text" maxlength="90" ></div>
           <div class="mk-field"><label for="mk_title">Main headline</label><input id="mk_title" type="text" maxlength="120" required></div>
           <div class="mk-field"><label for="mk_intro">Introduction</label><textarea id="mk_intro" maxlength="2200" required></textarea></div>
@@ -160,10 +167,18 @@
           <div class="mk-field"><label for="mk_cta">Button text</label><input id="mk_cta" type="text" maxlength="60" required></div>
           <div class="mk-field"><label for="mk_link">Button website link</label><input id="mk_link" type="text" maxlength="500" required></div>
           <details><summary>Article 1 (optional)</summary><div class="mk-field"><label for="mk_0_title">Article headline</label><input id="mk_0_title" type="text" maxlength="120" ></div><div class="mk-field"><label for="mk_0_body">Article content</label><textarea id="mk_0_body" maxlength="1500" ></textarea></div><div class="mk-field"><label for="mk_0_image">Image URL (company website)</label><input id="mk_0_image" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_0_link">Website link</label><input id="mk_0_link" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_0_label">Link text</label><input id="mk_0_label" type="text" maxlength="60" ></div></details><details><summary>Article 2 (optional)</summary><div class="mk-field"><label for="mk_1_title">Article headline</label><input id="mk_1_title" type="text" maxlength="120" ></div><div class="mk-field"><label for="mk_1_body">Article content</label><textarea id="mk_1_body" maxlength="1500" ></textarea></div><div class="mk-field"><label for="mk_1_image">Image URL (company website)</label><input id="mk_1_image" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_1_link">Website link</label><input id="mk_1_link" type="text" maxlength="500" ></div><div class="mk-field"><label for="mk_1_label">Link text</label><input id="mk_1_label" type="text" maxlength="60" ></div></details>
-          <div class="mk-actions"><button class="btn gold" type="submit" data-mk-action>Save Draft</button><button id="mkShowPreview" class="btn secondary" type="button" data-mk-action>Preview</button><button id="mkSendTest" class="btn" type="button" data-mk-action>Send Test Email</button></div>
+          <div class="mk-actions"><button class="btn gold" type="submit" data-mk-action>Save Draft</button><button id="mkShowPreview" class="btn secondary" type="button" data-mk-action>Preview</button></div>
         </form>
         <section class="mk-card"><div class="mk-head"><h2>Email Preview</h2><span class="mk-status">Responsive email</span></div><div class="mk-preview-empty" id="mkPreviewPlaceholder"><strong>Preview your newsletter</strong><p>Use Preview to render the branded email.</p></div><iframe title="Newsletter email preview" id="mkPreview" sandbox="" hidden></iframe></section>
     </div></div>
+    <section data-mk-panel="send" hidden><div class="mk-layout">
+      <section class="mk-card"><h2>Send Newsletter</h2><p>Select a saved newsletter. Only the saved version can be sent.</p>
+        <div class="mk-field"><label for="mkSendDraft">Saved newsletter</label><select id="mkSendDraft"><option value="">No saved newsletters available</option></select></div>
+        <div class="mk-note"><strong>Test recipient:</strong> info@torontofinancecompany.com<br><span id="mkSendStatus" class="mk-status">Choose a saved newsletter.</span></div>
+        <button id="mkSendTest" class="btn gold" type="button" data-mk-action disabled>Send Test Email</button>
+      </section>
+      <section class="mk-card"><h2>Customer Campaign</h2><p>Customer distribution remains disabled until sending and inbox delivery are verified. No subscribers receive test emails.</p><div class="mk-note">Only confirmed, actively subscribed contacts are eligible for a future customer campaign.</div></section>
+    </div></section>
     <section data-mk-panel="drafts" class="mk-card" hidden><h2>Saved Newsletters</h2><div class="mk-table"><table><thead><tr><th>Subject</th><th>Updated</th><th>Action</th></tr></thead><tbody id="mkDraftRows"></tbody></table></div></section>
     <section data-mk-panel="audience" hidden><div class="mk-layout"><form class="mk-card" id="mkAudienceForm"><h2>Add Subscriber</h2><p>Only add contacts who have given documented express marketing consent. Application sign-up is not automatically consent.</p><div class="mk-field"><label for="mkName">Contact name</label><input id="mkName" type="text" maxlength="160" ></div><div class="mk-field"><label for="mkEmail">Email address</label><input id="mkEmail" type="email" maxlength="254" required></div><div class="mk-field"><label for="mkAudienceType">Audience</label><select id="mkAudienceType"><option value="client">Client</option><option value="broker">Broker / Partner</option><option value="subscriber">Subscriber</option></select></div><div class="mk-field"><label for="mkConsentDate">Consent date</label><input id="mkConsentDate" type="date" maxlength="500" required></div><div class="mk-field"><label for="mkConsentNote">Consent record / source</label><textarea id="mkConsentNote" maxlength="1000" required></textarea></div><label class="mk-check"><input id="mkConsentCheck" type="checkbox" required><span>I have recorded express consent to receive marketing emails from Toronto Finance Company.</span></label><button class="btn gold" type="submit" data-mk-action>Add Subscriber</button></form><section class="mk-card"><h2>Active Audience</h2><p>Unsubscribed contacts are removed from this list and retained only as blocked consent records.</p><div class="mk-table"><table><thead><tr><th>Name</th><th>Email</th><th>Type</th><th>Consent</th><th>Status</th><th>Action</th></tr></thead><tbody id="mkAudienceRows"></tbody></table></div></section></div></section>
     <section data-mk-panel="tests" class="mk-card" hidden><h2>Test Email History</h2><p>SMTP acceptance indicates the sending server accepted the message, not confirmed inbox delivery.</p><div class="mk-table"><table><thead><tr><th>Newsletter</th><th>Status</th><th>Time</th></tr></thead><tbody id="mkTestRows"></tbody></table></div></section>
@@ -1019,7 +1034,7 @@ html,body{max-width:100%;overflow-x:clip}
   }
 })();
 </script>
-<script src="admin-marketing.js?v=20261217-2"></script>
+<script src="admin-marketing.js?v=20261217-ai1"></script>
 <script src="admin-eligibility.js?v=20261217-1"></script>
 </body>
 </html>
