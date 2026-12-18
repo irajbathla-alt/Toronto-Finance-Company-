@@ -46,7 +46,7 @@ function draw(){
  if(!state.campaigns.length){const tr=document.createElement("tr");const c=td(tr,"No saved newsletters yet.");c.colSpan=3;drafts.append(tr);}
  const contacts=$("mkAudienceRows");contacts.replaceChildren();
  for(const c of state.subscribers){const tr=document.createElement("tr");td(tr,c.name||"—");td(tr,c.email);td(tr,c.audience);td(tr,time(c.consent_at));td(tr,c.status);const a=td(tr,"");if(c.status==="subscribed")a.append(button("Unsubscribe",()=>{if(confirm("Record this contact as unsubscribed?"))run(async()=>{await request("unsubscribe",{id:c.id});await refresh();msg("Contact unsubscribed.");})}));contacts.append(tr);}
- if(!state.subscribers.length){const tr=document.createElement("tr");const c=td(tr,"No consented subscribers added yet.");c.colSpan=6;contacts.append(tr);}
+ if(!state.subscribers.length){const tr=document.createElement("tr");const c=td(tr,"No active marketing subscribers.");c.colSpan=6;contacts.append(tr);}
  const tests=$("mkTestRows");tests.replaceChildren();
  for(const t of state.tests){const tr=document.createElement("tr");td(tr,state.campaigns.find(c=>c.id===t.campaign_id)?.subject||"Newsletter");td(tr,t.status==="accepted"?"Accepted by SMTP":t.status);td(tr,time(t.created_at));tests.append(tr);}
  if(!state.tests.length){const tr=document.createElement("tr");td(tr,"No test emails sent.").colSpan=3;tests.append(tr);}
