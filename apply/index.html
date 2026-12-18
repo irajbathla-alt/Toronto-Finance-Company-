@@ -208,6 +208,7 @@
 @media(max-width:480px){.tfc-google-details-modal{align-items:center}.tfc-google-details-card{width:100%;border-radius:14px}}
 </style>
 <link rel="stylesheet" href="tap-highlight.css?v=20261126">
+<link rel="stylesheet" href="/form-marketing-consent.css?v=20261217-1">
 </head>
 <body>
 <main id="app">
@@ -257,6 +258,7 @@
         By creating an account, you agree to Toronto Finance Company’s <a href="terms.html">Terms & Conditions</a> and acknowledge its <a href="privacy.html">Privacy Policy</a>.
       </p>
 
+      <div class="tfc-consent-panel" hidden><label class="tfc-consent-row" data-tfc-marketing-consent hidden for="signupMarketingConsent"><input type="checkbox" id="signupMarketingConsent" disabled><span class="tfc-consent-copy"><span class="tfc-consent-title">Newsletter &amp; financing updates <span class="tfc-consent-qualifier">· Optional</span></span><span class="tfc-consent-text" data-tfc-marketing-text></span><span class="tfc-consent-note">Confirm your subscription via email. You can unsubscribe anytime.</span></span></label></div>
       <div class="form-actions">
         <button class="linkbtn" type="button" onclick="window.location.href='/index.html'">Back Home</button>
         <button class="darkbtn" id="createEmail" type="button">Create Account</button>
@@ -289,6 +291,7 @@
           <p>A verification email has been sent to your registered email address.</p>
           <span class="email-verify-address" id="emailVerifyAddress"></span>
           <p>Click the verification link in your email to continue to your secure client dashboard.</p>
+          <p id="signupMarketingStatus" class="tfc-consent-feedback" aria-live="polite" role="status"></p>
           <button class="email-verify-ok" id="emailVerifyOk" type="button">Got It</button>
         </div>
       </div>
@@ -302,6 +305,7 @@
       <input id="tfcGoogleApplyBusiness" autocomplete="organization" maxlength="200" required>
       <label for="tfcGoogleApplyPhone">Phone Number</label>
       <input id="tfcGoogleApplyPhone" autocomplete="tel" type="tel" inputmode="tel" maxlength="40" required>
+      <div class="tfc-consent-panel" hidden><label class="tfc-consent-row" data-tfc-marketing-consent hidden for="googleMarketingConsent"><input type="checkbox" id="googleMarketingConsent" disabled><span class="tfc-consent-copy"><span class="tfc-consent-title">Newsletter &amp; financing updates <span class="tfc-consent-qualifier">· Optional</span></span><span class="tfc-consent-text" data-tfc-marketing-text></span><span class="tfc-consent-note">Confirm your subscription via email. You can unsubscribe anytime.</span></span></label></div>
       <button type="submit" id="tfcGoogleApplySave">Save &amp; Continue</button>
       <div id="tfcGoogleApplyError" class="tfc-google-details-error" role="alert"></div>
     </form>
@@ -316,6 +320,7 @@
   </section>
 </main>
 
+<script src="/form-marketing-consent.js?v=20261217-1"></script>
 <script src="crm-config.js"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
@@ -537,6 +542,8 @@ function openClientDashboard(){
 
 createButton.addEventListener("click",async()=>{
   const d=details();
+  const marketingChoice=window.TFCFormMarketing?.choice("signupMarketingConsent");
+  $("#signupMarketingStatus").textContent="";
   const profile=validateProfile();
   let valid=Boolean(profile);
 
@@ -605,12 +612,18 @@ createButton.addEventListener("click",async()=>{
         "good"
       );
       showEmailVerifyPopup(verificationEmail);
+      if(marketingChoice&&emailResult.sent){
+        const marketingStatus=$("#signupMarketingStatus");
+        marketingStatus.textContent="Requesting your newsletter confirmation…";
+        window.TFCFormMarketing.subscribe(verificationEmail,marketingChoice,location.pathname).then(result=>{marketingStatus.textContent=result.message||"Check your inbox for newsletter confirmation.";}).catch(()=>{marketingStatus.textContent="Account verification is separate. Newsletter confirmation could not be requested.";});
+      }
       createButton.textContent="Verification Sent";
       return;
     }
 
     const synced=await syncUser(current,profile);
     const accountEmail=current.email||d.email;
+    if(marketingChoice)window.TFCFormMarketing.subscribe(accountEmail,marketingChoice,location.pathname).catch(error=>console.warn("Newsletter confirmation:",error.message));
 
     savePortalSession(synced.data);
     localStorage.removeItem(EMAIL_VERIFY_PROFILE_KEY);
@@ -641,7 +654,7 @@ function promptGoogleBusinessDetails(){
     const form=document.getElementById('tfcGoogleApplyForm');
     const submit=event=>{
       event.preventDefault();
-      const value={business:business.value.trim(),phone:phone.value.trim()};
+      const value={business:business.value.trim(),phone:phone.value.trim(),marketingChoice:window.TFCFormMarketing?.choice("googleMarketingConsent")};
       const digits=value.phone.replace(/[^0-9]/g,'');
       if(value.business.length<2||value.business.length>200||digits.length<7||digits.length>15){
         error.textContent='Enter a business name and a valid phone number.';
@@ -692,6 +705,7 @@ async function completeGoogleCredential(credential){
   if(!googleName)throw new Error('Google did not return your name. Please select a Google account with a name.');
   const details=await promptGoogleBusinessDetails();
   const synced=await syncUser(user,{name:googleName,business:details.business,phone:details.phone});
+  if(details.marketingChoice)window.TFCFormMarketing.subscribe(googleEmail,details.marketingChoice,location.pathname).catch(error=>console.warn("Newsletter confirmation:",error.message));
   savePortalSession(synced.data);
   show('Account Created',successText(synced,googleEmail)+' Opening your client application...','good');
   openClientDashboard();
