@@ -48,7 +48,7 @@ Deno.serve(async(req)=>{
   if(body.website_field)return out({ok:true,message:confirmedMessage});
   const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
   if(!validEmail(email)||body.consent!==true||body.version!==consentVersion)return out({ok:false,error:"Enter a valid email and confirm the displayed marketing consent."},400);
-  const source=typeof body.source==="string"&&["/","/index.html","/about.html","/experience.html","/privacy.html","/terms.html","/eligibility.html","/newsletter-confirm.html"].includes(body.source)?body.source:"website";
+  const source=typeof body.source==="string"&&["/","/index.html","/about.html","/experience.html","/privacy.html","/terms.html","/eligibility.html","/apply/","/apply.html","/apply/index.html","/newsletter-confirm.html"].includes(body.source)?body.source:"website";
   const rawToken=token();
   const {data:requestId,error:claimError}=await db.rpc("tfc_newsletter_claim_request",{p_email:email,p_hash:await hash(rawToken),p_consent:consent,p_version:consentVersion,p_source:source});
   if(claimError)throw claimError;
