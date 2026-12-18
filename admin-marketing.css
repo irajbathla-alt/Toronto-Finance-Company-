@@ -1,0 +1,36 @@
+#tfcMarketingWorkspace[hidden],#tfcMarketingWorkspace [hidden]{display:none!important}#tfcMarketingWorkspace{min-width:0;width:100%;font-size:12px}
+#tfcMarketingWorkspace .mk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+#tfcMarketingWorkspace h1{font-size:clamp(26px,3.15vw,42px);margin:3px 0 6px;line-height:1.1}
+#tfcMarketingWorkspace h2{font-size:21px;margin:0 0 9px}
+#tfcMarketingWorkspace p{line-height:1.5;margin:3px 0 9px;color:var(--muted)}
+#tfcMarketingWorkspace .mk-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#tfcMarketingWorkspace .mk-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+#tfcMarketingWorkspace .mk-stat{padding:12px 14px;border:1px solid var(--line);background:#fbf7f0;border-radius:10px;min-width:0}
+#tfcMarketingWorkspace .mk-stat span{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block}
+#tfcMarketingWorkspace .mk-stat strong{display:block;margin-top:4px;font-size:24px;font-weight:500;color:var(--ink)}
+#tfcMarketingWorkspace .mk-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+#tfcMarketingWorkspace .mk-tabs button{border:1px solid var(--line);background:#fcfaf7;color:var(--ink);font:inherit;padding:9px 13px;border-radius:8px;font-weight:600}
+#tfcMarketingWorkspace .mk-tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#tfcMarketingWorkspace .mk-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+#tfcMarketingWorkspace .mk-card{padding:17px;min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff}
+#tfcMarketingWorkspace .mk-field{display:grid;gap:5px;margin:0 0 11px;min-width:0}
+#tfcMarketingWorkspace .mk-field label{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+#tfcMarketingWorkspace input:not([type=checkbox]),#tfcMarketingWorkspace textarea,#tfcMarketingWorkspace select{width:100%;min-width:0;padding:9px 10px;border:1px solid #ded4c8;border-radius:7px;background:#fcfaf7;font:inherit;color:var(--ink);outline:none}
+#tfcMarketingWorkspace textarea{min-height:90px;resize:vertical}
+#tfcMarketingWorkspace input:focus,#tfcMarketingWorkspace textarea:focus,#tfcMarketingWorkspace select:focus{border-color:#b8893f;box-shadow:0 0 0 2px #b8893f20}
+#tfcMarketingWorkspace details{border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 10px}
+#tfcMarketingWorkspace summary{cursor:pointer;font-weight:600}#tfcMarketingWorkspace details[open] summary{margin-bottom:12px}
+#tfcMarketingWorkspace iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#f4eadc}
+#tfcMarketingWorkspace .mk-preview-empty{min-height:310px;display:grid;place-content:center;text-align:center;padding:16px;border:1px dashed #d8c7ac;border-radius:10px;background:#fbf7f0}
+#tfcMarketingWorkspace .mk-table{overflow-x:auto;max-width:100%;border-radius:8px}#tfcMarketingWorkspace .mk-table table{width:100%;border-collapse:collapse;min-width:380px}
+#tfcMarketingWorkspace .mk-table th,#tfcMarketingWorkspace .mk-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:11px;white-space:normal;overflow-wrap:anywhere}
+#tfcMarketingWorkspace .mk-table th{color:var(--muted);font-size:9px;text-transform:uppercase}
+#tfcMarketingWorkspace .mk-note{margin:0 0 12px;padding:10px 12px;background:#f7efe4;border:1px solid #ebdeca;border-radius:8px;line-height:1.5;color:#594b38}
+#tfcMarketingWorkspace .mk-check{display:flex;align-items:flex-start;gap:7px;margin:12px 0;line-height:1.5}
+#tfcMarketingWorkspace .mk-check input{flex-shrink:0;margin-top:2px}
+#tfcMarketingWorkspace .mk-status{font-size:11px;color:var(--muted)}
+#tfcMarketingWorkspace .mk-card .btn{font-size:10px;padding:10px 12px}
+@media(max-width:900px){#tfcMarketingWorkspace .mk-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#tfcMarketingWorkspace .mk-card{padding:11px}#tfcMarketingWorkspace .mk-stats{gap:5px}#tfcMarketingWorkspace .mk-stat{padding:9px 6px}#tfcMarketingWorkspace .mk-stat span{font-size:7px}#tfcMarketingWorkspace .mk-stat strong{font-size:20px}#tfcMarketingWorkspace .mk-tabs button{padding:8px;font-size:10px}#tfcMarketingWorkspace .mk-head .btn{font-size:9px;padding:8px 10px}#tfcMarketingWorkspace iframe{height:620px}}
+
+#admin > [hidden]{display:none!important}
